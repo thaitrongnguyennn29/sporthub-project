@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { buildFieldPath } from "../../../utils/text-utils";
 import FieldCard, { FieldCardSkeleton } from "../../../components/field-card";
 import { getFeaturedFields } from "../../../services/field-api";
 
@@ -89,7 +90,7 @@ export default function FeaturedFieldsSection() {
                 key={field.id}
                 field={field}
                 onBooking={(selectedField) =>
-                  navigate(`/fields/${selectedField.id}`, {
+                  navigate(buildFieldPath(selectedField), {
                     state: { field: selectedField },
                   })
                 }

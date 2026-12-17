@@ -19,7 +19,6 @@ import java.time.LocalTime;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.NoSuchElementException;
 import java.util.Objects;
 
@@ -27,7 +26,8 @@ import java.util.Objects;
 public class BookingService {
 
     private static final ZoneId VN_ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
-    private static final DateTimeFormatter COMPACT_DATE = DateTimeFormatter.ofPattern("yyyyMMdd");
+    private static final String BOOKING_CODE_CHARS = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
+    private static final int BOOKING_CODE_RANDOM_LENGTH = 8;
     private static final long HOLD_SECONDS = 180; // Thời gian giữ chỗ 3 phút
     private static final SecureRandom RANDOM = new SecureRandom();
 
@@ -82,7 +82,7 @@ public class BookingService {
         int depositAmount = (int) (Math.round((totalAmount * depositPercent) / 100.0 / 1000.0) * 1000);
 
         Booking booking = new Booking();
-        booking.setBookingCode(generateBookingCode(request.getBookingDate()));
+        booking.setBookingCode(generateBookingCode());
         booking.setSubFieldId(subField.getId());
         booking.setUserId(userId); // NULL nếu khách vãng lai
         booking.setBookingDate(request.getBookingDate());
@@ -217,9 +217,13 @@ public class BookingService {
         return !startTime.isAfter(nowVn.toLocalTime());
     }
 
-    private String generateBookingCode(LocalDate date) {
-        int randomNumber = 100000 + RANDOM.nextInt(900000); // 6 chữ số ngẫu nhiên
-        return "SPH-" + date.format(COMPACT_DATE) + "-" + randomNumber;
+    private String generateBookingCode() {
+        StringBuilder code = new StringBuilder("SPH");
+        for (int i = 0; i < BOOKING_CODE_RANDOM_LENGTH; i++) {
+            int index = RANDOM.nextInt(BOOKING_CODE_CHARS.length());
+            code.append(BOOKING_CODE_CHARS.charAt(index));
+        }
+        return code.toString();
     }
 
     private String trimToNull(String value) {

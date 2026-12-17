@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { AlertCircle, ArrowRight, Loader2 } from "lucide-react";
+import { extractFieldId } from "../../utils/text-utils";
 import { TODAY_DATE, formatWeekdayAndDate } from "../../utils/date-utils";
 import { formatCurrencyVnd } from "../../utils/format-utils";
 import { useFieldDetail } from "../../hooks/use-field-detail";
@@ -11,25 +12,25 @@ import Button from "../../components/ui/button";
 
 const BOOKING_DRAFT_KEY = "sporthub_booking_draft";
 
-// ===== TRANG CHI TIẾT CỤM SÂN (/fields/:id) =====
+// ===== TRANG CHI TIẾT CỤM SÂN (/fields/:fieldSlug) =====
 export default function FieldDetailPage() {
-  const { id } = useParams();                     // 1. Đọc id từ URL
-  return <FieldDetailContent key={id} id={id} />; // 2. Đổi id -> khác key -> React hủy state cũ, tạo mới sạch state
+  const { fieldSlug } = useParams();              // 1. Đọc param từ URL (VD: san-bong-chao-lua-1)
+  const id = extractFieldId(fieldSlug);           // 2. Tách lấy id ở cuối (VD: "1")
+  return <FieldDetailContent key={id} id={id} />; // 3. Đổi id -> React hủy state cũ, tạo mới sạch state
 }
 
 function FieldDetailContent({ id }) {
   const location = useLocation();
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
 
-  // Lấy ngày từ ?date=... trên URL (nếu hợp lệ >= hôm nay), mặc định là hôm nay
-  const initialDateParam = searchParams.get("date");
-  const initialDate =
-    initialDateParam && initialDateParam >= TODAY_DATE ? initialDateParam : TODAY_DATE;
+    // Đọc thẳng ngày & tab loại sân từ URL
+  const dateParam = searchParams.get("date");
+  const selectedDate =
+    dateParam && dateParam >= TODAY_DATE ? dateParam : TODAY_DATE;
+  const activeType = searchParams.get("type") || "";
 
-  const [selectedDate, setSelectedDate] = useState(initialDate);
-  const [activeType, setActiveType] = useState("");          // Tab loại sân đang mở (Sân 5 / 7 / 11)
-  const [selectedBooking, setSelectedBooking] = useState(null); // Ô 90 phút đang được chọn
+  const [selectedBooking, setSelectedBooking] = useState(null); // Chỉ giữ state tạm cho ô 90 phút đang chọn
 
   // Dữ liệu truyền sẵn từ FieldCard (chỉ dùng khi khớp đúng id trên URL)
   const preloadedField =
@@ -55,8 +56,25 @@ function FieldDetailContent({ id }) {
 
   // ===== 2. XỬ LÝ TƯƠNG TÁC NGƯỜI DÙNG =====
   const handleSelectDate = (nextDate) => {
-    setSelectedDate(nextDate);
     setSelectedBooking(null); // Đổi ngày thì xóa ô đang chọn ở ngày cũ
+    const nextParams = new URLSearchParams(searchParams);
+    if (nextDate === TODAY_DATE) {
+      nextParams.delete("date"); // Về lại hôm nay -> bỏ ?date cho URL gọn
+    } else {
+      nextParams.set("date", nextDate);
+    }
+    setSearchParams(nextParams, { replace: true });
+  };
+
+  const handleChangeType = (nextType) => {
+    const nextParams = new URLSearchParams(searchParams);
+    const defaultType = scheduleGroups[0]?.type || "";
+    if (!nextType || nextType === defaultType) {
+      nextParams.delete("type"); // Về lại tab đầu tiên -> bỏ ?type cho URL gọn
+    } else {
+      nextParams.set("type", nextType);
+    }
+    setSearchParams(nextParams, { replace: true });
   };
 
   const handleSelectSlot = (subField, slot) => {
@@ -79,7 +97,7 @@ function FieldDetailContent({ id }) {
     } catch {
       // Bỏ qua nếu trình duyệt chặn sessionStorage; vẫn truyền qua location.state
     }
-    navigate("/booking", { state: bookingDraft });
+    navigate("/booking/info", { state: bookingDraft });
   };
 
   // ===== 3. TRẠNG THÁI ĐANG TẢI HOẶC KHÔNG TÌM THẤY CỤM SÂN =====
@@ -140,7 +158,7 @@ function FieldDetailContent({ id }) {
           isLoading={isLoadingSchedule}
           errorMessage={scheduleError}
           onRetry={reloadSchedule}
-          onChangeType={setActiveType}
+          onChangeType={handleChangeType}
           onSelectSlot={handleSelectSlot}
         />
       </section>

@@ -34,9 +34,13 @@ function App() {
           <Route path="/" element={<Navigate to="/home" replace />} />
           <Route path="/home" element={<HomePage />} />
           <Route path="/fields" element={<SearchResultsPage />} />
-          <Route path="/fields/:id" element={<FieldDetailPage />} />
-          <Route path="/booking" element={<BookingPage />} />
-          <Route path="/bookings/:bookingCode" element={<BookingOrderPage />} />
+          <Route path="/fields/:fieldSlug" element={<FieldDetailPage />} />
+          <Route path="/booking" element={<BookingPage />}>
+            <Route index element={null} />
+            <Route path="info" element={null} />
+            <Route path="confirm" element={null} />
+          </Route>
+          <Route path="/booking/:bookingCode" element={<BookingOrderPage />} />
           <Route path="*" element={<Navigate to="/home" replace />} />
         </Routes>
       </MainLayout>

@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { AlertCircle, Clock, Loader2, RotateCcw } from "lucide-react";
+import { buildFieldPath } from "../../utils/text-utils";
+import { TODAY_DATE } from "../../utils/date-utils";
 import Button from "../../components/ui/button";
 import BookingStepper from "./components/booking-stepper";
 import StepPaymentCheckout from "./components/order/step-payment-checkout";
@@ -67,7 +69,7 @@ function mapDetailToViewData(detail) {
   };
 }
 
-// ===== 2. TRANG CHI TIẾT & THANH TOÁN ĐƠN THẬT (/bookings/:bookingCode) =====
+// ===== 2. TRANG CHI TIẾT & THANH TOÁN ĐƠN THẬT (/booking/:bookingCode) =====
 export default function BookingOrderPage() {
   const { bookingCode } = useParams();
   // Đổi mã đơn trên URL -> đổi key -> React tự làm sạch state cũ
@@ -146,7 +148,8 @@ function BookingOrderContent({ bookingCode }) {
   const currentStep = detail.status === "CONFIRMED" ? 5 : 4;
 
   const handleBackToField = () => {
-    navigate(`/fields/${field.id}?date=${selectedDate}`);
+    const query = selectedDate && selectedDate !== TODAY_DATE ? `?date=${selectedDate}` : "";
+    navigate(`${buildFieldPath(field)}${query}`);
   };
 
   // Bước 4 bấm hủy -> gọi POST /cancel nhả ô trống rồi quay về trang chọn giờ của sân
@@ -224,7 +227,7 @@ function BookingOrderContent({ bookingCode }) {
 
   return (
     <div className="min-h-screen bg-pale-green text-ink">
-      {/* Header gọn + Breadcrumb + Thanh tiến trình 5 bước */}
+      {/* Header gọn + Thanh tiến trình 5 bước */}
       <section
         aria-label="Tiến trình đặt sân"
         className="relative z-20 pt-24 pb-7 sm:pb-8 bg-linear-to-br from-forest to-emerald shadow-[0_8px_24px_rgba(14,36,31,0.14)]"

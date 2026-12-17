@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import { CalendarX2 } from "lucide-react";
+import { buildFieldPath } from "../../utils/text-utils";
+import { TODAY_DATE } from "../../utils/date-utils";
 import Button from "../../components/ui/button";
 import { useAuth } from "../../hooks/use-auth";
 import BookingStepper from "./components/booking-stepper";
@@ -40,7 +42,9 @@ export default function BookingPage() {
     return loadSavedBookingDraft();
   });
 
-  const [currentStep, setCurrentStep] = useState(2);
+  const isInfoStep = location.pathname === "/booking/info";
+  const isConfirmStep = location.pathname === "/booking/confirm";
+  const currentStep = isConfirmStep ? 3 : 2;
   const [isCreatingOrder, setIsCreatingOrder] = useState(false);
   const [createError, setCreateError] = useState("");
   const [contactDraft, setContactDraft] = useState({
@@ -84,19 +88,36 @@ export default function BookingPage() {
     );
   }
 
+  // Nếu gõ /booking hoặc sai đường dẫn con -> tự chuyển sang /booking/info
+  if (!isInfoStep && !isConfirmStep) {
+    return <Navigate to="/booking/info" replace state={location.state} />;
+  }
+
+  // Nếu F5 hoặc vào thẳng /booking/confirm khi chưa có Họ tên & SĐT -> quay về /booking/info
+  const hasValidContact = Boolean(contactInfo.fullName.trim() && contactInfo.phone.trim());
+  if (isConfirmStep && !hasValidContact) {
+    return <Navigate to="/booking/info" replace />;
+  }
+
   const { field, selectedDate, selectedBooking } = draft;
 
   const handleBackToField = () => {
-    navigate(`/fields/${field.id}?date=${selectedDate}`, { state: { field } });
+    const query = selectedDate && selectedDate !== TODAY_DATE ? `?date=${selectedDate}` : "";
+    navigate(`${buildFieldPath(field)}${query}`, { state: { field } });
   };
 
   const handleContactContinue = (cleanContact) => {
     setContactDraft(cleanContact);
     setCreateError("");
-    setCurrentStep(3);
+    navigate("/booking/confirm");
   };
 
-  // Bước 3 bấm "Tiếp tục" -> gọi POST /api/bookings tạo đơn -> chuyển hẳn sang /bookings/:bookingCode
+  const handleEditContact = () => {
+    setCreateError("");
+    navigate("/booking/info");
+  };
+
+  // Bước 3 bấm "Tiếp tục" -> gọi POST /api/bookings tạo đơn -> chuyển hẳn sang /booking/:bookingCode
   const handleConfirmReview = async () => {
     if (isCreatingOrder) return;
     setIsCreatingOrder(true);
@@ -117,8 +138,8 @@ export default function BookingPage() {
       } catch {
         // Bỏ qua nếu trình duyệt chặn sessionStorage
       }
-
-      navigate(`/bookings/${order.bookingCode}`, { replace: true });
+      
+      navigate(`/booking/${order.bookingCode}`, { replace: true });
     } catch (err) {
       setCreateError(err.message || "Không thể tạo đơn. Vui lòng thử lại.");
     } finally {
@@ -128,7 +149,7 @@ export default function BookingPage() {
 
   return (
     <div className="min-h-screen bg-pale-green text-ink">
-      {/* ===== 1. HEADER GỌN + BREADCRUMB + THANH TIẾN TRÌNH 5 BƯỚC ===== */}
+      {/* ===== 1. HEADER GỌN + THANH TIẾN TRÌNH 5 BƯỚC ===== */}.
       <section
         aria-label="Tiến trình đặt sân"
         className="relative z-20 pt-24 pb-7 sm:pb-8 bg-linear-to-br from-forest to-emerald shadow-[0_8px_24px_rgba(14,36,31,0.14)]"
@@ -136,7 +157,9 @@ export default function BookingPage() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <BookingStepper
             currentStep={currentStep}
-            onSelectStep={setCurrentStep}
+            onSelectStep={(step) => {
+              if (step === 2) handleEditContact();
+            }}
             onBackToField={handleBackToField}
           />
         </div>
@@ -178,10 +201,7 @@ export default function BookingPage() {
             isSubmitting={isCreatingOrder}
             errorMessage={createError}
             onEditField={handleBackToField}
-            onEditContact={() => {
-              setCreateError("");
-              setCurrentStep(2);
-            }}
+            onEditContact={handleEditContact}
             onConfirm={handleConfirmReview}
           />
         )}

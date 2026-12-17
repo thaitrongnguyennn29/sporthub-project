@@ -8,6 +8,7 @@ import {
 } from "../../../constants/field-options";
 import { useClickOutside } from "../../../hooks/use-click-outside";
 import Pagination from "../../../components/ui/pagination";
+import { buildFieldPath } from "../../../utils/text-utils";
 import FieldCard, { FieldCardSkeleton } from "../../../components/field-card";
 
 const FIELD_TYPE_LABELS = Object.fromEntries(
@@ -200,7 +201,7 @@ export default function SearchFieldList({
                   const query = activeFilters.playDate
                     ? `?date=${encodeURIComponent(activeFilters.playDate)}`
                     : "";
-                  navigate(`/fields/${selectedField.id}${query}`, {
+                  navigate(`${buildFieldPath(selectedField)}${query}`, {
                     state: { field: selectedField },
                   });
                 }}

@@ -43,3 +43,34 @@ export function filterWardOptions(wardOptions = [], rawKeyword = "") {
       matchesNormalizedKeyword(item.legacyArea, keyword)
   );
 }
+
+// ===== 4. TẠO ĐƯỜNG DẪN CHO SÂN BÓNG (/fields/ten-san-1) & TÁCH LẠI ID =====
+export function buildFieldPath(field) {
+  if (!field || !field.id) return "/fields";
+
+  const slug = normalizeVietnameseText(field.name || "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+
+  if (!slug) {
+    return `/fields/${field.id}`;
+  }
+  return `/fields/${slug}-${field.id}`;
+}
+
+export function extractFieldId(fieldParam = "") {
+  const cleanParam = String(fieldParam).trim();
+  if (!cleanParam) return "";
+
+  // Link cũ chỉ có số (VD: /fields/1)
+  if (/^\d+$/.test(cleanParam)) {
+    return cleanParam;
+  }
+
+  // Link mới có tên sân + ID ở cuối (VD: /fields/san-bong-chao-lua-1 -> "1")
+  const match = cleanParam.match(/-(\d+)$/);
+  if (match) {
+    return match[1];
+  }
+  return cleanParam;
+}
