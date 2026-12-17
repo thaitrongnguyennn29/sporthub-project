@@ -9,25 +9,30 @@ import {
   Phone,
   Search,
 } from "lucide-react";
-import { formatWeekdayAndDate } from "../../../utils/date-utils";
-import { formatCurrencyVnd } from "../../../utils/format-utils";
-import Button from "../../../components/ui/button";
+import { formatWeekdayAndDate } from "../../../../utils/date-utils";
+import { formatCurrencyVnd } from "../../../../utils/format-utils";
+import Button from "../../../../components/ui/button";
+import FieldImage from "../../../../components/ui/field-image";
 
 // ===== 1. NHÃN HIỂN THỊ TRẠNG THÁI THANH TOÁN =====
-const PAYMENT_STATUS_META = {
-  PAID: {
-    label: "Đã thanh toán toàn bộ",
-    badgeClass: "border-emerald/25 bg-pale-green text-emerald",
-  },
-  PARTIALLY_PAID: {
-    label: "Đã cọc 30%",
-    badgeClass: "border-champagne bg-[#FEF9EC] text-[#9A7414]",
-  },
-  UNPAID: {
+function getPaymentStatusMeta(paymentStatus, depositPercent) {
+  if (paymentStatus === "PAID") {
+    return {
+      label: "Đã thanh toán toàn bộ",
+      badgeClass: "border-emerald/25 bg-pale-green text-emerald",
+    };
+  }
+  if (paymentStatus === "PARTIALLY_PAID") {
+    return {
+      label: `Đã cọc ${depositPercent}%`,
+      badgeClass: "border-champagne bg-[#FEF9EC] text-[#9A7414]",
+    };
+  }
+  return {
     label: "Thanh toán tại sân",
     badgeClass: "border-slate-200 bg-slate-100 text-slate-600",
-  },
-};
+  };
+}
 
 function DetailRow({ label, value, valueClassName = "text-forest" }) {
   return (
@@ -57,8 +62,10 @@ export default function StepBookingSuccess({
   const { subField, slot } = selectedBooking;
   const paidAmount = bookingOrder.paidAmount || 0;
   const remainingAmount = Math.max(0, bookingOrder.totalAmount - paidAmount);
-  const paymentMeta =
-    PAYMENT_STATUS_META[bookingOrder.paymentStatus] || PAYMENT_STATUS_META.UNPAID;
+  const paymentMeta = getPaymentStatusMeta(
+    bookingOrder.paymentStatus,
+    bookingOrder.depositPercent ?? 30
+  );
 
   const handleCopyCode = async () => {
     try {
@@ -116,7 +123,7 @@ export default function StepBookingSuccess({
       <div className="space-y-4 p-5 sm:p-6">
         {/* Khối ảnh và thông tin cơ sở sân */}
         <div className="flex items-start gap-4 rounded-xl border border-light-green/80 bg-page/60 p-3.5">
-          <img
+          <FieldImage
             src={field.coverImage}
             alt={field.name}
             className="size-20 shrink-0 rounded-xl border border-light-green/70 object-cover"

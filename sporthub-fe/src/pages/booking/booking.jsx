@@ -1,31 +1,15 @@
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { CalendarX2 } from "lucide-react";
-import Breadcrumb from "../../components/ui/breadcrumb";
+import Button from "../../components/ui/button";
 import { useAuth } from "../../hooks/use-auth";
 import BookingStepper from "./components/booking-stepper";
-import BookingSummaryCard from "./components/booking-summary-card";
-import StepContactInfo from "./components/step-contact-info";
-import StepReviewSummary from "./components/step-review-summary";
-import StepPaymentCheckout from "./components/step-payment-checkout";
-import StepBookingSuccess from "./components/step-booking-success";
-import Button from "../../components/ui/button";
+import BookingSummaryCard from "./components/draft/booking-summary-card";
+import StepContactInfo from "./components/draft/step-contact-info";
+import StepReviewSummary from "./components/draft/step-review-summary";
+import { createBooking } from "../../services/booking-api";
 
 const BOOKING_DRAFT_KEY = "sporthub_booking_draft";
-const HOLD_DURATION_MS = 180 * 1000;
-
-function createMockBookingOrder(selectedDate, selectedBooking) {
-  const compactDate = selectedDate.replace(/-/g, "");
-  const randomDigits = String(Math.floor(1000 + Math.random() * 9000));
-  return {
-    bookingCode: `SPH-${compactDate}-${randomDigits}`,
-    status: "PENDING",
-    paymentStatus: "UNPAID",
-    expiresAt: Date.now() + HOLD_DURATION_MS,
-    totalAmount: selectedBooking.price,
-    depositAmount: Math.round((selectedBooking.price * 0.3) / 1000) * 1000,
-  };
-}
 
 function loadSavedBookingDraft() {
   try {
@@ -41,7 +25,7 @@ function loadSavedBookingDraft() {
   }
 }
 
-// ===== TRANG QUY TRÌNH ĐẶT SÂN (/booking — BƯỚC 2 ĐẾN BƯỚC 5) =====
+// ===== TRANG NHẬP THÔNG TIN & XÁC NHẬN ĐẶT SÂN (/booking — BƯỚC 2 & BƯỚC 3) =====
 export default function BookingPage() {
   const location = useLocation();
   const navigate = useNavigate();
@@ -57,7 +41,8 @@ export default function BookingPage() {
   });
 
   const [currentStep, setCurrentStep] = useState(2);
-  const [bookingOrder, setBookingOrder] = useState(null);
+  const [isCreatingOrder, setIsCreatingOrder] = useState(false);
+  const [createError, setCreateError] = useState("");
   const [contactDraft, setContactDraft] = useState({
     fullName: null,
     phone: null,
@@ -65,7 +50,7 @@ export default function BookingPage() {
     note: "",
   });
 
-  // Suy diễn trực tiếp khi render: ưu tiên nội dung người dùng nhập, nếu chưa sửa thì lấy từ tài khoản
+  // Ưu tiên nội dung người dùng nhập, nếu chưa sửa thì điền sẵn từ tài khoản
   const contactInfo = {
     fullName: contactDraft.fullName ?? user?.fullName ?? "",
     phone: contactDraft.phone ?? user?.phone ?? "",
@@ -107,35 +92,38 @@ export default function BookingPage() {
 
   const handleContactContinue = (cleanContact) => {
     setContactDraft(cleanContact);
+    setCreateError("");
     setCurrentStep(3);
   };
 
-  // Khi xác nhận ở Bước 3 -> tạo đơn PENDING mock & bắt đầu đếm ngược 3 phút ở Bước 4
-  const handleConfirmReview = () => {
-    setBookingOrder(createMockBookingOrder(selectedDate, selectedBooking));
-    setCurrentStep(4);
-  };
-
-  // Khi hoàn tất Bước 4 (Đặt sân trả sau hoặc đã đối soát QR) -> sang Bước 5
-  const handleCompletePayment = ({ paymentMethod, paymentStatus, paidAmount }) => {
-    setBookingOrder((prev) =>
-      prev
-        ? {
-            ...prev,
-            status: "CONFIRMED",
-            paymentMethod,
-            paymentStatus,
-            paidAmount,
-            confirmedAt: new Date().toISOString(),
-          }
-        : prev
-    );
+  // Bước 3 bấm "Tiếp tục" -> gọi POST /api/bookings tạo đơn -> chuyển hẳn sang /bookings/:bookingCode
+  const handleConfirmReview = async () => {
+    if (isCreatingOrder) return;
+    setIsCreatingOrder(true);
+    setCreateError("");
     try {
-      sessionStorage.removeItem(BOOKING_DRAFT_KEY);
-    } catch {
-      // Bỏ qua nếu trình duyệt chặn sessionStorage
+      const order = await createBooking({
+        subFieldId: selectedBooking.subField.id,
+        pricingRuleId: selectedBooking.slot.id,
+        bookingDate: selectedDate,
+        customerName: contactInfo.fullName,
+        customerPhone: contactInfo.phone,
+        customerEmail: contactInfo.email || null,
+        note: contactInfo.note || null,
+      });
+
+      try {
+        sessionStorage.removeItem(BOOKING_DRAFT_KEY);
+      } catch {
+        // Bỏ qua nếu trình duyệt chặn sessionStorage
+      }
+
+      navigate(`/bookings/${order.bookingCode}`, { replace: true });
+    } catch (err) {
+      setCreateError(err.message || "Không thể tạo đơn. Vui lòng thử lại.");
+    } finally {
+      setIsCreatingOrder(false);
     }
-    setCurrentStep(5);
   };
 
   return (
@@ -146,15 +134,6 @@ export default function BookingPage() {
         className="relative z-20 pt-24 pb-7 sm:pb-8 bg-linear-to-br from-forest to-emerald shadow-[0_8px_24px_rgba(14,36,31,0.14)]"
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <Breadcrumb
-            items={[
-              { label: "Trang chủ", to: "/home" },
-              { label: "Tìm kiếm sân bóng", to: "/fields" },
-              { label: field.name, to: `/fields/${field.id}?date=${selectedDate}` },
-              { label: "Đặt sân" },
-            ]}
-          />
-
           <BookingStepper
             currentStep={currentStep}
             onSelectStep={setCurrentStep}
@@ -163,7 +142,7 @@ export default function BookingPage() {
         </div>
       </section>
 
-      {/* ===== 2. NỘI DUNG CHÍNH (2 CỘT Ở BƯỚC 2; 1 CỘT Ở BƯỚC 3, 4 & 5) ===== */}
+      {/* ===== 2. NỘI DUNG CHÍNH (2 CỘT Ở BƯỚC 2; 1 CỘT Ở BƯỚC 3) ===== */}
       <section className="mx-auto max-w-7xl px-4 sm:px-6 py-6 sm:py-8">
         {currentStep === 2 && (
           <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
@@ -196,34 +175,14 @@ export default function BookingPage() {
             selectedDate={selectedDate}
             selectedBooking={selectedBooking}
             contactInfo={contactInfo}
+            isSubmitting={isCreatingOrder}
+            errorMessage={createError}
             onEditField={handleBackToField}
-            onEditContact={() => setCurrentStep(2)}
+            onEditContact={() => {
+              setCreateError("");
+              setCurrentStep(2);
+            }}
             onConfirm={handleConfirmReview}
-          />
-        )}
-
-        {currentStep === 4 && bookingOrder && (
-          <div className="mx-auto max-w-2xl">
-            <StepPaymentCheckout
-              field={field}
-              selectedDate={selectedDate}
-              selectedBooking={selectedBooking}
-              contactInfo={contactInfo}
-              bookingOrder={bookingOrder}
-              isPeakHour={selectedBooking.slot.isPeakHour}
-              onCancelHold={handleBackToField}
-              onCompletePayment={handleCompletePayment}
-            />
-          </div>
-        )}
-
-        {currentStep === 5 && bookingOrder && (
-          <StepBookingSuccess
-            field={field}
-            selectedDate={selectedDate}
-            selectedBooking={selectedBooking}
-            contactInfo={contactInfo}
-            bookingOrder={bookingOrder}
           />
         )}
       </section>

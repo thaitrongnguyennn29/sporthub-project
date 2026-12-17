@@ -87,7 +87,7 @@ public class FieldDetailService {
     @Transactional(readOnly = true)
     public FieldScheduleResponse getFieldSchedule(Long fieldId, LocalDate date) {
         if (!fieldRepository.existsById(fieldId)) {
-            throw new NoSuchElementException("Không tìm thấy cụm sân bóng.");
+            throw new NoSuchElementException("Không tìm thấy sân bóng.");
         }
 
         ZonedDateTime nowVn = ZonedDateTime.now(VN_ZONE);
@@ -139,7 +139,7 @@ public class FieldDetailService {
             String key = booking.getSubFieldId() + "|" + booking.getStartTime();
             // Ưu tiên giữ BOOKED (đã xác nhận) nếu cùng ô có cả HOLDING
             if ("CONFIRMED".equals(booking.getStatus())) {
-                map.put(key, "BOOKED");
+                map.put(key, "BOOKED"); 
             } else {
                 map.putIfAbsent(key, "HOLDING");
             }

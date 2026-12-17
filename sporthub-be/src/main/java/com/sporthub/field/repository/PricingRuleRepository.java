@@ -1,6 +1,7 @@
 package com.sporthub.field.repository;
 
 import com.sporthub.field.entity.PricingRule;
+import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -26,4 +27,9 @@ public interface PricingRuleRepository extends JpaRepository<PricingRule, Long> 
             WHERE p.fieldId = :fieldId AND p.isActive = true
             """)
     OperatingHoursRow findOperatingHoursByFieldId(@Param("fieldId") Long fieldId);
+
+    // ===== 3. CHECK LẠI KHUNG GIÁ CỦA ĐƠN ĐỂ KIỂM TRA allowPayLater & depositPercent KHI CONFIRM =====
+    Optional<PricingRule> findFirstByFieldIdAndFieldTypeAndStartTimeAndIsActiveTrue(
+            Long fieldId, String fieldType, LocalTime startTime
+    );
 }

@@ -57,6 +57,9 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.POST, "/api/auth/register", "/api/auth/login").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/fields", "/api/fields/**").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/bookings", "/api/bookings/*/confirm", "/api/bookings/*/cancel").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/bookings/me").authenticated()
+                        .requestMatchers(HttpMethod.GET, "/api/bookings/*").permitAll()
                         .anyRequest().authenticated())
                 // Tự động phân giải token từ header Authorization: Bearer <token>
                 .oauth2ResourceServer(oauth2 -> oauth2.jwt(Customizer.withDefaults()));

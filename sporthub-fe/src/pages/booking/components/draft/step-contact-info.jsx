@@ -9,8 +9,8 @@ import {
   Phone,
   User,
 } from "lucide-react";
-import { useAuth } from "../../../hooks/use-auth";
-import Button from "../../../components/ui/button";
+import { useAuth } from "../../../../hooks/use-auth";
+import Button from "../../../../components/ui/button";
 
 // ===== 1. CẤU HÌNH VALIDATE & GỢI Ý GHI CHÚ NHANH =====
 const VN_PHONE_REGEX = /^0[35789]\d{8}$/;
@@ -228,7 +228,7 @@ export default function StepContactInfo({
               id="booking-note"
               name="note"
               rows={3}
-              maxLength={250}
+              maxLength={500}
               placeholder="Ví dụ: Mượn áo bib, thuê bóng, đến sớm 10 phút..."
               value={contactInfo.note}
               onChange={(e) => handleFieldChange("note", e.target.value)}

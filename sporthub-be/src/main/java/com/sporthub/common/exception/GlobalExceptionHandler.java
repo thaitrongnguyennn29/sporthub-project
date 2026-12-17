@@ -3,6 +3,7 @@ package com.sporthub.common.exception;
 import java.util.NoSuchElementException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -73,6 +74,26 @@ public class GlobalExceptionHandler {
         return ResponseEntity
                 .badRequest()
                 .body(Map.of("message", "Tham số yêu cầu không đúng định dạng."));
+    }
+
+    // ===== 4D. BẮT LỖI XUNG ĐỘT TRẠNG THÁI NGHIỆP VỤ (409) =====
+    @ExceptionHandler(IllegalStateException.class)
+    public ResponseEntity<Map<String, String>> handleConflict(IllegalStateException e) {
+        return ResponseEntity
+                .status(HttpStatus.CONFLICT)
+                .body(Map.of("message", e.getMessage()));
+    }
+
+    // ===== 4E. BẮT LỖI TRÙNG RÀNG BUỘC DB (VD: TRÙNG CA ĐẶT SÂN uq_bookings_active_slot -> 409) =====
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<Map<String, String>> handleDataIntegrity(DataIntegrityViolationException e) {
+        String raw = e.getMostSpecificCause() != null ? e.getMostSpecificCause().getMessage() : "";
+        String message = raw != null && raw.contains("uq_bookings_active_slot")
+                ? "Khung giờ này vừa có người khác giữ chỗ hoặc đặt. Vui lòng chọn ca khác."
+                : "Dữ liệu bị trùng lặp hoặc không hợp lệ.";
+        return ResponseEntity
+                .status(HttpStatus.CONFLICT)
+                .body(Map.of("message", message));
     }
 
     // ===== 5. BẮT LỖI HỆ THỐNG CHƯA XỬ LÝ (500) =====

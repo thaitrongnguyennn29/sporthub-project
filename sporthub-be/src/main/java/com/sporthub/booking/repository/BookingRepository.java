@@ -1,11 +1,14 @@
 package com.sporthub.booking.repository;
 
 import com.sporthub.booking.entity.Booking;
+import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import org.springframework.data.jpa.repository.Modifying;
 
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.time.OffsetDateTime;
 import java.util.List;
 
@@ -28,4 +31,35 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
             @Param("bookingDate") LocalDate bookingDate,
             @Param("now") OffsetDateTime now
     );
+
+    // ===== 2. DỌN ĐƠN PENDING QUÁ HẠN CỦA ĐÚNG Ô SÂN TRƯỚC KHI INSERT =====
+    @Modifying(clearAutomatically = true)
+    @Query("""
+            UPDATE Booking b
+            SET b.status = 'EXPIRED'
+            WHERE b.subFieldId = :subFieldId
+              AND b.bookingDate = :bookingDate
+              AND b.startTime = :startTime
+              AND b.status = 'PENDING'
+              AND b.expiresAt <= :now
+            """)
+    int expireOverdueSlotBookings(
+            @Param("subFieldId") Long subFieldId,
+            @Param("bookingDate") LocalDate bookingDate,
+            @Param("startTime") LocalTime startTime,
+            @Param("now") OffsetDateTime now
+    );
+
+    // ===== 3. TÌM ĐƠN THEO MÃ CÔNG KHAI (SPH-...) =====
+    Optional<Booking> findByBookingCode(String bookingCode);
+
+    // ===== 4. JOB NỀN: CHUYỂN TẤT CẢ ĐƠN PENDING QUÁ HẠN SANG EXPIRED =====
+    @Modifying(clearAutomatically = true)
+    @Query("""
+            UPDATE Booking b
+            SET b.status = 'EXPIRED'
+            WHERE b.status = 'PENDING'
+              AND b.expiresAt <= :now
+            """)
+    int expireAllOverduePending(@Param("now") OffsetDateTime now);
 }

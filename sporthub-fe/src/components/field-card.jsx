@@ -1,4 +1,5 @@
 import { Star, MapPin, Phone, Map, ArrowRight } from "lucide-react";
+import FieldImage from "./ui/field-image";
 import Button from "./ui/button";
 
 /**
@@ -13,7 +14,7 @@ export default function FieldCard({ field, onBooking }) {
       <div className="flex gap-3.5 sm:flex-col sm:gap-0 flex-1">
         {/* 1. Khối ảnh sân & Đánh giá sao */}
         <div className="relative h-26 w-28 shrink-0 overflow-hidden rounded-xl sm:h-auto sm:w-full sm:rounded-none sm:aspect-16/10 bg-pale-green">
-          <img
+          <FieldImage
             src={field.coverImage}
             alt={field.name}
             className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"

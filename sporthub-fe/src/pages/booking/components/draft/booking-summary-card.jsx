@@ -1,6 +1,7 @@
 import { Calendar, Clock, Layers, MapPin, RotateCcw, Zap } from "lucide-react";
-import { formatWeekdayAndDate } from "../../../utils/date-utils";
-import { formatCurrencyVnd } from "../../../utils/format-utils";
+import { formatWeekdayAndDate } from "../../../../utils/date-utils";
+import { formatCurrencyVnd } from "../../../../utils/format-utils";
+import FieldImage from "../../../../components/ui/field-image";
 
 // ===== THẺ TÓM TẮT ĐƠN ĐẶT SÂN (CỘT PHẢI CỐ ĐỊNH Ở BƯỚC 2–4) =====
 export default function BookingSummaryCard({
@@ -11,7 +12,9 @@ export default function BookingSummaryCard({
   onBackToField,
 }) {
   const { subField, slot, price } = selectedBooking;
-  const depositEstimate = Math.round((price * 0.3) / 1000) * 1000;
+  const depositPercent = slot.depositPercent ?? 30;
+  const allowPayLater = !slot.isPeakHour && slot.allowPayLater !== false;
+  const depositEstimate = Math.round((price * depositPercent) / 100 / 1000) * 1000;
 
   return (
     <aside
@@ -20,14 +23,14 @@ export default function BookingSummaryCard({
     >
       {/* 1. Đầu thẻ: Ảnh và tên cụm sân */}
       <div className="flex items-start gap-3.5 p-4 sm:p-5">
-        <img
+        <FieldImage
           src={field.coverImage}
           alt={field.name}
           className="size-16 shrink-0 rounded-xl border border-light-green/70 object-cover"
         />
         <div className="min-w-0 flex-1">
           <p className="font-body text-xs font-bold uppercase tracking-wider text-emerald">
-            Cụm sân đã chọn
+            Sân đã chọn
           </p>
           <h2 className="mt-0.5 font-heading text-lg font-bold uppercase leading-tight text-forest line-clamp-2">
             {field.name}
@@ -73,12 +76,12 @@ export default function BookingSummaryCard({
 
         {/* Chính sách khung giờ */}
         <div className="pt-1">
-          {slot.isPeakHour ? (
+          {!allowPayLater ? (
             <div className="flex flex-wrap items-center gap-2 rounded-xl border border-champagne bg-[#FEF9EC] px-3 py-2 text-xs font-semibold text-[#9A7414]">
               <Zap size={13} className="shrink-0 fill-gold text-gold" />
-              <span>Giờ vàng</span>
+              <span>{slot.isPeakHour ? "Giờ vàng" : "Yêu cầu cọc"}</span>
               <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-gold" />
-              <span>Yêu cầu cọc tối thiểu 30% qua QR</span>
+              <span>Yêu cầu cọc tối thiểu {depositPercent}% qua QR</span>
             </div>
           ) : (
             <div className="flex flex-wrap items-center gap-2 rounded-xl border border-emerald/20 bg-pale-green/75 px-3 py-2 text-xs font-semibold text-emerald">
@@ -101,9 +104,9 @@ export default function BookingSummaryCard({
           </span>
         </div>
 
-        {slot.isPeakHour && (
+        {!allowPayLater && (
           <div className="mt-1.5 flex items-center justify-between gap-2 font-body text-xs text-ink-muted">
-            <span>Cọc tối thiểu (30%)</span>
+            <span>Cọc tối thiểu ({depositPercent}%)</span>
             <strong className="font-semibold text-[#9A7414]">
               {formatCurrencyVnd(depositEstimate)}
             </strong>

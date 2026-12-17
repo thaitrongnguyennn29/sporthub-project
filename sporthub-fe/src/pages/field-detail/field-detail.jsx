@@ -13,7 +13,11 @@ const BOOKING_DRAFT_KEY = "sporthub_booking_draft";
 
 // ===== TRANG CHI TIẾT CỤM SÂN (/fields/:id) =====
 export default function FieldDetailPage() {
-  const { id } = useParams();
+  const { id } = useParams();                     // 1. Đọc id từ URL
+  return <FieldDetailContent key={id} id={id} />; // 2. Đổi id -> khác key -> React hủy state cũ, tạo mới sạch state
+}
+
+function FieldDetailContent({ id }) {
   const location = useLocation();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();

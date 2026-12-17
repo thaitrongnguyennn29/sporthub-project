@@ -1,7 +1,7 @@
-import { ArrowLeft, ArrowRight, Pencil } from "lucide-react";
-import { formatWeekdayAndDate } from "../../../utils/date-utils";
-import { formatCurrencyVnd } from "../../../utils/format-utils";
-import Button from "../../../components/ui/button";
+import { AlertCircle, ArrowLeft, ArrowRight, Loader2, Pencil } from "lucide-react";
+import { formatWeekdayAndDate } from "../../../../utils/date-utils";
+import { formatCurrencyVnd } from "../../../../utils/format-utils";
+import Button from "../../../../components/ui/button";
 
 // ===== 1. HÀNG HIỂN THỊ NHÃN – GIÁ TRỊ DÙNG CHUNG =====
 function SummaryRow({ label, value, valueClassName = "text-forest" }) {
@@ -23,12 +23,16 @@ export default function StepReviewSummary({
   selectedDate,
   selectedBooking,
   contactInfo,
+  isSubmitting = false,
+  errorMessage = "",
   onEditField,
   onEditContact,
   onConfirm,
 }) {
   const { subField, slot, price } = selectedBooking;
-  const depositEstimate = Math.round((price * 0.3) / 1000) * 1000;
+  const depositPercent = slot.depositPercent ?? 30;
+  const allowPayLater = !slot.isPeakHour && slot.allowPayLater !== false;
+  const depositEstimate = Math.round((price * depositPercent) / 100 / 1000) * 1000;
 
   return (
     <div className="overflow-hidden rounded-2xl border border-light-green bg-white shadow-[0_2px_8px_rgba(24,56,45,0.04)]">
@@ -87,7 +91,7 @@ export default function StepReviewSummary({
                     className="size-1.5 shrink-0 rounded-full bg-emerald/75"
                   />
                   <span>
-                    {slot.isPeakHour
+                    {!allowPayLater
                       ? `cọc tối thiểu ${formatCurrencyVnd(depositEstimate)}`
                       : "hỗ trợ trả sau 0đ"}
                   </span>
@@ -130,17 +134,36 @@ export default function StepReviewSummary({
           </div>
         </section>
       </div>
+      
+      {errorMessage && (
+        <div
+          role="alert"
+          className="mx-5 mb-4 sm:mx-6 flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 font-body text-sm font-semibold text-red-700"
+        >
+          <AlertCircle size={17} className="mt-0.5 shrink-0 text-red-500" />
+          <span>{errorMessage}</span>
+        </div>
+      )}
 
       {/* 2.3. Thanh nút điều hướng */}
       <div className="flex flex-col-reverse gap-2.5 border-t border-light-green/70 bg-page/60 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-        <Button variant="secondary" onClick={onEditContact}>
+        <Button variant="secondary" onClick={onEditContact} disabled={isSubmitting}>
           <ArrowLeft size={15} />
           <span>Quay lại</span>
         </Button>
 
-        <Button onClick={onConfirm}>
-          <span>Tiếp tục</span>
-          <ArrowRight className="h-4 w-4 text-champagne transition-transform group-hover:translate-x-1" />
+        <Button onClick={onConfirm} disabled={isSubmitting}>
+          {isSubmitting ? (
+            <>
+              <Loader2 size={15} className="animate-spin text-champagne" />
+              <span>Tiến hành thanh toán...</span>
+            </>
+          ) : (
+            <>
+              <span>Tiếp tục</span>
+              <ArrowRight className="h-4 w-4 text-champagne transition-transform group-hover:translate-x-1" />
+            </>
+          )}
         </Button>
       </div>
     </div>

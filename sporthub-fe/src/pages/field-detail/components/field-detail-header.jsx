@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import Breadcrumb from "../../../components/ui/breadcrumb";
 import Button from "../../../components/ui/button";
+import FieldImage from "../../../components/ui/field-image";
 
 // ===== KHỐI 1: HEADER GỘP TỔNG QUAN CỤM SÂN (KHÓA CỨNG CHIỀU CAO DESKTOP) =====
 export default function FieldDetailHeader({ field, subFieldGroups = [] }) {
@@ -46,7 +47,7 @@ export default function FieldDetailHeader({ field, subFieldGroups = [] }) {
           {/* Cột trái: Ảnh cụm sân cố định tỷ lệ/chiều cao (không nhảy theo ảnh gốc) */}
           <div className="lg:col-span-5">
             <div className="relative aspect-16/10 lg:aspect-auto lg:h-[344px] w-full overflow-hidden rounded-2xl border border-white/15 bg-dark-emerald shadow-lg">
-              <img
+              <FieldImage
                 src={field.coverImage}
                 alt={field.name}
                 className="h-full w-full object-cover object-center"
