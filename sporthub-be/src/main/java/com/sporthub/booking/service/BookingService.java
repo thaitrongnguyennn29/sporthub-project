@@ -34,15 +34,18 @@ public class BookingService {
     private final BookingRepository bookingRepository;
     private final SubFieldRepository subFieldRepository;
     private final PricingRuleRepository pricingRuleRepository;
+    private final SlotLockService slotLockService;
 
     public BookingService(
             BookingRepository bookingRepository,
             SubFieldRepository subFieldRepository,
-            PricingRuleRepository pricingRuleRepository
+            PricingRuleRepository pricingRuleRepository,
+            SlotLockService slotLockService
     ) {
         this.bookingRepository = bookingRepository;
         this.subFieldRepository = subFieldRepository;
         this.pricingRuleRepository = pricingRuleRepository;
+        this.slotLockService = slotLockService;
     }
 
     // ===== 1. TẠO ĐƠN, TẠM GIỮ CHỖ 3 PHÚT (BƯỚC 3 -> BƯỚC 4) =====
@@ -64,46 +67,60 @@ public class BookingService {
             throw new IllegalArgumentException("Khung giờ không hợp lệ với sân con đã chọn.");
         }
 
-        // 1.3. Chặn đặt ca đã qua giờ theo múi giờ Việt Nam
+        // 1.3a. Chặn đặt ca đã qua giờ theo múi giờ Việt Nam
         ZonedDateTime nowVn = ZonedDateTime.now(VN_ZONE);
         if (isSlotPast(request.getBookingDate(), rule.getStartTime(), nowVn)) {
             throw new IllegalArgumentException("Khung giờ này đã qua, vui lòng chọn ca khác.");
         }
 
-        // 1.4. Dọn đơn PENDING quá hạn của đúng ô sân này (tránh bị index uq_bookings_active_slot chặn nhầm)
-        OffsetDateTime now = nowVn.toOffsetDateTime();
-        bookingRepository.expireOverdueSlotBookings(
-                subField.getId(), request.getBookingDate(), rule.getStartTime(), now
+        // 1.3b. Xin khóa Redis 5 giây (chặn nhiều request bấm đặt cùng 1 ô sân tại cùng mili-giây)
+        String lockToken = slotLockService.tryAcquireLock(
+                subField.getId(), request.getBookingDate(), rule.getStartTime()
         );
+        if (lockToken == null) {
+            throw new IllegalStateException("Khung giờ này đang có người khác thao tác đặt. Vui lòng thử lại sau vài giây.");
+        }
 
-        // 1.5. Tự tính tổng tiền và tiền cọc ở Backend (không tin giá từ Frontend)
-        int totalAmount = rule.getPrice();
-        int depositPercent = rule.getDepositPercent() != null ? rule.getDepositPercent().intValue() : 30;
-        int depositAmount = (int) (Math.round((totalAmount * depositPercent) / 100.0 / 1000.0) * 1000);
+        try {
+            // 1.4. Dọn đơn PENDING quá hạn của đúng ô sân này (tránh bị index uq_bookings_active_slot chặn nhầm)
+            OffsetDateTime now = nowVn.toOffsetDateTime();
+            bookingRepository.expireOverdueSlotBookings(
+                    subField.getId(), request.getBookingDate(), rule.getStartTime(), now
+            );
 
-        Booking booking = new Booking();
-        booking.setBookingCode(generateBookingCode());
-        booking.setSubFieldId(subField.getId());
-        booking.setUserId(userId); // NULL nếu khách vãng lai
-        booking.setBookingDate(request.getBookingDate());
-        booking.setStartTime(rule.getStartTime());
-        booking.setEndTime(rule.getEndTime());
-        booking.setCustomerName(request.getCustomerName().trim());
-        booking.setCustomerPhone(request.getCustomerPhone().trim());
-        booking.setCustomerEmail(trimToNull(request.getCustomerEmail()));
-        booking.setNote(trimToNull(request.getNote()));
-        booking.setTotalAmount(totalAmount);
-        booking.setDepositAmount(depositAmount);
-        booking.setPaidAmount(0);
-        booking.setPaymentMethod(null);
-        booking.setPaymentStatus("UNPAID");
-        booking.setStatus("PENDING");
-        booking.setExpiresAt(now.plusSeconds(HOLD_SECONDS));
-        booking.setCreatedAt(now);
+            // 1.5. Tự tính tổng tiền và tiền cọc ở Backend (không tin giá từ Frontend)
+            int totalAmount = rule.getPrice();
+            int depositPercent = rule.getDepositPercent() != null ? rule.getDepositPercent().intValue() : 30;
+            int depositAmount = (int) (Math.round((totalAmount * depositPercent) / 100.0 / 1000.0) * 1000);
 
-        // saveAndFlush ép DB kiểm tra ngay uq_bookings_active_slot -> nếu trùng ca ném 409 Conflict
-        Booking saved = bookingRepository.saveAndFlush(booking);
-        return toResponse(saved, Boolean.TRUE.equals(rule.getAllowPayLater()), depositPercent);
+            Booking booking = new Booking();
+            booking.setBookingCode(generateBookingCode());
+            booking.setSubFieldId(subField.getId());
+            booking.setUserId(userId); // NULL nếu khách vãng lai
+            booking.setBookingDate(request.getBookingDate());
+            booking.setStartTime(rule.getStartTime());
+            booking.setEndTime(rule.getEndTime());
+            booking.setCustomerName(request.getCustomerName().trim());
+            booking.setCustomerPhone(request.getCustomerPhone().trim());
+            booking.setCustomerEmail(trimToNull(request.getCustomerEmail()));
+            booking.setNote(trimToNull(request.getNote()));
+            booking.setTotalAmount(totalAmount);
+            booking.setDepositAmount(depositAmount);
+            booking.setPaidAmount(0);
+            booking.setPaymentMethod(null);
+            booking.setPaymentStatus("UNPAID");
+            booking.setStatus("PENDING");
+            booking.setExpiresAt(now.plusSeconds(HOLD_SECONDS));
+            booking.setCreatedAt(now);
+
+            // saveAndFlush ép DB kiểm tra ngay uq_bookings_active_slot -> nếu trùng ca ném 409 Conflict
+            Booking saved = bookingRepository.saveAndFlush(booking);
+            return toResponse(saved, Boolean.TRUE.equals(rule.getAllowPayLater()), depositPercent);
+        } finally {
+            slotLockService.releaseLock(
+                    subField.getId(), request.getBookingDate(), rule.getStartTime(), lockToken
+            );
+        }
     }
 
     // ===== 2. XÁC NHẬN ĐƠN ĐẶT SÂN Ở BƯỚC 4 (PENDING -> CONFIRMED) =====
@@ -171,8 +188,8 @@ public class BookingService {
         return toResponse(bookingRepository.save(booking), false, 30);
     }
 
-    // ===== 4. JOB NỀN CHẠY MỖI 30 GIÂY DỌN ĐƠN PENDING QUÁ 3 PHÚT =====
-    @Scheduled(fixedDelay = 30_000)
+    // ===== 4. JOB NỀN CHẠY MỖI 3 PHÚT DỌN ĐƠN PENDING QUÁ 3 PHÚT =====
+    @Scheduled(initialDelay = 180_000, fixedDelay = 180_000)
     @Transactional
     public void expireOverdueBookings() {
         OffsetDateTime now = ZonedDateTime.now(VN_ZONE).toOffsetDateTime();

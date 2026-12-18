@@ -32,10 +32,16 @@ public class FieldService {
 
     private final FieldRepository fieldRepository;
     private final SubFieldRepository subFieldRepository;
+    private final FieldCacheService fieldCacheService;
 
-    public FieldService(FieldRepository fieldRepository, SubFieldRepository subFieldRepository) {
+    public FieldService(
+            FieldRepository fieldRepository,
+            SubFieldRepository subFieldRepository,
+            FieldCacheService fieldCacheService
+    ) {
         this.fieldRepository = fieldRepository;
         this.subFieldRepository = subFieldRepository;
+        this.fieldCacheService = fieldCacheService;
     }
 
     // ===== 1. LẤY DANH SÁCH SÂN BÓNG (TÌM KIẾM 2 TẦNG) =====
@@ -53,18 +59,30 @@ public class FieldService {
         return mapFieldsToResponses(fields);
     }
 
-    // ===== 2. LẤY DANH SÁCH PHƯỜNG/XÃ ĐANG CÓ SÂN =====
+    // ===== 2. LẤY DANH SÁCH PHƯỜNG/XÃ ĐANG CÓ SÂN (ƯU TIÊN CACHE REDIS 10 PHÚT) =====
     @Transactional(readOnly = true)
     public List<WardOptionResponse> getWardOptions() {
-        return fieldRepository.findWardOptions();
+        List<WardOptionResponse> cached = fieldCacheService.getWardOptions();
+        if (cached != null) {
+            return cached;
+        }
+        List<WardOptionResponse> result = fieldRepository.findWardOptions();
+        fieldCacheService.saveWardOptions(result);
+        return result;
     }
 
-    // ===== 3. LẤY TOP 3 SÂN BÓNG NỔI BẬT CHO TRANG CHỦ =====
+    // ===== 3. LẤY TOP 3 SÂN BÓNG NỔI BẬT CHO TRANG CHỦ (ƯU TIÊN CACHE REDIS 10 PHÚT) =====
     @Transactional(readOnly = true)
     public List<FieldResponse> getFeaturedFields() {
+        List<FieldResponse> cached = fieldCacheService.getFeaturedFields();
+        if (cached != null) {
+            return cached;
+        }
         List<Field> featuredFields = fieldRepository
                 .findTop3ByRatingGreaterThanEqualOrderByReviewsCountDescRatingDesc(new BigDecimal("4.0"));
-        return mapFieldsToResponses(featuredFields);
+        List<FieldResponse> result = mapFieldsToResponses(featuredFields);
+        fieldCacheService.saveFeaturedFields(result);
+        return result;
     }
 
     // ===== 4. GOM LOẠI SÂN TỪ SUB_FIELDS (1 QUERY) & CHUYỂN SANG DTO =====
