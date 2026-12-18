@@ -149,7 +149,7 @@ export default function BookingPage() {
 
   return (
     <div className="min-h-screen bg-pale-green text-ink">
-      {/* ===== 1. HEADER GỌN + THANH TIẾN TRÌNH 5 BƯỚC ===== */}.
+      {/* ===== 1. HEADER GỌN + THANH TIẾN TRÌNH 5 BƯỚC ===== */}
       <section
         aria-label="Tiến trình đặt sân"
         className="relative z-20 pt-24 pb-7 sm:pb-8 bg-linear-to-br from-forest to-emerald shadow-[0_8px_24px_rgba(14,36,31,0.14)]"

@@ -60,6 +60,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/bookings", "/api/bookings/*/confirm", "/api/bookings/*/cancel").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/bookings/me").authenticated()
                         .requestMatchers(HttpMethod.GET, "/api/bookings/*").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/payments/webhook").permitAll()
                         .anyRequest().authenticated())
                 // Tự động phân giải token từ header Authorization: Bearer <token>
                 .oauth2ResourceServer(oauth2 -> oauth2.jwt(Customizer.withDefaults()));

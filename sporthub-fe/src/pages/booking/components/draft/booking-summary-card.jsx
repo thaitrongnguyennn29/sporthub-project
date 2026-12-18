@@ -69,7 +69,7 @@ export default function BookingSummaryCard({
             <Clock size={14} className="text-emerald" />
             Khung giờ
           </span>
-          <strong className="font-semibold text-emerald">
+          <strong className="font-semibold text-forest">
             {slot.startTime} – {slot.endTime} (90 phút)
           </strong>
         </div>

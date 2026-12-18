@@ -15,7 +15,7 @@ import Button from "../../../../components/ui/button";
 import FieldImage from "../../../../components/ui/field-image";
 
 // ===== 1. NHÃN HIỂN THỊ TRẠNG THÁI THANH TOÁN =====
-function getPaymentStatusMeta(paymentStatus, depositPercent) {
+function getPaymentStatusMeta(paymentStatus) {
   if (paymentStatus === "PAID") {
     return {
       label: "Đã thanh toán toàn bộ",
@@ -24,7 +24,7 @@ function getPaymentStatusMeta(paymentStatus, depositPercent) {
   }
   if (paymentStatus === "PARTIALLY_PAID") {
     return {
-      label: `Đã cọc ${depositPercent}%`,
+      label: "Đã thanh toán cọc",
       badgeClass: "border-champagne bg-[#FEF9EC] text-[#9A7414]",
     };
   }
@@ -62,10 +62,7 @@ export default function StepBookingSuccess({
   const { subField, slot } = selectedBooking;
   const paidAmount = bookingOrder.paidAmount || 0;
   const remainingAmount = Math.max(0, bookingOrder.totalAmount - paidAmount);
-  const paymentMeta = getPaymentStatusMeta(
-    bookingOrder.paymentStatus,
-    bookingOrder.depositPercent ?? 30
-  );
+  const paymentMeta = getPaymentStatusMeta(bookingOrder.paymentStatus);
 
   const handleCopyCode = async () => {
     try {
@@ -179,17 +176,12 @@ export default function StepBookingSuccess({
           <DetailRow
             label="Đã thanh toán"
             value={formatCurrencyVnd(paidAmount)}
-            valueClassName="text-emerald"
           />
           <div className="flex flex-col gap-0.5 py-2.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
             <span className="shrink-0 font-body text-sm font-bold text-forest">
               Còn lại thanh toán tại sân
             </span>
-            <span
-              className={`font-heading text-2xl font-bold leading-none sm:text-right ${
-                remainingAmount > 0 ? "text-forest" : "text-emerald"
-              }`}
-            >
+            <span className="font-heading text-2xl font-bold leading-none sm:text-right text-forest">
               {formatCurrencyVnd(remainingAmount)}
             </span>
           </div>

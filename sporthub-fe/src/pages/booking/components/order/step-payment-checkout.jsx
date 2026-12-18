@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   AlertCircle,
   AlertTriangle,
@@ -9,7 +9,7 @@ import {
   RotateCcw,
 } from "lucide-react";
 import { formatCurrencyVnd } from "../../../../utils/format-utils";
-import { confirmBooking } from "../../../../services/booking-api";
+import { confirmBooking, getBookingDetail } from "../../../../services/booking-api";
 import Button from "../../../../components/ui/button";
 import QrPaymentBox from "./qr-payment-box";
 import PaymentOrderDetails from "./payment-order-details";
@@ -100,24 +100,72 @@ export default function StepPaymentCheckout({
     paymentOptions.find((item) => item.id === selectedMethod) || paymentOptions[0];
   const isQrMethod = activeOption.id !== "PAY_LATER";
 
+  // Hàm xử lý kết quả trạng thái mới nhất từ DB (trả true nếu đơn đã kết thúc)
+  const applyLatestOrderStatus = useCallback(
+    (latest) => {
+      if (latest.status === "CONFIRMED") {
+        onCompletePayment(latest);
+        return true;
+      }
+      if (latest.status === "EXPIRED") {
+        setSecondsLeft(0);
+        return true;
+      }
+      return false;
+    },
+    [onCompletePayment]
+  );
+
+  // Tự động hỏi BE mỗi 3 giây khi đang chọn QR
+  useEffect(() => {
+    if (isExpired || !isQrMethod) return;
+    let isCancelled = false;
+
+    const pollTimer = setInterval(async () => {
+      try {
+        const latest = await getBookingDetail(bookingOrder.bookingCode);
+        if (!isCancelled) applyLatestOrderStatus(latest);
+      } catch {
+        // Bỏ qua lỗi mạng tạm thời, nhịp 3 giây sau tự kiểm tra lại
+      }
+    }, 3000);
+
+    return () => {
+      isCancelled = true;
+      clearInterval(pollTimer);
+    };
+  }, [bookingOrder.bookingCode, isExpired, isQrMethod, applyLatestOrderStatus]);
+
   const handleSelectMethod = (methodId) => {
     setSelectedMethod(methodId);
     setVerifyError("");
   };
 
-  // Bấm "Hoàn tất" -> gọi POST /api/bookings/{code}/confirm chốt đơn thật
+  // Nút góc phải: PAY_LATER gọi POST /confirm; QR kiểm tra ngay DB -> chưa nhận tiền thì báo vàng
   const handleConfirmPayment = async () => {
     if (isExpired || isVerifying) return;
     setVerifyError("");
     setIsVerifying(true);
     try {
-      const confirmedOrder = await confirmBooking(bookingOrder.bookingCode, activeOption.id);
-      onCompletePayment(confirmedOrder);
+      if (!isQrMethod) {
+        const confirmedOrder = await confirmBooking(bookingOrder.bookingCode, "PAY_LATER");
+        onCompletePayment(confirmedOrder);
+        return;
+      }
+
+      const latest = await getBookingDetail(bookingOrder.bookingCode);
+      const isFinished = applyLatestOrderStatus(latest);
+      if (!isFinished) {
+        setVerifyError(
+          `Hệ thống chưa ghi nhận giao dịch thanh toán cho đơn ${bookingOrder.bookingCode}. ` +
+            "Nếu bạn vừa chuyển khoản, vui lòng kiểm tra đúng số tiền, nội dung chuyển khoản hoặc đợi vài giây rồi thử lại."
+        );
+      }
     } catch (err) {
       if (err.status === 409 && err.message?.includes("quá hạn")) {
         setSecondsLeft(0);
       } else {
-        setVerifyError(err.message || "Không thể xác nhận thanh toán. Vui lòng thử lại.");
+        setVerifyError(err.message || "Không thể kiểm tra thanh toán. Vui lòng thử lại.");
       }
     } finally {
       setIsVerifying(false);
@@ -296,7 +344,7 @@ export default function StepPaymentCheckout({
             </>
           ) : (
             <>
-              <span>Hoàn tất</span>
+              <span>{isQrMethod ? "Đã thanh toán" : "Hoàn tất"}</span>
               <ArrowRight className="h-4 w-4 text-champagne transition-transform group-hover:translate-x-1" />
             </>
           )}

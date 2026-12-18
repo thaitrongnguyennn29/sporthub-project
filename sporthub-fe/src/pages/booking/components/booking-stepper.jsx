@@ -28,7 +28,7 @@ export default function BookingStepper({
   };
 
   return (
-    <nav aria-label="Tiến trình đặt sân" className="mt-7 sm:mt-8">
+    <nav aria-label="Tiến trình đặt sân" className="mt-2 sm:mt-3">
       <ol className="flex items-center justify-between gap-1 sm:gap-2">
         {BOOKING_STEPS.map((step, index) => {
           const isFinalSuccess = currentStep === 5 && step.number === 5;

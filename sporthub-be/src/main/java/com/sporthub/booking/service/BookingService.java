@@ -133,24 +133,20 @@ public class BookingService {
             throw new IllegalStateException("Đơn đặt sân đã quá hạn. Vui lòng chọn lại.");
         }
 
+        // Chặn trình duyệt tự xác nhận thanh toán QR (QR chỉ chốt qua Webhook từ BE)
+        if (!"PAY_LATER".equals(method)) {
+            throw new IllegalArgumentException("Thanh toán QR được hệ thống tự động xác nhận sau khi nhận chuyển khoản.");
+        }
+
         // Chặn khách gửi lách PAY_LATER ở khung giờ vàng
-        if ("PAY_LATER".equals(method) && !allowPayLater) {
+        if (!allowPayLater) {
             throw new IllegalArgumentException("Khung giờ vàng bắt buộc cọc hoặc thanh toán qua QR, không hỗ trợ trả sau.");
         }
 
-        // Cập nhật 3 cột tiền & chốt đơn sang CONFIRMED
-        if ("PAY_LATER".equals(method)) {
-            booking.setPaymentStatus("UNPAID");
-            booking.setPaidAmount(0);
-        } else if ("QR_DEPOSIT".equals(method)) {
-            booking.setPaymentStatus("PARTIALLY_PAID");
-            booking.setPaidAmount(booking.getDepositAmount());
-        } else {
-            booking.setPaymentStatus("PAID");
-            booking.setPaidAmount(booking.getTotalAmount());
-        }
-
-        booking.setPaymentMethod(method);
+        // Chốt đơn trả sau tại sân -> CONFIRMED (UNPAID)
+        booking.setPaymentMethod("PAY_LATER");
+        booking.setPaymentStatus("UNPAID");
+        booking.setPaidAmount(0);
         booking.setStatus("CONFIRMED");
         booking.setConfirmedAt(now);
         booking.setExpiresAt(null); // Đã chốt đơn -> bỏ mốc đếm ngược 3 phút
