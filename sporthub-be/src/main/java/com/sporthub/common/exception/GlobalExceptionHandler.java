@@ -10,6 +10,7 @@ import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 import java.util.Map;
@@ -68,7 +69,15 @@ public class GlobalExceptionHandler {
                 .body(Map.of("message", e.getMessage()));
     }
 
-    // ===== 4C. BẮT LỖI SAI KIỂU THAM SỐ URL (VÍ DỤ: /fields/abc HOẶC date SAI FORMAT) =====
+    // ===== 4C. BẮT LỖI GỌI ĐƯỜNG DẪN API KHÔNG TỒN TẠI (404 THAY VÌ 500) =====
+    @ExceptionHandler(NoResourceFoundException.class)
+    public ResponseEntity<Map<String, String>> handleNoResourceFound(NoResourceFoundException e) {
+        return ResponseEntity
+                .status(HttpStatus.NOT_FOUND)
+                .body(Map.of("message", "Không tìm thấy đường dẫn API yêu cầu."));
+    }
+
+    // ===== 4D. BẮT LỖI SAI KIỂU THAM SỐ URL (VÍ DỤ: /fields/abc HOẶC date SAI FORMAT) =====
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public ResponseEntity<Map<String, String>> handleTypeMismatch(MethodArgumentTypeMismatchException e) {
         return ResponseEntity
@@ -76,7 +85,7 @@ public class GlobalExceptionHandler {
                 .body(Map.of("message", "Tham số yêu cầu không đúng định dạng."));
     }
 
-    // ===== 4D. BẮT LỖI XUNG ĐỘT TRẠNG THÁI NGHIỆP VỤ (409) =====
+    // ===== 4E. BẮT LỖI XUNG ĐỘT TRẠNG THÁI NGHIỆP VỤ (409) =====
     @ExceptionHandler(IllegalStateException.class)
     public ResponseEntity<Map<String, String>> handleConflict(IllegalStateException e) {
         return ResponseEntity
@@ -84,7 +93,7 @@ public class GlobalExceptionHandler {
                 .body(Map.of("message", e.getMessage()));
     }
 
-    // ===== 4E. BẮT LỖI TRÙNG RÀNG BUỘC DB (VD: TRÙNG CA ĐẶT SÂN uq_bookings_active_slot -> 409) =====
+    // ===== 4F. BẮT LỖI TRÙNG RÀNG BUỘC DB (VD: TRÙNG CA ĐẶT SÂN uq_bookings_active_slot -> 409) =====
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<Map<String, String>> handleDataIntegrity(DataIntegrityViolationException e) {
         String raw = e.getMostSpecificCause() != null ? e.getMostSpecificCause().getMessage() : "";

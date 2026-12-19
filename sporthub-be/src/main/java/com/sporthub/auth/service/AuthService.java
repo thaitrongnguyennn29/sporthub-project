@@ -98,7 +98,7 @@ public class AuthService {
             throw new SecurityException("Tài khoản đã bị khóa hoặc không thể đăng nhập.");
         }
 
-        String token = jwtService.generateToken(user.getId());
+        String token = jwtService.generateToken(user.getId(), user.getRole());
 
         UserResponse userResponse = new UserResponse(
                 user.getId(),
