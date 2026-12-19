@@ -79,7 +79,7 @@ public class FieldService {
             return cached;
         }
         List<Field> featuredFields = fieldRepository
-                .findTop3ByRatingGreaterThanEqualOrderByReviewsCountDescRatingDesc(new BigDecimal("4.0"));
+                .findTop3ByIsActiveTrueAndRatingGreaterThanEqualOrderByReviewsCountDescRatingDesc(new BigDecimal("4.0"));
         List<FieldResponse> result = mapFieldsToResponses(featuredFields);
         fieldCacheService.saveFeaturedFields(result);
         return result;

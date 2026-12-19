@@ -42,6 +42,7 @@ public final class FieldSpecification {
     // ===== 2. GHÉP BỘ LỌC CHUNG: (TỪ KHÓA q OR PHƯỜNG) AND LOẠI SÂN =====
     private static Specification<Field> buildFilter(String q, List<String> wards, List<String> types, boolean isFuzzy) {
         List<Specification<Field>> specs = new ArrayList<>();
+        specs.add((root, query, cb) -> cb.isTrue(root.get("isActive")));
         String normalizedKeyword = TextNormalizer.normalize(q);
         List<String> normalizedWards = normalizeList(wards);
 

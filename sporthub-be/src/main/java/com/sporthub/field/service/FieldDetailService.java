@@ -56,7 +56,7 @@ public class FieldDetailService {
     // ===== 1. LẤY THÔNG TIN CỤM SÂN & GIỜ MỞ CỬA (GET /api/fields/{id}) =====
     @Transactional(readOnly = true)
     public FieldDetailResponse getFieldDetail(Long fieldId) {
-        Field field = fieldRepository.findById(fieldId)
+        Field field = fieldRepository.findByIdAndIsActiveTrue(fieldId)
                 .orElseThrow(() -> new NoSuchElementException("Không tìm thấy cụm sân bóng."));
 
         List<String> fieldTypes = fieldService.loadSortedFieldTypes(List.of(fieldId))
@@ -86,7 +86,7 @@ public class FieldDetailService {
     // ===== 2. LẤY BẢNG LỊCH TRỐNG THEO NGÀY (GET /api/fields/{id}/schedule?date=...) =====
     @Transactional(readOnly = true)
     public FieldScheduleResponse getFieldSchedule(Long fieldId, LocalDate date) {
-        if (!fieldRepository.existsById(fieldId)) {
+        if (!fieldRepository.existsByIdAndIsActiveTrue(fieldId)) {
             throw new NoSuchElementException("Không tìm thấy sân bóng.");
         }
 

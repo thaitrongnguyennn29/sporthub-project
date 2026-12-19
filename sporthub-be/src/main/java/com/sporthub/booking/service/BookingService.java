@@ -7,6 +7,7 @@ import com.sporthub.booking.entity.Booking;
 import com.sporthub.booking.repository.BookingRepository;
 import com.sporthub.field.entity.PricingRule;
 import com.sporthub.field.entity.SubField;
+import com.sporthub.field.repository.FieldRepository;
 import com.sporthub.field.repository.PricingRuleRepository;
 import com.sporthub.field.repository.SubFieldRepository;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -32,17 +33,20 @@ public class BookingService {
     private static final SecureRandom RANDOM = new SecureRandom();
 
     private final BookingRepository bookingRepository;
+    private final FieldRepository fieldRepository;
     private final SubFieldRepository subFieldRepository;
     private final PricingRuleRepository pricingRuleRepository;
     private final SlotLockService slotLockService;
 
     public BookingService(
             BookingRepository bookingRepository,
+            FieldRepository fieldRepository,
             SubFieldRepository subFieldRepository,
             PricingRuleRepository pricingRuleRepository,
             SlotLockService slotLockService
     ) {
         this.bookingRepository = bookingRepository;
+        this.fieldRepository = fieldRepository;
         this.subFieldRepository = subFieldRepository;
         this.pricingRuleRepository = pricingRuleRepository;
         this.slotLockService = slotLockService;
@@ -51,11 +55,14 @@ public class BookingService {
     // ===== 1. TẠO ĐƠN, TẠM GIỮ CHỖ 3 PHÚT (BƯỚC 3 -> BƯỚC 4) =====
     @Transactional
     public BookingResponse createBooking(CreateBookingRequest request, Long userId) {
-        // 1.1. Kiểm tra sân con có tồn tại và đang ACTIVE không
+        // 1.1. Kiểm tra sân con & cụm sân có tồn tại và đang hoạt động không
         SubField subField = subFieldRepository.findById(request.getSubFieldId())
                 .orElseThrow(() -> new NoSuchElementException("Không tìm thấy sân con."));
         if (!"ACTIVE".equals(subField.getStatus())) {
             throw new IllegalArgumentException("Sân con này hiện tạm ngưng hoạt động.");
+        }
+        if (!fieldRepository.existsByIdAndIsActiveTrue(subField.getFieldId())) {
+            throw new IllegalArgumentException("Cụm sân này hiện tạm ngưng hoạt động.");
         }
 
         // 1.2. Kiểm tra khung giá có khớp đúng cụm sân & loại sân (Sân 5/7/11) không

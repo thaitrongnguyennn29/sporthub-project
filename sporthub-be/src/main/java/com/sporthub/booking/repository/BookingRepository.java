@@ -65,4 +65,20 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
 
     // ===== 5. LẤY DANH SÁCH LỊCH SỬ ĐẶT SÂN CỦA 1 NGƯỜI DÙNG (MỚI NHẤT LÊN ĐẦU) =====
     List<Booking> findByUserIdOrderByCreatedAtDesc(Long userId);
+
+    long countByStatus(String status);
+
+    interface FieldBookingCountRow {
+        Long getFieldId();
+        Long getBookingCount();
+    }
+
+    @Query("""
+            SELECT sf.fieldId AS fieldId, COUNT(b.id) AS bookingCount
+            FROM Booking b
+            JOIN SubField sf ON sf.id = b.subFieldId
+            WHERE b.status = 'CONFIRMED'
+            GROUP BY sf.fieldId
+            """)
+    List<FieldBookingCountRow> countConfirmedBookingsByField();
 }

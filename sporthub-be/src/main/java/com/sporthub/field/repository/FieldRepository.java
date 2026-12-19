@@ -8,11 +8,12 @@ import org.springframework.data.jpa.repository.Query;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Optional;
 
 public interface FieldRepository extends JpaRepository<Field, Long>, JpaSpecificationExecutor<Field> {
 
     // ===== 1. LẤY TOP 3 SÂN BÓNG NỔI BẬT (ĐÁNH GIÁ >= 4.0 SAO, ƯU TIÊN LƯỢT ĐÁNH GIÁ NHIỀU) =====
-    List<Field> findTop3ByRatingGreaterThanEqualOrderByReviewsCountDescRatingDesc(BigDecimal minRating);
+    List<Field> findTop3ByIsActiveTrueAndRatingGreaterThanEqualOrderByReviewsCountDescRatingDesc(BigDecimal minRating);
 
     // ===== 2. LẤY DANH SÁCH PHƯỜNG/XÃ HIỆN CÓ TRONG DB =====
     @Query("""
@@ -23,8 +24,17 @@ public interface FieldRepository extends JpaRepository<Field, Long>, JpaSpecific
                 COUNT(f)
             )
             FROM Field f
+            WHERE f.isActive = true
             GROUP BY f.ward, f.city
             ORDER BY COUNT(f) DESC, f.ward ASC
             """)
     List<WardOptionResponse> findWardOptions();
+
+    Optional<Field> findByIdAndIsActiveTrue(Long id);
+
+    boolean existsByIdAndIsActiveTrue(Long id);
+
+    long countByIsActiveTrue();
+
+    List<Field> findAllByOrderByIdAsc();
 }
