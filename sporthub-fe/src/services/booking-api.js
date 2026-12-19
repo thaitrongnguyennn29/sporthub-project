@@ -21,3 +21,8 @@ export function cancelBooking(bookingCode) {
 export function getBookingDetail(bookingCode) {
   return apiClient.get(`/bookings/${encodeURIComponent(bookingCode)}`);
 }
+
+// ===== 5. LẤY DANH SÁCH LỊCH SỬ ĐẶT SÂN CỦA TÀI KHOẢN ĐANG ĐĂNG NHẬP =====
+export function getMyBookings() {
+  return apiClient.get("/bookings/me");
+}

@@ -15,7 +15,7 @@ const NAV_LINKS = [
 
 export default function Navbar() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const { user, logout, isAuthModalOpen, openAuthModal, closeAuthModal } = useAuth();
+  const { user, logout, isAuthModalOpen, openAuthModal, closeAuthModal, authNotice } = useAuth();
 
   const closeMobileMenu = () => setIsMobileMenuOpen(false);
 
@@ -120,6 +120,7 @@ export default function Navbar() {
       <AuthModal
         isOpen={isAuthModalOpen}
         onClose={closeAuthModal}
+        notice={authNotice}
       />
     </nav>
   );

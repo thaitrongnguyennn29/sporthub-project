@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "../../../../hooks/use-auth";
 import Button from "../../../../components/ui/button";
+import FormInput from "../../../../components/ui/form-input";
 
 // ===== 1. CẤU HÌNH VALIDATE & GỢI Ý GHI CHÚ NHANH =====
 const VN_PHONE_REGEX = /^0[35789]\d{8}$/;
@@ -44,42 +45,6 @@ function validateContactForm(values) {
   }
 
   return errors;
-}
-
-// ===== 2. Ô NHẬP LIỆU DÙNG CHUNG TRONG FORM BƯỚC 2 =====
-function ContactField({ id, label, required = false, icon: Icon, error, ...inputProps }) {
-  return (
-    <div>
-      <label htmlFor={id} className="mb-1.5 block font-body text-xs font-bold text-forest">
-        {label}{" "}
-        {required ? (
-          <span className="text-red-500">*</span>
-        ) : (
-          <span className="font-medium text-ink-muted">(không bắt buộc)</span>
-        )}
-      </label>
-
-      <div className="relative">
-        <Icon
-          size={16}
-          className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-muted"
-        />
-        <input
-          id={id}
-          className={`h-11 w-full rounded-xl border bg-white pl-10 pr-3.5 font-body text-sm font-medium text-ink transition-colors placeholder:text-ink-muted/55 focus:outline-none focus:ring-2 ${
-            error
-              ? "border-red-500 focus:border-red-600 focus:ring-red-500/20"
-              : "border-light-green hover:border-soft-green focus:border-emerald focus:ring-emerald/20"
-          }`}
-          {...inputProps}
-        />
-      </div>
-
-      {error && (
-        <p className="mt-1 font-body text-xs font-semibold text-red-600">{error}</p>
-      )}
-    </div>
-  );
 }
 
 // ===== 3. BƯỚC 2: NHẬP THÔNG TIN ĐẶT SÂN =====
@@ -167,7 +132,7 @@ export default function StepContactInfo({
       {/* 3.3. Các trường nhập liệu */}
       <div className="space-y-5 p-5 sm:p-6">
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-          <ContactField
+          <FormInput
             id="booking-full-name"
             name="fullName"
             type="text"
@@ -181,7 +146,7 @@ export default function StepContactInfo({
             error={errors.fullName}
           />
 
-          <ContactField
+          <FormInput
             id="booking-phone"
             name="phone"
             type="tel"
@@ -197,7 +162,7 @@ export default function StepContactInfo({
           />
         </div>
 
-        <ContactField
+        <FormInput
           id="booking-email"
           name="email"
           type="email"

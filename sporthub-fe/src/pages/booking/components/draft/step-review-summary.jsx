@@ -1,21 +1,8 @@
 import { AlertCircle, ArrowLeft, ArrowRight, Loader2, Pencil } from "lucide-react";
 import { formatWeekdayAndDate } from "../../../../utils/date-utils";
 import { formatCurrencyVnd } from "../../../../utils/format-utils";
+import InfoRow from "../../../../components/ui/info-row";
 import Button from "../../../../components/ui/button";
-
-// ===== 1. HÀNG HIỂN THỊ NHÃN – GIÁ TRỊ DÙNG CHUNG =====
-function SummaryRow({ label, value, valueClassName = "text-forest" }) {
-  return (
-    <div className="flex flex-col gap-0.5 py-2.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
-      <span className="shrink-0 font-body text-sm font-normal text-ink-muted">
-        {label}
-      </span>
-      <span className={`font-body text-sm font-semibold sm:text-right ${valueClassName}`}>
-        {value}
-      </span>
-    </div>
-  );
-}
 
 // ===== 2. BƯỚC 3: XÁC NHẬN THÔNG TIN TÓM TẮT =====
 export default function StepReviewSummary({
@@ -68,15 +55,15 @@ export default function StepReviewSummary({
           </div>
 
           <div className="divide-y divide-light-green/60">
-            <SummaryRow label="Sân bóng" value={field.name} />
-            <SummaryRow label="Địa chỉ" value={field.address} />
-            <SummaryRow label="Sân con" value={`${subField.name} (${subField.type})`} />
-            <SummaryRow label="Ngày thi đấu" value={formatWeekdayAndDate(selectedDate)} />
-            <SummaryRow
+            <InfoRow label="Sân bóng" value={field.name} />
+            <InfoRow label="Địa chỉ" value={field.address} />
+            <InfoRow label="Sân con" value={`${subField.name} (${subField.type})`} />
+            <InfoRow label="Ngày thi đấu" value={formatWeekdayAndDate(selectedDate)} />
+            <InfoRow
               label="Khung giờ"
               value={`${slot.startTime} – ${slot.endTime} (90 phút)`}
             />
-            <SummaryRow
+            <InfoRow
               label="Tổng tiền dự tính"
               value={
                 <span className="inline-flex flex-wrap items-center gap-2 sm:justify-end">
@@ -121,12 +108,12 @@ export default function StepReviewSummary({
           </div>
 
           <div className="divide-y divide-light-green/60">
-            <SummaryRow label="Họ và tên" value={contactInfo.fullName} />
-            <SummaryRow label="Số điện thoại" value={contactInfo.phone} />
+            <InfoRow label="Họ và tên" value={contactInfo.fullName} />
+            <InfoRow label="Số điện thoại" value={contactInfo.phone} />
             {contactInfo.email && (
-              <SummaryRow label="Email" value={contactInfo.email} />
+              <InfoRow label="Email" value={contactInfo.email} />
             )}
-            <SummaryRow
+            <InfoRow
               label="Ghi chú"
               value={contactInfo.note || "Không có ghi chú"}
               valueClassName={contactInfo.note ? "text-forest" : "text-ink-muted font-medium"}

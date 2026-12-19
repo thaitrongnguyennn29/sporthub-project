@@ -62,4 +62,7 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
               AND b.expiresAt <= :now
             """)
     int expireAllOverduePending(@Param("now") OffsetDateTime now);
+
+    // ===== 5. LẤY DANH SÁCH LỊCH SỬ ĐẶT SÂN CỦA 1 NGƯỜI DÙNG (MỚI NHẤT LÊN ĐẦU) =====
+    List<Booking> findByUserIdOrderByCreatedAtDesc(Long userId);
 }

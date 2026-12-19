@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { ArrowRight, Loader2 } from "lucide-react";
-import FormInput from "../ui/form-input";
+import AuthInput from "./auth-input";
 import Button from "../ui/button";
 import { useAuth } from "../../hooks/use-auth";
 
@@ -8,14 +8,17 @@ export default function LoginForm({
   onSwitchToRegister,
   defaultAccount = "",
   defaultMessage = "",
+  defaultMessageType = "success",
 }) {
   const { login } = useAuth();
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [feedback, setFeedback] = useState(() =>
-    defaultMessage
-      ? { type: "success", content: defaultMessage }
-      : { type: "", content: "" }
-  );
+  const [feedback, setFeedback] = useState({ type: "", content: "" });
+  
+  const activeFeedback = feedback.content
+    ? feedback
+    : defaultMessage
+      ? { type: defaultMessageType, content: defaultMessage }
+      : null;
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -45,7 +48,7 @@ export default function LoginForm({
   return (
     <form onSubmit={handleSubmit} className="space-y-5">
       {/* 1. Ô nhập Tài khoản */}
-      <FormInput
+      <AuthInput 
         key={defaultAccount}
         id="tai-khoan-dang-nhap"
         name="account"
@@ -56,7 +59,7 @@ export default function LoginForm({
 
       {/* 2. Ô nhập Mật khẩu */}
       <div>
-        <FormInput
+        <AuthInput 
           id="mat-khau-dang-nhap"
           name="password"
           type="password"
@@ -95,17 +98,19 @@ export default function LoginForm({
       </Button>
 
       {/* 4. Hộp thông báo kết quả */}
-      {feedback.content && (
+      {activeFeedback && (
         <div
-          role={feedback.type === "error" ? "alert" : "status"}
+          role={activeFeedback.type === "error" ? "alert" : "status"}
           className={`flex items-center justify-center rounded-xl p-3 text-center font-body text-xs sm:text-sm font-semibold transition-all ${
-            feedback.type === "error"
+            activeFeedback.type === "error"
               ? "border border-red-500/30 bg-red-50 text-red-700"
-              : "border border-emerald/35 bg-mint/50 text-forest"
+              : activeFeedback.type === "info"
+                ? "border border-champagne bg-[#FEF9EC] text-[#9A7414]"
+                : "border border-emerald/35 bg-mint/50 text-forest"
           }`}
         >
           <span className="whitespace-pre-line leading-relaxed">
-            {feedback.content.replace(/([.!?])\s+/g, "$1\n")}
+            {activeFeedback.content.replace(/([.!?])\s+/g, "$1\n")}
           </span>
         </div>
       )}

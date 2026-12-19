@@ -13,41 +13,8 @@ import { formatWeekdayAndDate } from "../../../../utils/date-utils";
 import { formatCurrencyVnd } from "../../../../utils/format-utils";
 import Button from "../../../../components/ui/button";
 import FieldImage from "../../../../components/ui/field-image";
-
-// ===== 1. NHÃN HIỂN THỊ TRẠNG THÁI THANH TOÁN =====
-function getPaymentStatusMeta(paymentStatus) {
-  if (paymentStatus === "PAID") {
-    return {
-      label: "Đã thanh toán toàn bộ",
-      badgeClass: "border-emerald/25 bg-pale-green text-emerald",
-    };
-  }
-  if (paymentStatus === "PARTIALLY_PAID") {
-    return {
-      label: "Đã thanh toán cọc",
-      badgeClass: "border-champagne bg-[#FEF9EC] text-[#9A7414]",
-    };
-  }
-  return {
-    label: "Thanh toán tại sân",
-    badgeClass: "border-slate-200 bg-slate-100 text-slate-600",
-  };
-}
-
-function DetailRow({ label, value, valueClassName = "text-forest" }) {
-  return (
-    <div className="flex flex-col gap-0.5 py-2.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
-      <span className="shrink-0 font-body text-sm font-normal text-ink-muted">
-        {label}
-      </span>
-      <span
-        className={`font-body text-sm font-semibold sm:text-right ${valueClassName}`}
-      >
-        {value}
-      </span>
-    </div>
-  );
-}
+import InfoRow from "../../../../components/ui/info-row";
+import { getPaymentStatusMeta } from "../../../../utils/booking-status";
 
 // ===== 2. BƯỚC 5: ĐẶT SÂN THÀNH CÔNG =====
 export default function StepBookingSuccess({
@@ -62,7 +29,10 @@ export default function StepBookingSuccess({
   const { subField, slot } = selectedBooking;
   const paidAmount = bookingOrder.paidAmount || 0;
   const remainingAmount = Math.max(0, bookingOrder.totalAmount - paidAmount);
-  const paymentMeta = getPaymentStatusMeta(bookingOrder.paymentStatus);
+  const paymentMeta = getPaymentStatusMeta(
+    bookingOrder.paymentStatus,
+    bookingOrder.paymentMethod
+  );
 
   const handleCopyCode = async () => {
     try {
@@ -144,13 +114,13 @@ export default function StepBookingSuccess({
 
         {/* Chi tiết lịch đá & người đặt */}
         <div className="divide-y divide-light-green/60 rounded-xl border border-light-green/80 bg-white px-4 py-1">
-          <DetailRow label="Sân con" value={`${subField.name} (${subField.type})`} />
-          <DetailRow label="Ngày thi đấu" value={formatWeekdayAndDate(selectedDate)} />
-          <DetailRow
+          <InfoRow label="Sân con" value={`${subField.name} (${subField.type})`} />
+          <InfoRow label="Ngày thi đấu" value={formatWeekdayAndDate(selectedDate)} />
+          <InfoRow
             label="Khung giờ"
             value={`${slot.startTime} – ${slot.endTime} (90 phút)`}
           />
-          <DetailRow
+          <InfoRow
             label="Người đặt"
             value={
               <span className="inline-flex items-center gap-2">
@@ -163,17 +133,17 @@ export default function StepBookingSuccess({
               </span>
             }
           />
-          {contactInfo.email && <DetailRow label="Email" value={contactInfo.email} />}
-          {contactInfo.note && <DetailRow label="Ghi chú" value={contactInfo.note} />}
+          {contactInfo.email && <InfoRow label="Email" value={contactInfo.email} />}
+          {contactInfo.note && <InfoRow label="Ghi chú" value={contactInfo.note} />}
         </div>
 
         {/* Tóm tắt thanh toán */}
         <div className="divide-y divide-light-green/60 rounded-xl border border-light-green/80 bg-page/60 px-4 py-1">
-          <DetailRow
+          <InfoRow
             label="Tổng tiền sân"
             value={formatCurrencyVnd(bookingOrder.totalAmount)}
           />
-          <DetailRow
+          <InfoRow
             label="Đã thanh toán"
             value={formatCurrencyVnd(paidAmount)}
           />

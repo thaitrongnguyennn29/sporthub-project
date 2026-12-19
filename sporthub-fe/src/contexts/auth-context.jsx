@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { loginUser, getCurrentUser } from "../services/auth-api";
 import { AuthContext } from "../hooks/use-auth";
 
@@ -6,14 +7,44 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [token, setToken] = useState(() => localStorage.getItem("sporthub_token"));
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
-  // Khởi tạo trạng thái tải chuẩn xác: chỉ cần tải khi máy thực sự có lưu token
+  const [authNotice, setAuthNotice] = useState("");
   const [isLoading, setIsLoading] = useState(() => Boolean(localStorage.getItem("sporthub_token")));
+  const pendingRedirectRef = useRef(null);
+  const navigate = useNavigate();
+
+  const userRef = useRef(user);
+  useEffect(() => {
+    userRef.current = user;
+  }, [user]);
+
+  // Tự xử lý khi JWT hết hạn giữa phiên làm việc (API có Bearer token trả về 401)
+  useEffect(() => {
+    const handleUnauthorized = () => {
+      if (!userRef.current) return;
+      userRef.current = null;
+      const currentPath = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+      localStorage.removeItem("sporthub_token");
+      setToken(null);
+      setUser(null);
+      pendingRedirectRef.current = currentPath;
+      setAuthNotice("Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại.");
+      setIsAuthModalOpen(true);
+      if (window.location.pathname === "/my-bookings" || window.location.pathname === "/profile") {
+        navigate("/home", { replace: true });
+      }
+    };
+
+    window.addEventListener("sporthub:unauthorized", handleUnauthorized);
+    return () => window.removeEventListener("sporthub:unauthorized", handleUnauthorized);
+  }, [navigate]);
 
   // Hàm đăng xuất định nghĩa trước để tránh Temporal Dead Zone trong effect
   const logout = () => {
+    pendingRedirectRef.current = null;
     localStorage.removeItem("sporthub_token");
     setToken(null);
     setUser(null);
+    setAuthNotice("");
   };
 
   // Tự động khôi phục phiên đăng nhập 1 lần khi F5 hoặc mở lại trình duyệt
@@ -54,12 +85,38 @@ export function AuthProvider({ children }) {
     localStorage.setItem("sporthub_token", result.token);
     setToken(result.token);
     setUser(result.user);
+    setAuthNotice("");
+
+    const targetPath = pendingRedirectRef.current;
+    pendingRedirectRef.current = null;
     setIsAuthModalOpen(false);
+    if (targetPath) {
+      navigate(targetPath, { replace: true });
+    }
     return result;
   };
 
-  const openAuthModal = () => setIsAuthModalOpen(true);
-  const closeAuthModal = () => setIsAuthModalOpen(false);
+  // Kiểm tra typeof === "string" để tránh nhận nhầm event click khi gắn trực tiếp onClick={openAuthModal}
+  const openAuthModal = useCallback((redirectTo) => {
+    if (typeof redirectTo === "string" && redirectTo.startsWith("/")) {
+      pendingRedirectRef.current = redirectTo;
+      setAuthNotice("Vui lòng đăng nhập để tiếp tục.");
+    } else {
+      pendingRedirectRef.current = null;
+      setAuthNotice("");
+    }
+    setIsAuthModalOpen(true);
+  }, []);
+
+  const closeAuthModal = useCallback(() => {
+    pendingRedirectRef.current = null;
+    setAuthNotice("");
+    setIsAuthModalOpen(false);
+  }, []);
+
+  const updateUser = useCallback((nextUser) => {
+    setUser(nextUser);
+  }, []);
 
   return (
     <AuthContext.Provider
@@ -70,8 +127,10 @@ export function AuthProvider({ children }) {
         login,
         logout,
         isAuthModalOpen,
+        authNotice,
         openAuthModal,
         closeAuthModal,
+        updateUser,
       }}
     >
       {children}

@@ -2,14 +2,14 @@ import { Link } from "react-router-dom";
 
 // ===== 1. CẤU HÌNH KIỂU & KÍCH THƯỚC NÚT DÙNG CHUNG =====
 const VARIANT_CLASS = {
-  primary: "bg-emerald text-white hover:bg-forest",
+  primary: "bg-emerald text-white not-disabled:hover:bg-forest",
   secondary:
-    "border border-light-green bg-white text-ink-muted hover:border-emerald hover:text-forest",
-  danger: "bg-red-600 text-white hover:bg-red-700",
+    "border border-light-green bg-white text-ink-muted not-disabled:hover:border-emerald not-disabled:hover:text-forest",
+  danger: "bg-red-600 text-white not-disabled:hover:bg-red-700",
   dangerOutline:
-    "border border-light-green bg-white text-ink-muted hover:border-red-300 hover:text-red-600",
-  gold: "border border-champagne bg-champagne text-forest hover:border-gold hover:bg-gold",
-  darkOutline: "border border-white/25 bg-white/10 text-white hover:bg-white/20",
+    "border border-light-green bg-white text-ink-muted not-disabled:hover:border-red-300 not-disabled:hover:text-red-600",
+  gold: "border border-champagne bg-champagne text-forest not-disabled:hover:border-gold not-disabled:hover:bg-gold",
+  darkOutline: "border border-white/25 bg-white/10 text-white not-disabled:hover:bg-white/20",
 };
 
 const SIZE_CLASS = {

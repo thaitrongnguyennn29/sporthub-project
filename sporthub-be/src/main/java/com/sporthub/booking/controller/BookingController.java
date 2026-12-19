@@ -6,12 +6,15 @@ import com.sporthub.booking.dto.ConfirmBookingRequest;
 import com.sporthub.booking.dto.CreateBookingRequest;
 import com.sporthub.booking.service.BookingService;
 import com.sporthub.booking.service.BookingDetailService;
+import com.sporthub.booking.dto.BookingSummaryResponse;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/bookings")
@@ -58,6 +61,15 @@ public class BookingController {
     ) {
         Long userId = jwt != null ? Long.valueOf(jwt.getSubject()) : null;
         return ResponseEntity.ok(bookingService.cancelBooking(bookingCode, userId));
+    }
+
+    // ===== 4. LẤY DANH SÁCH LỊCH SỬ ĐẶT SÂN CỦA TÀI KHOẢN ĐANG ĐĂNG NHẬP =====
+    @GetMapping("/me")
+    public ResponseEntity<List<BookingSummaryResponse>> getMyBookings(
+            @AuthenticationPrincipal Jwt jwt
+    ) {
+        Long userId = Long.valueOf(jwt.getSubject());
+        return ResponseEntity.ok(bookingDetailService.getMyBookings(userId));
     }
 
     // ===== 4. LẤY CHI TIẾT ĐƠN ĐẶT SÂN THEO MÃ (CHO TRANG /bookings/:bookingCode) =====

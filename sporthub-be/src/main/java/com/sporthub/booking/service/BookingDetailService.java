@@ -9,6 +9,7 @@ import com.sporthub.field.entity.SubField;
 import com.sporthub.field.repository.FieldRepository;
 import com.sporthub.field.repository.PricingRuleRepository;
 import com.sporthub.field.repository.SubFieldRepository;
+import com.sporthub.booking.dto.BookingSummaryResponse;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,6 +21,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Objects;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
 
 @Service
 public class BookingDetailService {
@@ -110,7 +115,68 @@ public class BookingDetailService {
         );
     }
 
-    // ===== 2. HÀM PHỤ GHÉP ĐỊA CHỈ CỤM SÂN =====
+    // ===== 2. LẤY DANH SÁCH LỊCH SỬ ĐẶT SÂN CỦA TÀI KHOẢN HIỆN TẠI (GET /api/bookings/me) =====
+    @Transactional
+    public List<BookingSummaryResponse> getMyBookings(Long userId) {
+        // 2.1. Dọn các đơn PENDING quá 3 phút trước để trạng thái luôn đúng tức thì
+        OffsetDateTime now = ZonedDateTime.now(VN_ZONE).toOffsetDateTime();
+        bookingRepository.expireAllOverduePending(now);
+
+        List<Booking> bookings = bookingRepository.findByUserIdOrderByCreatedAtDesc(userId);
+        if (bookings.isEmpty()) {
+            return List.of();
+        }
+
+        // 2.2. Gom subFieldId & fieldId đọc theo lô (tránh N+1 query trong vòng lặp)
+        Set<Long> subFieldIds = new HashSet<>();
+        for (Booking booking : bookings) {
+            subFieldIds.add(booking.getSubFieldId());
+        }
+
+        Map<Long, SubField> subFieldMap = new HashMap<>();
+        Set<Long> fieldIds = new HashSet<>();
+        for (SubField subField : subFieldRepository.findAllById(subFieldIds)) {
+            subFieldMap.put(subField.getId(), subField);
+            fieldIds.add(subField.getFieldId());
+        }
+
+        Map<Long, Field> fieldMap = new HashMap<>();
+        for (Field field : fieldRepository.findAllById(fieldIds)) {
+            fieldMap.put(field.getId(), field);
+        }
+
+        // 2.3. Ghép danh sách DTO trả về Frontend
+        List<BookingSummaryResponse> result = new ArrayList<>();
+        for (Booking booking : bookings) {
+            SubField subField = subFieldMap.get(booking.getSubFieldId());
+            Field field = subField != null ? fieldMap.get(subField.getFieldId()) : null;
+
+            result.add(new BookingSummaryResponse(
+                    booking.getBookingCode(),
+                    booking.getStatus(),
+                    booking.getPaymentMethod(),
+                    booking.getPaymentStatus(),
+                    booking.getTotalAmount(),
+                    booking.getDepositAmount(),
+                    booking.getPaidAmount(),
+                    booking.getExpiresAt(),
+                    booking.getCreatedAt(),
+                    booking.getBookingDate(),
+                    booking.getStartTime().format(TIME_FORMATTER),
+                    booking.getEndTime().format(TIME_FORMATTER),
+                    subField != null ? subField.getName() : "",
+                    subField != null ? subField.getFieldType() : "",
+                    field != null ? field.getId() : null,
+                    field != null ? field.getName() : "Sân bóng",
+                    field != null ? formatFieldAddress(field) : "",
+                    field != null ? field.getCoverImage() : null
+            ));
+        }
+
+        return result;
+    }
+
+    // ===== 3. HÀM PHỤ GHÉP ĐỊA CHỈ CỤM SÂN =====
     private String formatFieldAddress(Field field) {
         List<String> parts = new ArrayList<>();
         if (field.getStreetAddress() != null && !field.getStreetAddress().isBlank()) {

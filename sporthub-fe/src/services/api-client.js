@@ -27,13 +27,19 @@ function normalizeUrl(endpoint = "") {
  * Xử lý và trích xuất dữ liệu JSON từ Response
  * Giữ nguyên hợp đồng lỗi: ném Error kèm .status và .data
  */
-async function parseResponse(response) {
+async function parseResponse(response, hasAuthHeader = false) {
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
+    if (response.status === 401 && hasAuthHeader) {
+      window.dispatchEvent(new CustomEvent("sporthub:unauthorized"));
+    }
     const errorMessage =
       response.status >= 500 && response.status < 600
         ? `Lỗi hệ thống (${response.status}).`
-        : data.message || `Yêu cầu thất bại (${response.status}).`;
+        : data.message ||
+          (response.status === 401 && hasAuthHeader
+            ? "Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại."
+            : `Yêu cầu thất bại (${response.status}).`);
     const error = new Error(errorMessage);
     error.status = response.status;
     error.data = data;
@@ -91,7 +97,7 @@ export async function apiClient(endpoint, options = {}) {
   }
 
   const response = await fetch(url, config);
-  return parseResponse(response);
+  return parseResponse(response, Boolean(requestHeaders["Authorization"]));
 }
 
 // ===== CÁC HÀM TIỆN ÍCH METHOD RÚT GỌN =====

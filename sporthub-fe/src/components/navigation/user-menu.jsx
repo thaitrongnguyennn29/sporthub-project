@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { Link, useNavigate  } from "react-router-dom";
 import { useClickOutside } from "../../hooks/use-click-outside";
 import {
   Bell,
@@ -23,7 +24,6 @@ function getInitials(fullName = "") {
 function getRoleInfo(role) {
   if (role === "FIELD_OWNER") {
     return {
-      label: "Chủ sân bóng",
       menuLabel: "Quản lý sân bóng",
       href: "/#quan-ly-san",
       MenuIcon: Building2,
@@ -31,16 +31,14 @@ function getRoleInfo(role) {
   }
   if (role === "ADMIN") {
     return {
-      label: "Quản trị viên",
       menuLabel: "Trang quản trị",
       href: "/#quan-tri",
       MenuIcon: ShieldCheck,
     };
   }
   return {
-    label: "Người chơi",
     menuLabel: "Lịch sử đặt sân",
-    href: "/#lich-su-dat-san",
+    href: "/my-bookings",
     MenuIcon: Calendar,
   };
 }
@@ -50,6 +48,7 @@ export default function UserMenu({ user, onLogout }) {
   const [isOpen, setIsOpen] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const menuContainerRef = useRef(null);
+  const navigate = useNavigate();
 
   const closeMenu = () => setIsOpen(false);
 
@@ -60,8 +59,9 @@ export default function UserMenu({ user, onLogout }) {
 
     setTimeout(() => {
       closeMenu();
-      onLogout();
       setIsLoggingOut(false);
+      navigate("/home", { replace: true });
+      onLogout();
     }, 1000);
   };
 
@@ -131,43 +131,44 @@ export default function UserMenu({ user, onLogout }) {
               >
                 {displayName}
               </p>
-              <p
-                title={user.username ? `@${user.username}` : ""}
-                className="font-body text-xs font-medium text-emerald mt-0.5 truncate"
-              >
-                {roleInfo.label}
-                {user.username ? ` • @${user.username}` : ""}
-              </p>
+              {user.username && (
+                <p
+                  title={`@${user.username}`}
+                  className="font-body text-xs font-medium text-emerald mt-0.5 truncate"
+                >
+                  @{user.username}
+                </p>
+              )}
             </div>
 
             {/* Dòng 2-4: Các liên kết điều hướng chính */}
             <div className="p-1.5 space-y-0.5 font-body text-xs font-semibold text-ink whitespace-nowrap">
-              <a
-                href="/#thong-tin-tai-khoan"
+              <Link
+                to="/profile"
                 onClick={closeMenu}
                 className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-mint/60 hover:text-forest transition-colors"
               >
                 <User className="size-4 text-emerald shrink-0" />
                 <span>Thông tin tài khoản</span>
-              </a>
+              </Link>
 
-              <a
-                href={roleInfo.href}
+              <Link
+                to={roleInfo.href}
                 onClick={closeMenu}
                 className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-mint/60 hover:text-forest transition-colors"
               >
                 <RoleIcon className="size-4 text-emerald shrink-0" />
                 <span>{roleInfo.menuLabel}</span>
-              </a>
+              </Link>
 
-              <a
-                href="/#ho-tro"
+              <Link
+                to="/home#lien-he"
                 onClick={closeMenu}
                 className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-mint/60 hover:text-forest transition-colors"
               >
                 <HelpCircle className="size-4 text-emerald shrink-0" />
                 <span>Hỗ trợ</span>
-              </a>
+              </Link>
             </div>
 
             {/* Dòng cuối: Đăng xuất có icon xoay 1000ms */}

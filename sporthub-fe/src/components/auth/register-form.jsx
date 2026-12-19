@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Users, Building2, ArrowRight, Loader2 } from "lucide-react";
-import FormInput from "../ui/form-input";
+import AuthInput from "./auth-input";
 import Button from "../ui/button";
 import { registerUser } from "../../services/auth-api";
 
@@ -143,7 +143,7 @@ export default function RegisterForm({ onSwitchToLogin }) {
       </div>
 
       {/* 2. Họ và tên */}
-      <FormInput
+      <AuthInput
         id="dang-ky-ho-ten"
         name="fullName"
         label="Họ và tên"
@@ -153,7 +153,7 @@ export default function RegisterForm({ onSwitchToLogin }) {
       />
 
       {/* 3. Tên đăng nhập */}
-      <FormInput
+      <AuthInput
         id="dang-ky-username"
         name="username"
         label="Tên đăng nhập (Username)"
@@ -163,7 +163,7 @@ export default function RegisterForm({ onSwitchToLogin }) {
       />
 
       {/* 4. Số điện thoại */}
-      <FormInput
+      <AuthInput
         id="dang-ky-so-dien-thoai"
         name="phone"
         type="tel"
@@ -174,7 +174,7 @@ export default function RegisterForm({ onSwitchToLogin }) {
       />
 
       {/* 5. Mật khẩu */}
-      <FormInput
+      <AuthInput
         id="dang-ky-mat-khau"
         name="password"
         type="password"
@@ -185,7 +185,7 @@ export default function RegisterForm({ onSwitchToLogin }) {
       />
 
       {/* 6. Xác nhận mật khẩu */}
-      <FormInput
+      <AuthInput
         id="dang-ky-xac-nhan-mat-khau"
         name="confirmPassword"
         type="password"

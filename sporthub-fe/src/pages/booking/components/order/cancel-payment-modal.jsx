@@ -1,6 +1,6 @@
-import { useEffect } from "react";
 import { AlertCircle } from "lucide-react";
 import Button from "../../../../components/ui/button";
+import Modal from "../../../../components/ui/modal";
 
 // ===== HỘP THOẠI XÁC NHẬN HỦY THANH TOÁN (BƯỚC 4) =====
 export default function CancelPaymentModal({
@@ -10,32 +10,14 @@ export default function CancelPaymentModal({
   onClose,
   onConfirm,
 }) {
-  // Nhấn phím Escape để đóng hộp thoại
-  useEffect(() => {
-    if (!isOpen) return;
-    const handleKeyDown = (event) => {
-      if (event.key === "Escape") {
-        onClose();
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isOpen, onClose]);
-
-  if (!isOpen) return null;
-
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="cancel-payment-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-dark-emerald/55 p-4 backdrop-blur-xs"
-      onClick={onClose}
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      labelledBy="cancel-payment-title"
+      maxWidth="max-w-md"
     >
-      <div
-        className="w-full max-w-md rounded-2xl border border-light-green bg-white p-6 shadow-2xl"
-        onClick={(e) => e.stopPropagation()}
-      >
+      <div className="p-6">
         <div className="flex items-start gap-3.5">
           <span className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-red-200 bg-red-50 text-red-600">
             <AlertCircle size={22} />
@@ -63,6 +45,6 @@ export default function CancelPaymentModal({
           </Button>
         </div>
       </div>
-    </div>
+    </Modal>
   );
 }
