@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
-import { Link, useNavigate  } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { useClickOutside } from "../../hooks/use-click-outside";
+import { getInitials } from "../../utils/text-utils";
 import {
   Bell,
   Building2,
@@ -14,13 +15,6 @@ import {
 } from "lucide-react";
 
 // ===== 1. CÁC HÀM TIỆN ÍCH HỖ TRỢ HIỂN THỊ =====
-function getInitials(fullName = "") {
-  const words = fullName.trim().split(/\s+/).filter(Boolean);
-  if (words.length === 0) return "U";
-  if (words.length === 1) return words[0].slice(0, 2).toUpperCase();
-  return (words[0][0] + words[words.length - 1][0]).toUpperCase();
-}
-
 function getRoleInfo(role) {
   if (role === "FIELD_OWNER") {
     return {
@@ -32,7 +26,7 @@ function getRoleInfo(role) {
   if (role === "ADMIN") {
     return {
       menuLabel: "Trang quản trị",
-      href: "/#quan-tri",
+      href: "/admin",
       MenuIcon: ShieldCheck,
     };
   }
@@ -44,26 +38,11 @@ function getRoleInfo(role) {
 }
 
 // ===== 2. COMPONENT MENU NGƯỜI DÙNG & THÔNG BÁO =====
-export default function UserMenu({ user, onLogout }) {
+export default function UserMenu({ user, onLogout, isLoggingOut = false }) {
   const [isOpen, setIsOpen] = useState(false);
-  const [isLoggingOut, setIsLoggingOut] = useState(false);
   const menuContainerRef = useRef(null);
-  const navigate = useNavigate();
 
   const closeMenu = () => setIsOpen(false);
-
-  // Xử lý hiệu ứng đăng xuất 1000ms
-  const handleLogout = () => {
-    if (isLoggingOut) return;
-    setIsLoggingOut(true);
-
-    setTimeout(() => {
-      closeMenu();
-      setIsLoggingOut(false);
-      navigate("/home", { replace: true });
-      onLogout();
-    }, 1000);
-  };
 
   // Tự động đóng dropdown khi nhấn Escape hoặc click/tap bên ngoài (chặn đóng khi đang đăng xuất)
   useClickOutside(menuContainerRef, closeMenu, isOpen && !isLoggingOut);
@@ -176,7 +155,7 @@ export default function UserMenu({ user, onLogout }) {
               <button
                 type="button"
                 disabled={isLoggingOut}
-                onClick={handleLogout}
+                onClick={onLogout}
                 className={`flex w-full items-center gap-2.5 px-3 py-2.5 rounded-xl font-body text-xs font-semibold text-red-600 transition-colors ${
                   isLoggingOut
                     ? "bg-red-50 cursor-not-allowed pointer-events-none"

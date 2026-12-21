@@ -4,7 +4,7 @@ import { useClickOutside } from "../../hooks/use-click-outside";
 import { TODAY_DATE } from "../../utils/date-utils";
 import { useFieldWards } from "../../hooks/use-field-wards";
 import LocationSearchInput from "./location-search-input";
-import SelectOption from "./select-option";
+import SelectOption from "../ui/select-option";
 import DateInput from "./date-input";
 import { TIME_OPTIONS as BASE_TIME_OPTIONS } from "../../constants/field-options";
 import Button from "../ui/button";

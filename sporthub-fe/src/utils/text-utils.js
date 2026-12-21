@@ -74,3 +74,11 @@ export function extractFieldId(fieldParam = "") {
   }
   return cleanParam;
 }
+
+// ===== 5. LẤY 2 CHỮ CÁI ĐẦU LÀM AVATAR TỪ HỌ TÊN =====
+export function getInitials(fullName = "", fallback = "U") {
+  const words = fullName.trim().split(/\s+/).filter(Boolean);
+  if (words.length === 0) return fallback;
+  if (words.length === 1) return words[0].slice(0, 2).toUpperCase();
+  return (words[0][0] + words[words.length - 1][0]).toUpperCase();
+}

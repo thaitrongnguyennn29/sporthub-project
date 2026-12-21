@@ -9,6 +9,8 @@ export function AuthProvider({ children }) {
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [authNotice, setAuthNotice] = useState("");
   const [isLoading, setIsLoading] = useState(() => Boolean(localStorage.getItem("sporthub_token")));
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const logoutTimerRef = useRef(null);
   const pendingRedirectRef = useRef(null);
   const navigate = useNavigate();
 
@@ -29,7 +31,12 @@ export function AuthProvider({ children }) {
       pendingRedirectRef.current = currentPath;
       setAuthNotice("Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại.");
       setIsAuthModalOpen(true);
-      if (window.location.pathname === "/my-bookings" || window.location.pathname === "/profile") {
+      const isProtectedPath =
+        window.location.pathname === "/my-bookings" ||
+        window.location.pathname === "/profile" ||
+        window.location.pathname.startsWith("/admin") ||
+        window.location.pathname.startsWith("/owner");
+      if (isProtectedPath) {
         navigate("/home", { replace: true });
       }
     };
@@ -38,14 +45,29 @@ export function AuthProvider({ children }) {
     return () => window.removeEventListener("sporthub:unauthorized", handleUnauthorized);
   }, [navigate]);
 
-  // Hàm đăng xuất định nghĩa trước để tránh Temporal Dead Zone trong effect
-  const logout = () => {
-    pendingRedirectRef.current = null;
-    localStorage.removeItem("sporthub_token");
-    setToken(null);
-    setUser(null);
-    setAuthNotice("");
-  };
+  // Dọn timer nếu AuthProvider bị unmount giữa chừng
+  useEffect(() => {
+    return () => {
+      if (logoutTimerRef.current) clearTimeout(logoutTimerRef.current);
+    };
+  }, []);
+
+  // Hàm đăng xuất dùng chung toàn app (kèm hiệu ứng chờ 1000ms và đẩy về /home)
+  const logout = useCallback(() => {
+    if (logoutTimerRef.current) return;
+    setIsLoggingOut(true);
+
+    logoutTimerRef.current = setTimeout(() => {
+      logoutTimerRef.current = null;
+      pendingRedirectRef.current = null;
+      localStorage.removeItem("sporthub_token");
+      navigate("/home", { replace: true });
+      setToken(null);
+      setUser(null);
+      setAuthNotice("");
+      setIsLoggingOut(false);
+    }, 1000);
+  }, [navigate]);
 
   // Tự động khôi phục phiên đăng nhập 1 lần khi F5 hoặc mở lại trình duyệt
   useEffect(() => {
@@ -126,6 +148,7 @@ export function AuthProvider({ children }) {
         isLoading,
         login,
         logout,
+        isLoggingOut,
         isAuthModalOpen,
         authNotice,
         openAuthModal,

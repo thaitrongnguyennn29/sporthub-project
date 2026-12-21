@@ -1,3 +1,4 @@
+import { Outlet } from "react-router-dom";
 import Navbar from "./navbar";
 import Footer from "./footer";
 
@@ -8,7 +9,7 @@ export default function MainLayout({ children }) {
       <Navbar />
 
       {/* ===== 2. VÙNG NỘI DUNG TRANG ===== */}
-      <main className="flex-1">{children}</main>
+      <main className="flex-1">{children ?? <Outlet />}</main>
 
       {/* ===== 3. CHÂN TRANG ===== */}
       <Footer />

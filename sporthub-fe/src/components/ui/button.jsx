@@ -8,6 +8,12 @@ const VARIANT_CLASS = {
   danger: "bg-red-600 text-white not-disabled:hover:bg-red-700",
   dangerOutline:
     "border border-light-green bg-white text-ink-muted not-disabled:hover:border-red-300 not-disabled:hover:text-red-600",
+  dangerSoft:
+    "border border-red-200 bg-white text-red-600 not-disabled:hover:border-red-400 not-disabled:hover:bg-red-50 not-disabled:hover:text-red-700",
+  successOutline:
+    "border border-emerald/35 bg-page text-emerald not-disabled:hover:border-emerald not-disabled:hover:bg-pale-green not-disabled:hover:text-forest",
+  warningOutline:
+    "border border-amber-300 bg-white text-amber-700 not-disabled:hover:border-amber-500 not-disabled:hover:bg-amber-50 not-disabled:hover:text-amber-800",
   gold: "border border-champagne bg-champagne text-forest not-disabled:hover:border-gold not-disabled:hover:bg-gold",
   darkOutline: "border border-white/25 bg-white/10 text-white not-disabled:hover:bg-white/20",
 };

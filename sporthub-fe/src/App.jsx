@@ -8,6 +8,12 @@ import BookingPage from "./pages/booking/booking";
 import BookingOrderPage from "./pages/booking/booking-order";
 import MyBookingsPage from "./pages/my-bookings/my-bookings";
 import ProfilePage from "./pages/profile/profile";
+import RequireAuthGate from "./components/auth/require-auth-gate";
+import AdminLayout from "./pages/admin/admin-layout";
+import AdminOverviewPage from "./pages/admin/admin-overview";
+import AdminUsersPage from "./pages/admin/admin-users";
+import AdminFieldsPage from "./pages/admin/admin-fields";
+import AdminTransactionsPage from "./pages/admin/admin-transactions";
 import { AuthProvider } from "./contexts/auth-context";
 
 function ScrollToLocation() {
@@ -31,8 +37,9 @@ function App() {
   return (
     <AuthProvider>
       <ScrollToLocation />
-      <MainLayout>
-          <Routes>
+      <Routes>
+        {/* ===== 1. CÁC TRANG CÔNG KHAI & NGƯỜI CHƠI (CÓ NAVBAR + FOOTER) ===== */}
+        <Route element={<MainLayout />}>
           <Route path="/" element={<Navigate to="/home" replace />} />
           <Route path="/home" element={<HomePage />} />
           <Route path="/fields" element={<SearchResultsPage />} />
@@ -45,9 +52,25 @@ function App() {
           <Route path="/booking/:bookingCode" element={<BookingOrderPage />} />
           <Route path="/my-bookings" element={<MyBookingsPage />} />
           <Route path="/profile" element={<ProfilePage />} />
-          <Route path="*" element={<Navigate to="/home" replace />} />
-        </Routes>
-      </MainLayout>
+        </Route>
+
+        {/* ===== 2. KHU VỰC QUẢN TRỊ VIÊN ===== */}
+        <Route
+          path="/admin"
+          element={
+            <RequireAuthGate allowedRoles={["ADMIN"]}>
+              <AdminLayout />
+            </RequireAuthGate>
+          }
+        >
+          <Route index element={<AdminOverviewPage />} />
+          <Route path="users" element={<AdminUsersPage />} />
+          <Route path="fields" element={<AdminFieldsPage />} />
+          <Route path="transactions" element={<AdminTransactionsPage />} />
+        </Route>
+
+        <Route path="*" element={<Navigate to="/home" replace />} />
+      </Routes>
     </AuthProvider>
   );
 }

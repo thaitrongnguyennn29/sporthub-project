@@ -15,7 +15,7 @@ const NAV_LINKS = [
 
 export default function Navbar() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const { user, logout, isAuthModalOpen, openAuthModal, closeAuthModal, authNotice } = useAuth();
+  const { user, logout, isAuthModalOpen, openAuthModal, closeAuthModal, authNotice, isLoggingOut } = useAuth();
 
   const closeMobileMenu = () => setIsMobileMenuOpen(false);
 
@@ -50,7 +50,7 @@ export default function Navbar() {
         {/* 1.3. Khối Nút thao tác (Đăng nhập / Xin chào & Đăng xuất) */}
         <div className="flex justify-end items-center gap-2">
           {user ? (
-            <UserMenu user={user} onLogout={logout} />
+            <UserMenu user={user} onLogout={logout} isLoggingOut={isLoggingOut} />
           ) : (
             <Button
               variant="gold"
