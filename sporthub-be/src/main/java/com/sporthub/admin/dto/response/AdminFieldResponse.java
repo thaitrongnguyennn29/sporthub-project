@@ -1,4 +1,4 @@
-package com.sporthub.admin.dto;
+package com.sporthub.admin.dto.response;
 
 import java.math.BigDecimal;
 
@@ -11,7 +11,7 @@ public record AdminFieldResponse(
         String phone,
         BigDecimal rating,
         Integer reviewsCount,
-        boolean isActive,
+        String status,
         Long ownerId,
         String ownerName,
         String ownerUsername,

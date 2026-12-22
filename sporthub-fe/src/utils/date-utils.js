@@ -109,3 +109,22 @@ export function getShortWeekdayLabel(dateString) {
   const dayOfWeek = getDayOfWeek(year, month, day);
   return dayOfWeek === 0 ? "Chủ nhật" : `Thứ ${dayOfWeek + 1}`;
 }
+
+// ===== 2. TÍNH THỜI LƯỢNG & ĐỊNH DẠNG KHUNG GIỜ ĐỘNG (60 PHÚT / 90 PHÚT / ...) =====
+export function getSlotDurationMinutes(startTime, endTime) {
+  if (!startTime || !endTime) return 0;
+  const [startHour, startMinute] = String(startTime).split(":").map(Number);
+  const [endHour, endMinute] = String(endTime).split(":").map(Number);
+  if ([startHour, startMinute, endHour, endMinute].some(Number.isNaN)) {
+    return 0;
+  }
+  return Math.max(0, endHour * 60 + endMinute - (startHour * 60 + startMinute));
+}
+
+export function formatSlotTimeRange(startTime, endTime) {
+  const duration = getSlotDurationMinutes(startTime, endTime);
+  if (duration <= 0) {
+    return `${startTime} – ${endTime}`;
+  }
+  return `${startTime} – ${endTime} (${duration} phút)`;
+}

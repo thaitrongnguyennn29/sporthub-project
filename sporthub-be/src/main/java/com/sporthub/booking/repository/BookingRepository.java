@@ -81,4 +81,31 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
             GROUP BY sf.fieldId
             """)
     List<FieldBookingCountRow> countConfirmedBookingsByField();
+
+    // ===== 6. LẤY TOÀN BỘ ĐƠN ĐẶT CỦA CÁC SÂN CON THUỘC 1 SÂN (MỚI NHẤT LÊN ĐẦU) =====
+    List<Booking> findBySubFieldIdInOrderByBookingDateDescStartTimeDescCreatedAtDesc(List<Long> subFieldIds);
+
+    // ===== 7. TRUY VẤN THỐNG KÊ TỔNG QUAN CHO 1 CƠ SỞ CHỦ SÂN =====
+    @Query("""
+            SELECT b
+            FROM Booking b
+            WHERE b.subFieldId IN :subFieldIds
+              AND b.status = 'CONFIRMED'
+              AND b.bookingDate BETWEEN :fromDate AND :toDate
+            ORDER BY b.bookingDate ASC, b.startTime ASC
+            """)
+    List<Booking> findConfirmedBySubFieldIdsAndDateRange(
+            @Param("subFieldIds") List<Long> subFieldIds,
+            @Param("fromDate") LocalDate fromDate,
+            @Param("toDate") LocalDate toDate
+    );
+
+    @Query("""
+            SELECT COUNT(b.id)
+            FROM Booking b
+            WHERE b.subFieldId IN :subFieldIds
+              AND b.status = 'CONFIRMED'
+              AND b.paymentStatus <> 'PAID'
+            """)
+    long countUnpaidConfirmedBySubFieldIds(@Param("subFieldIds") List<Long> subFieldIds);
 }

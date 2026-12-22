@@ -1,8 +1,42 @@
-import { AlertTriangle, Eye, EyeOff, Loader2 } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Eye, EyeOff, Loader2 } from "lucide-react";
 import Button from "../../../../components/ui/button";
 import Modal from "../../../../components/ui/modal";
 
-// ===== MODAL XÁC NHẬN ẨN / MỞ LẠI CỤM SÂN (KÈM XÓA CACHE REDIS) =====
+function getModalCopy(field, nextStatus) {
+  if (nextStatus === "HIDDEN") {
+    return {
+      title: "Ẩn cụm sân khỏi trang công khai",
+      description:
+        "Cụm sân sẽ biến mất khỏi trang chủ, kết quả tìm kiếm, bộ lọc phường và không thể đặt mới. Cache Redis sẽ được làm mới ngay.",
+      confirmLabel: "Xác nhận ẩn sân",
+      confirmVariant: "danger",
+      iconWrapClass: "border-red-200 bg-red-50 text-red-600",
+      Icon: EyeOff,
+    };
+  }
+  if (field?.status === "PENDING_APPROVAL") {
+    return {
+      title: "Duyệt hiển thị cụm sân mới",
+      description:
+        "Cụm sân sẽ được phê duyệt và hiển thị công khai trên SPORTHUB để người chơi tìm kiếm và đặt sân. Cache Redis sẽ được làm mới ngay.",
+      confirmLabel: "Xác nhận duyệt",
+      confirmVariant: "primary",
+      iconWrapClass: "border-emerald-200 bg-emerald-50 text-emerald-700",
+      Icon: CheckCircle2,
+    };
+  }
+  return {
+    title: "Mở hiển thị lại cụm sân",
+    description:
+      "Cụm sân sẽ hiển thị công khai trở lại để người chơi tìm kiếm và đặt sân. Cache Redis sẽ được làm mới ngay.",
+    confirmLabel: "Xác nhận mở lại",
+    confirmVariant: "primary",
+    iconWrapClass: "border-amber-200 bg-amber-50 text-amber-700",
+    Icon: Eye,
+  };
+}
+
+// ===== MODAL XÁC NHẬN DUYỆT / ẨN / MỞ LẠI CỤM SÂN (KÈM XÓA CACHE REDIS) =====
 export default function FieldActiveModal({
   actionState,
   isSubmitting,
@@ -12,8 +46,9 @@ export default function FieldActiveModal({
 }) {
   const isOpen = Boolean(actionState);
   const field = actionState?.field;
-  const nextActive = actionState?.nextActive;
-  const isHiding = nextActive === false;
+  const nextStatus = actionState?.nextStatus;
+  const copy = getModalCopy(field, nextStatus);
+  const StatusIcon = copy.Icon;
 
   return (
     <Modal
@@ -26,17 +61,9 @@ export default function FieldActiveModal({
         <div className="p-6">
           <div className="flex items-start gap-3.5">
             <div
-              className={`flex size-11 shrink-0 items-center justify-center rounded-xl border ${
-                isHiding
-                  ? "border-red-200 bg-red-50 text-red-600"
-                  : "border-emerald-200 bg-emerald-50 text-emerald-700"
-              }`}
+              className={`flex size-11 shrink-0 items-center justify-center rounded-xl border ${copy.iconWrapClass}`}
             >
-              {isHiding ? (
-                <EyeOff className="size-5" aria-hidden="true" />
-              ) : (
-                <Eye className="size-5" aria-hidden="true" />
-              )}
+              <StatusIcon className="size-5" aria-hidden="true" />
             </div>
 
             <div className="min-w-0">
@@ -44,12 +71,10 @@ export default function FieldActiveModal({
                 id="admin-field-active-modal-title"
                 className="font-heading text-xl font-bold uppercase tracking-wide text-forest"
               >
-                {isHiding ? "Ẩn cụm sân khỏi trang công khai" : "Mở hiển thị lại cụm sân"}
+                {copy.title}
               </h2>
               <p className="mt-1 font-body text-sm leading-relaxed text-ink-muted">
-                {isHiding
-                  ? "Cụm sân sẽ biến mất khỏi trang chủ, kết quả tìm kiếm, bộ lọc phường và không thể đặt mới. Cache Redis sẽ được làm mới ngay."
-                  : "Cụm sân sẽ hiển thị công khai trở lại để người chơi tìm kiếm và đặt sân. Cache Redis sẽ được làm mới ngay."}
+                {copy.description}
               </p>
             </div>
           </div>
@@ -83,20 +108,14 @@ export default function FieldActiveModal({
             </Button>
 
             <Button
-              variant={isHiding ? "danger" : "primary"}
+              variant={copy.confirmVariant}
               size="xs"
               disabled={isSubmitting}
               onClick={onConfirm}
               className="h-9 px-4"
             >
               {isSubmitting && <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />}
-              <span>
-                {isSubmitting
-                  ? "Đang xử lý..."
-                  : isHiding
-                    ? "Xác nhận ẩn sân"
-                    : "Xác nhận mở lại"}
-              </span>
+              <span>{isSubmitting ? "Đang xử lý..." : copy.confirmLabel}</span>
             </Button>
           </div>
         </div>

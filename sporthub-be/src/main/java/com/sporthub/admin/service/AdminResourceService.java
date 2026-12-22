@@ -1,7 +1,7 @@
 package com.sporthub.admin.service;
 
-import com.sporthub.admin.dto.AdminFieldResponse;
-import com.sporthub.admin.dto.AdminTransactionResponse;
+import com.sporthub.admin.dto.response.AdminFieldResponse;
+import com.sporthub.admin.dto.response.AdminTransactionResponse;
 import com.sporthub.booking.entity.Booking;
 import com.sporthub.booking.repository.BookingRepository;
 import com.sporthub.common.util.TextNormalizer;
@@ -14,10 +14,15 @@ import com.sporthub.payment.entity.PaymentTransaction;
 import com.sporthub.payment.repository.PaymentTransactionRepository;
 import com.sporthub.user.entity.User;
 import com.sporthub.user.repository.UserRepository;
+import com.sporthub.admin.dto.request.AdminCreateFieldRequest;
+import com.sporthub.field.repository.PricingRuleRepository;
+import com.sporthub.field.service.FieldService;
+import com.sporthub.owner.service.OwnerFieldService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
+import java.math.BigDecimal;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -30,6 +35,7 @@ public class AdminResourceService {
 
     private final AdminService adminService;
     private final FieldRepository fieldRepository;
+    private final PricingRuleRepository pricingRuleRepository;
     private final SubFieldRepository subFieldRepository;
     private final UserRepository userRepository;
     private final BookingRepository bookingRepository;
@@ -39,6 +45,7 @@ public class AdminResourceService {
     public AdminResourceService(
             AdminService adminService,
             FieldRepository fieldRepository,
+            PricingRuleRepository pricingRuleRepository,
             SubFieldRepository subFieldRepository,
             UserRepository userRepository,
             BookingRepository bookingRepository,
@@ -47,6 +54,7 @@ public class AdminResourceService {
     ) {
         this.adminService = adminService;
         this.fieldRepository = fieldRepository;
+        this.pricingRuleRepository = pricingRuleRepository;
         this.subFieldRepository = subFieldRepository;
         this.userRepository = userRepository;
         this.bookingRepository = bookingRepository;
@@ -54,9 +62,9 @@ public class AdminResourceService {
         this.fieldCacheService = fieldCacheService;
     }
 
-    // ===== 1. LẤY DANH SÁCH TOÀN BỘ CỤM SÂN KÈM CHỦ SÂN & THỐNG KÊ =====
+    // ===== 1. LẤY DANH SÁCH TOÀN BỘ CỤM SÂN KÈM CHỦ SÂN & THỐNG KÊ (ƯU TIÊN CHỜ DUYỆT LÊN ĐẦU) =====
     @Transactional(readOnly = true)
-    public List<AdminFieldResponse> getFields(Long adminId, Boolean activeFilter, String q) {
+    public List<AdminFieldResponse> getFields(Long adminId, String statusFilter, String q) {
         adminService.verifyActiveAdmin(adminId);
 
         List<Field> fields = fieldRepository.findAllByOrderByIdAsc();
@@ -88,13 +96,14 @@ public class AdminResourceService {
             bookingCountMap.put(row.getFieldId(), row.getBookingCount());
         }
 
-        // 1.2. Lọc theo trạng thái & từ khóa (tên sân, phường, chủ sân)
+        // 1.2. Lọc theo trạng thái (PENDING_APPROVAL / ACTIVE / HIDDEN) & từ khóa, đẩy sân chờ duyệt lên đầu
+        String cleanStatus = statusFilter == null ? "" : statusFilter.trim().toUpperCase();
         String keyword = TextNormalizer.normalize(q);
-        List<AdminFieldResponse> result = new ArrayList<>();
+        List<AdminFieldResponse> pendingList = new ArrayList<>();
+        List<AdminFieldResponse> otherList = new ArrayList<>();
 
         for (Field field : fields) {
-            boolean isFieldActive = Boolean.TRUE.equals(field.getIsActive());
-            if (activeFilter != null && activeFilter != isFieldActive) {
+            if (!cleanStatus.isEmpty() && !cleanStatus.equals(field.getStatus())) {
                 continue;
             }
 
@@ -103,27 +112,52 @@ public class AdminResourceService {
                 continue;
             }
 
-            result.add(toFieldResponse(
+            AdminFieldResponse dto = toFieldResponse(
                     field,
                     owner,
                     activeSubMap.getOrDefault(field.getId(), 0),
                     totalSubMap.getOrDefault(field.getId(), 0),
                     bookingCountMap.getOrDefault(field.getId(), 0L)
-            ));
+            );
+            if ("PENDING_APPROVAL".equals(field.getStatus())) {
+                pendingList.add(dto);
+            } else {
+                otherList.add(dto);
+            }
         }
 
-        return result;
+        pendingList.addAll(otherList);
+        return pendingList;
     }
 
-    // ===== 2. ẨN HOẶC MỞ LẠI CỤM SÂN + XÓA CACHE REDIS NGAY LẬP TỨC =====
+    // ===== 2. DUYỆT / ẨN / MỞ LẠI CỤM SÂN + XÓA CACHE REDIS NGAY LẬP TỨC =====
     @Transactional
-    public AdminFieldResponse updateFieldActive(Long adminId, Long fieldId, boolean isActive) {
+    public AdminFieldResponse updateFieldStatus(Long adminId, Long fieldId, String nextStatus) {
         adminService.verifyActiveAdmin(adminId);
 
         Field field = fieldRepository.findById(fieldId)
                 .orElseThrow(() -> new NoSuchElementException("Không tìm thấy cụm sân."));
 
-        field.setIsActive(isActive);
+        String cleanStatus = nextStatus == null ? "" : nextStatus.trim().toUpperCase();
+        if (!"ACTIVE".equals(cleanStatus) && !"HIDDEN".equals(cleanStatus)) {
+            throw new IllegalArgumentException("Trạng thái cụm sân chỉ hỗ trợ ACTIVE hoặc HIDDEN.");
+        }
+
+        // Chặn Admin duyệt/mở hiển thị cơ sở chưa có sân con đang mở hoặc chưa có bảng giá
+        if ("ACTIVE".equals(cleanStatus)) {
+            if (!subFieldRepository.existsByFieldIdAndStatus(fieldId, "ACTIVE")) {
+                throw new IllegalStateException(
+                        "Không thể duyệt mở hiển thị: cơ sở chưa có sân con nào đang mở."
+                );
+            }
+            if (!pricingRuleRepository.existsByFieldIdAndIsActiveTrue(fieldId)) {
+                throw new IllegalStateException(
+                        "Không thể duyệt mở hiển thị: cơ sở chưa có khung giá nào đang bật."
+                );
+            }
+        }
+
+        field.setStatus(cleanStatus);
         Field saved = fieldRepository.save(field);
 
         // Xóa cache sân nổi bật & danh sách phường trên Redis để trang công khai cập nhật ngay
@@ -150,6 +184,28 @@ public class AdminResourceService {
         }
 
         return toFieldResponse(saved, owner, activeSub, totalSub, confirmedCount);
+    }
+
+    // ===== 2B. ADMIN CẤP THÊM CƠ SỞ MỚI CHO CHỦ SÂN (MẶC ĐỊNH ẨN ĐỂ CHỦ SÂN CẤU HÌNH SÂN CON & GIÁ) =====
+    @Transactional
+    public AdminFieldResponse createFieldForOwner(Long adminId, AdminCreateFieldRequest request) {
+        adminService.verifyActiveAdmin(adminId);
+
+        User owner = userRepository.findById(request.getOwnerId())
+                .orElseThrow(() -> new NoSuchElementException("Không tìm thấy tài khoản chủ sân."));
+        if (!"FIELD_OWNER".equals(owner.getRole()) || !"ACTIVE".equals(owner.getStatus())) {
+            throw new IllegalArgumentException("Chỉ có thể cấp cơ sở cho tài khoản Chủ sân đang hoạt động.");
+        }
+
+        Field field = new Field();
+        field.setOwnerId(owner.getId());
+        OwnerFieldService.applyFieldRequest(field, request);
+        field.setRating(new BigDecimal("5.0"));
+        field.setReviewsCount(0);
+        field.setStatus("PENDING_APPROVAL");
+
+        Field saved = fieldRepository.save(field);
+        return toFieldResponse(saved, owner, 0, 0, 0L);
     }
 
     // ===== 3. ĐỐI SOÁT DANH SÁCH GIAO DỊCH CHUYỂN KHOẢN VIETQR =====
@@ -233,26 +289,15 @@ public class AdminResourceService {
     private AdminFieldResponse toFieldResponse(
             Field field, User owner, int activeSub, int totalSub, long confirmedCount
     ) {
-        List<String> addressParts = new ArrayList<>();
-        if (field.getStreetAddress() != null && !field.getStreetAddress().isBlank()) {
-            addressParts.add(field.getStreetAddress().trim());
-        }
-        if (field.getWard() != null && !field.getWard().isBlank()) {
-            addressParts.add(field.getWard().trim());
-        }
-        if (field.getCity() != null && !field.getCity().isBlank()) {
-            addressParts.add(field.getCity().trim());
-        }
-
         return new AdminFieldResponse(
                 field.getId(),
                 field.getName(),
                 field.getWard(),
-                String.join(", ", addressParts),
+                FieldService.formatFullAddress(field),
                 field.getPhone(),
                 field.getRating(),
                 field.getReviewsCount(),
-                Boolean.TRUE.equals(field.getIsActive()),
+                field.getStatus(),
                 field.getOwnerId(),
                 owner != null ? owner.getFullName() : "Không rõ",
                 owner != null ? owner.getUsername() : "",

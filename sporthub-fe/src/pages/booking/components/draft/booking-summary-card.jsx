@@ -1,5 +1,5 @@
 import { Calendar, Clock, Layers, MapPin, RotateCcw, Zap } from "lucide-react";
-import { formatWeekdayAndDate } from "../../../../utils/date-utils";
+import { formatSlotTimeRange, formatWeekdayAndDate } from "../../../../utils/date-utils";
 import { formatCurrencyVnd } from "../../../../utils/format-utils";
 import FieldImage from "../../../../components/ui/field-image";
 
@@ -70,7 +70,7 @@ export default function BookingSummaryCard({
             Khung giờ
           </span>
           <strong className="font-semibold text-forest">
-            {slot.startTime} – {slot.endTime} (90 phút)
+            {formatSlotTimeRange(slot.startTime, slot.endTime)}
           </strong>
         </div>
 

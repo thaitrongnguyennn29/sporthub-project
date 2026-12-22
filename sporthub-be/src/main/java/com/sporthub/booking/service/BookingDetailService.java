@@ -1,36 +1,32 @@
 package com.sporthub.booking.service;
 
 import com.sporthub.booking.dto.BookingDetailResponse;
+import com.sporthub.booking.dto.BookingSummaryResponse;
 import com.sporthub.booking.entity.Booking;
 import com.sporthub.booking.repository.BookingRepository;
+import com.sporthub.common.util.ScheduleTimeUtils;
 import com.sporthub.field.entity.Field;
 import com.sporthub.field.entity.PricingRule;
 import com.sporthub.field.entity.SubField;
 import com.sporthub.field.repository.FieldRepository;
 import com.sporthub.field.repository.PricingRuleRepository;
 import com.sporthub.field.repository.SubFieldRepository;
-import com.sporthub.booking.dto.BookingSummaryResponse;
+import com.sporthub.field.service.FieldService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.OffsetDateTime;
-import java.time.ZoneId;
-import java.time.ZonedDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
-import java.util.List;
-import java.util.NoSuchElementException;
-import java.util.Objects;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
+import java.util.NoSuchElementException;
+import java.util.Objects;
 import java.util.Set;
 
 @Service
 public class BookingDetailService {
-
-    private static final ZoneId VN_ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
-    private static final DateTimeFormatter TIME_FORMATTER = DateTimeFormatter.ofPattern("HH:mm");
 
     private final BookingRepository bookingRepository;
     private final SubFieldRepository subFieldRepository;
@@ -49,7 +45,7 @@ public class BookingDetailService {
         this.pricingRuleRepository = pricingRuleRepository;
     }
 
-    // ===== 1. LẤY CHI TIẾT 1 ĐƠN ĐẶT SÂN THEO MÃ (TRANG /bookings/:bookingCode) =====
+    // ===== 1. LẤY CHI TIẾT 1 ĐƠN ĐẶT SÂN THEO MÃ (TRANG /booking/:bookingCode) =====
     @Transactional
     public BookingDetailResponse getBookingDetail(String bookingCode, Long userId) {
         Booking booking = bookingRepository.findByBookingCode(bookingCode)
@@ -58,12 +54,13 @@ public class BookingDetailService {
             throw new SecurityException("Bạn không có quyền xem đơn đặt sân này.");
         }
 
-        // Nếu đơn PENDING vừa quá 3 phút mà job nền 30 giây chưa kịp quét -> đổi sang EXPIRED ngay
-        OffsetDateTime now = ZonedDateTime.now(VN_ZONE).toOffsetDateTime();
-        if ("PENDING".equals(booking.getStatus())
-                && booking.getExpiresAt() != null
-                && !booking.getExpiresAt().isAfter(now)) {
-            booking.setStatus("EXPIRED");
+        // Nếu đơn PENDING vừa quá 3 phút mà job nền chưa kịp quét -> đổi sang EXPIRED ngay
+        OffsetDateTime now = ScheduleTimeUtils.nowVn().toOffsetDateTime();
+        String effectiveStatus = ScheduleTimeUtils.resolveEffectiveBookingStatus(
+                booking.getStatus(), booking.getExpiresAt(), now
+        );
+        if (!effectiveStatus.equals(booking.getStatus())) {
+            booking.setStatus(effectiveStatus);
             booking = bookingRepository.save(booking);
         }
 
@@ -94,8 +91,8 @@ public class BookingDetailService {
                 booking.getConfirmedAt(),
                 booking.getCreatedAt(),
                 booking.getBookingDate(),
-                booking.getStartTime().format(TIME_FORMATTER),
-                booking.getEndTime().format(TIME_FORMATTER),
+                ScheduleTimeUtils.formatTime(booking.getStartTime()),
+                ScheduleTimeUtils.formatTime(booking.getEndTime()),
                 isPeakHour,
                 allowPayLater,
                 depositPercent,
@@ -108,7 +105,7 @@ public class BookingDetailService {
                 subField.getFieldType(),
                 field.getId(),
                 field.getName(),
-                formatFieldAddress(field),
+                FieldService.formatFullAddress(field),
                 field.getPhone(),
                 field.getCoverImage(),
                 field.getGoogleMapsUrl()
@@ -118,8 +115,7 @@ public class BookingDetailService {
     // ===== 2. LẤY DANH SÁCH LỊCH SỬ ĐẶT SÂN CỦA TÀI KHOẢN HIỆN TẠI (GET /api/bookings/me) =====
     @Transactional
     public List<BookingSummaryResponse> getMyBookings(Long userId) {
-        // 2.1. Dọn các đơn PENDING quá 3 phút trước để trạng thái luôn đúng tức thì
-        OffsetDateTime now = ZonedDateTime.now(VN_ZONE).toOffsetDateTime();
+        OffsetDateTime now = ScheduleTimeUtils.nowVn().toOffsetDateTime();
         bookingRepository.expireAllOverduePending(now);
 
         List<Booking> bookings = bookingRepository.findByUserIdOrderByCreatedAtDesc(userId);
@@ -127,7 +123,6 @@ public class BookingDetailService {
             return List.of();
         }
 
-        // 2.2. Gom subFieldId & fieldId đọc theo lô (tránh N+1 query trong vòng lặp)
         Set<Long> subFieldIds = new HashSet<>();
         for (Booking booking : bookings) {
             subFieldIds.add(booking.getSubFieldId());
@@ -145,7 +140,6 @@ public class BookingDetailService {
             fieldMap.put(field.getId(), field);
         }
 
-        // 2.3. Ghép danh sách DTO trả về Frontend
         List<BookingSummaryResponse> result = new ArrayList<>();
         for (Booking booking : bookings) {
             SubField subField = subFieldMap.get(booking.getSubFieldId());
@@ -162,32 +156,17 @@ public class BookingDetailService {
                     booking.getExpiresAt(),
                     booking.getCreatedAt(),
                     booking.getBookingDate(),
-                    booking.getStartTime().format(TIME_FORMATTER),
-                    booking.getEndTime().format(TIME_FORMATTER),
+                    ScheduleTimeUtils.formatTime(booking.getStartTime()),
+                    ScheduleTimeUtils.formatTime(booking.getEndTime()),
                     subField != null ? subField.getName() : "",
                     subField != null ? subField.getFieldType() : "",
                     field != null ? field.getId() : null,
                     field != null ? field.getName() : "Sân bóng",
-                    field != null ? formatFieldAddress(field) : "",
+                    field != null ? FieldService.formatFullAddress(field) : "",
                     field != null ? field.getCoverImage() : null
             ));
         }
 
         return result;
-    }
-
-    // ===== 3. HÀM PHỤ GHÉP ĐỊA CHỈ CỤM SÂN =====
-    private String formatFieldAddress(Field field) {
-        List<String> parts = new ArrayList<>();
-        if (field.getStreetAddress() != null && !field.getStreetAddress().isBlank()) {
-            parts.add(field.getStreetAddress().trim());
-        }
-        if (field.getWard() != null && !field.getWard().isBlank()) {
-            parts.add(field.getWard().trim());
-        }
-        if (field.getCity() != null && !field.getCity().isBlank()) {
-            parts.add(field.getCity().trim());
-        }
-        return String.join(", ", parts);
     }
 }

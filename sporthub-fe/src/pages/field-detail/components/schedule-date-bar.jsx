@@ -10,7 +10,7 @@ import {
 import CalendarPicker from "../../../components/ui/calendar-picker";
 
 // ===== KHỐI 2: THANH CHỌN NGÀY =====
-export default function ScheduleDateBar({ selectedDate, onSelectDate }) {
+export default function ScheduleDateBar({ selectedDate, onSelectDate, durationLabel = "" }) {
   const [isCalendarOpen, setIsCalendarOpen] = useState(false);
   const calendarRef = useRef(null);
 
@@ -42,11 +42,15 @@ export default function ScheduleDateBar({ selectedDate, onSelectDate }) {
             </h2>
             <p className="mt-0.5 flex items-center gap-2 font-body text-xs font-medium text-ink-muted">
               <span>{formatWeekdayAndDate(selectedDate)}</span>
-              <span
-                aria-hidden="true"
-                className="size-1.5 shrink-0 rounded-full bg-emerald/75"
-              />
-              <span>90 phút/ca</span>
+              {durationLabel && (
+                <>
+                  <span
+                    aria-hidden="true"
+                    className="size-1.5 shrink-0 rounded-full bg-emerald/75"
+                  />
+                  <span>{durationLabel}</span>
+                </>
+              )}
             </p>
           </div>
         </div>

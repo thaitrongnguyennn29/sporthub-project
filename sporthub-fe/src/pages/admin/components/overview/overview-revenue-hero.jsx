@@ -1,4 +1,4 @@
-import { AlertTriangle, ArrowRight, UserCheck, Wallet } from "lucide-react";
+import { AlertTriangle, ArrowRight, UserCheck, Wallet, Building2 } from "lucide-react";
 import { Link } from "react-router-dom";
 import Button from "../../../../components/ui/button";
 import { formatCurrencyVnd } from "../../../../utils/format-utils";
@@ -14,6 +14,17 @@ export default function OverviewRevenueHero({ overview }) {
       icon: UserCheck,
       iconBg:
         overview.pendingOwnersCount > 0
+          ? "bg-amber-400/20 text-amber-200"
+          : "bg-emerald-400/20 text-emerald-200",
+    },
+    {
+      to: "/admin/fields?status=PENDING_APPROVAL",
+      label: "Cụm sân chờ phê duyệt",
+      count: overview.pendingFieldsCount || 0,
+      note: (overview.pendingFieldsCount || 0) > 0 ? "cụm sân cần duyệt" : "đã xử lý hết",
+      icon: Building2,
+      iconBg:
+        (overview.pendingFieldsCount || 0) > 0
           ? "bg-amber-400/20 text-amber-200"
           : "bg-emerald-400/20 text-emerald-200",
     },
@@ -69,25 +80,25 @@ export default function OverviewRevenueHero({ overview }) {
           </div>
         </div>
 
-        {/* Cột phải: 2 thẻ báo việc cần Admin xử lý */}
-        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:col-span-5 lg:grid-cols-1">
+        {/* Cột phải: 3 thẻ báo việc cần Admin xử lý */}
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:col-span-5 lg:grid-cols-1">
           {alertCards.map((card) => {
             const Icon = card.icon;
             return (
               <Link
                 key={card.to}
                 to={card.to}
-                className="group flex items-center justify-between gap-4 rounded-2xl border border-white/15 bg-white/10 p-3.5 backdrop-blur-md transition-all duration-200 hover:border-champagne/50 hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-champagne"
+                className="group flex items-center justify-between gap-4 rounded-2xl border border-white/15 bg-white/10 p-2.5 backdrop-blur-md transition-all duration-200 hover:border-champagne/50 hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-champagne"
               >
                 <div className="flex min-w-0 items-center gap-3.5">
                   <div
-                    className={`flex size-11 shrink-0 items-center justify-center rounded-xl ${card.iconBg}`}
+                    className={`flex size-9 shrink-0 items-center justify-center rounded-xl ${card.iconBg}`}
                   >
                     <Icon className="size-5" aria-hidden="true" />
                   </div>
                   <div className="min-w-0">
                     <p className="font-body text-xs font-medium text-white/75">{card.label}</p>
-                    <p className="mt-0.5 font-heading text-2xl font-bold text-white tabular-nums">
+                    <p className="mt-0.5 font-heading text-xl font-bold text-white tabular-nums">
                       {card.count}
                       <span className="ml-1.5 font-body text-xs font-normal text-white/75">
                         {card.note}

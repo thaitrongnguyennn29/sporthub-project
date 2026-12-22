@@ -1,4 +1,4 @@
-package com.sporthub.admin.dto;
+package com.sporthub.admin.dto.response;
 
 import java.time.OffsetDateTime;
 

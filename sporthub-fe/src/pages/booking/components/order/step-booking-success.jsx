@@ -9,7 +9,7 @@ import {
   Phone,
   Search,
 } from "lucide-react";
-import { formatWeekdayAndDate } from "../../../../utils/date-utils";
+import { formatSlotTimeRange, formatWeekdayAndDate } from "../../../../utils/date-utils";
 import { formatCurrencyVnd } from "../../../../utils/format-utils";
 import Button from "../../../../components/ui/button";
 import FieldImage from "../../../../components/ui/field-image";
@@ -118,7 +118,7 @@ export default function StepBookingSuccess({
           <InfoRow label="Ngày thi đấu" value={formatWeekdayAndDate(selectedDate)} />
           <InfoRow
             label="Khung giờ"
-            value={`${slot.startTime} – ${slot.endTime} (90 phút)`}
+            value={formatSlotTimeRange(slot.startTime, slot.endTime)}
           />
           <InfoRow
             label="Người đặt"

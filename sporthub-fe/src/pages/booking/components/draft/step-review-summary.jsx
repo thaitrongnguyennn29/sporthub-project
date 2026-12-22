@@ -1,5 +1,5 @@
 import { AlertCircle, ArrowLeft, ArrowRight, Loader2, Pencil } from "lucide-react";
-import { formatWeekdayAndDate } from "../../../../utils/date-utils";
+import { formatSlotTimeRange, formatWeekdayAndDate } from "../../../../utils/date-utils";
 import { formatCurrencyVnd } from "../../../../utils/format-utils";
 import InfoRow from "../../../../components/ui/info-row";
 import Button from "../../../../components/ui/button";
@@ -61,7 +61,7 @@ export default function StepReviewSummary({
             <InfoRow label="Ngày thi đấu" value={formatWeekdayAndDate(selectedDate)} />
             <InfoRow
               label="Khung giờ"
-              value={`${slot.startTime} – ${slot.endTime} (90 phút)`}
+              value={formatSlotTimeRange(slot.startTime, slot.endTime)}
             />
             <InfoRow
               label="Tổng tiền dự tính"

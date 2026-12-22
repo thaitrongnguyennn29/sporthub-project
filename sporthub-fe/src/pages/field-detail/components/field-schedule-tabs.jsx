@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { AlertCircle, CalendarX2, Loader2, Lock, Zap } from "lucide-react";
 import { formatShortPrice } from "../../../utils/format-utils";
+import { getSlotDurationMinutes } from "../../../utils/date-utils";
 import Button from "../../../components/ui/button";
 
 // ===== 1. CHÚ THÍCH TRẠNG THÁI & MÀU Ô LỊCH =====
@@ -142,6 +143,12 @@ export default function FieldScheduleTabs({
       ? formatShortPrice(activeGroup.minPrice)
       : `${formatShortPrice(activeGroup.minPrice)} – ${formatShortPrice(activeGroup.maxPrice)}`;
 
+  const firstSlot = activeGroup.slots?.[0];
+  const durationMinutes = firstSlot
+    ? getSlotDurationMinutes(firstSlot.startTime, firstSlot.endTime)
+    : 0;
+  const durationUnit = durationMinutes > 0 ? `${durationMinutes} phút` : "ca";
+
   return (
     <div className="overflow-hidden rounded-2xl border border-light-green bg-white shadow-[0_2px_8px_rgba(24,56,45,0.04)]">
       {/* 4.1. Thanh Tab gạch chân chọn loại sân + thông tin giá */}
@@ -186,7 +193,7 @@ export default function FieldScheduleTabs({
           <span>{activeGroup.subFields.length} sân con</span>
           <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-emerald/75" />
           <span>
-            Giá <strong className="text-forest">{priceRangeText}</strong> / 90 phút
+            Giá <strong className="text-forest">{priceRangeText}</strong> / {durationUnit}
           </span>
         </p>
       </div>
