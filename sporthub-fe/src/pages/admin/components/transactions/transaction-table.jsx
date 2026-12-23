@@ -1,4 +1,5 @@
 import { AlertTriangle, ReceiptText } from "lucide-react";
+import Badge from "../../../../components/ui/badge";
 import DashboardTable from "../../../../components/ui/dashboard-table";
 import { getBookingStatusMeta } from "../../../../utils/booking-status";
 import { formatCurrencyVnd } from "../../../../utils/format-utils";
@@ -14,45 +15,21 @@ const TRANSACTION_COLUMNS = [
 
 function getTransactionStatusMeta(status, isOverpaid) {
   if (status === "CONFIRMED" && isOverpaid) {
-    return {
-      label: "Chuyển dư tiền",
-      dotClass: "bg-amber-500",
-      badgeClass: "border-amber-200 bg-amber-50 text-amber-800",
-    };
+    return { label: "Chuyển dư tiền", tone: "warning" };
   }
   if (status === "CONFIRMED") {
-    return {
-      label: "Hợp lệ",
-      dotClass: "bg-emerald-500",
-      badgeClass: "border-emerald-200 bg-emerald-50 text-emerald-800",
-    };
+    return { label: "Hợp lệ", tone: "success" };
   }
   if (status === "INSUFFICIENT_AMOUNT") {
-    return {
-      label: "Chuyển thiếu tiền",
-      dotClass: "bg-red-500",
-      badgeClass: "border-red-200 bg-red-50 text-red-700",
-    };
+    return { label: "Chuyển thiếu tiền", tone: "danger" };
   }
   if (status === "BOOKING_NOT_FOUND") {
-    return {
-      label: "Sai mã đơn",
-      dotClass: "bg-red-500",
-      badgeClass: "border-red-200 bg-red-50 text-red-700",
-    };
+    return { label: "Sai mã đơn", tone: "danger" };
   }
   if (status === "BOOKING_NOT_PENDING") {
-    return {
-      label: "Đơn đã đóng / Hết hạn",
-      dotClass: "bg-amber-600",
-      badgeClass: "border-amber-200 bg-amber-50 text-amber-800",
-    };
+    return { label: "Đơn đã đóng / Hết hạn", tone: "warning" };
   }
-  return {
-    label: status || "Không rõ",
-    dotClass: "bg-ink-muted",
-    badgeClass: "border-light-green bg-page text-ink-muted",
-  };
+  return { label: status || "Không rõ", tone: "neutral" };
 }
 
 function formatReceivedAt(isoString) {
@@ -119,11 +96,14 @@ export default function TransactionTable({ transactions }) {
                     {tx.bookingCode}
                   </p>
                   {bookingMeta && (
-                    <span
-                      className={`mt-1 inline-flex items-center rounded-md border px-2 py-0.5 text-[11px] font-semibold ${bookingMeta.badgeClass}`}
+                    <Badge
+                      tone={bookingMeta.tone}
+                      shape="rounded"
+                      size="xs"
+                      className="mt-1"
                     >
                       {bookingMeta.label}
-                    </span>
+                    </Badge>
                   )}
                 </div>
               ) : (
@@ -153,15 +133,9 @@ export default function TransactionTable({ transactions }) {
 
             {/* Cột 4: Kết quả đối soát Webhook */}
             <td className="px-4 py-3.5 text-center whitespace-nowrap">
-              <span
-                className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${txMeta.badgeClass}`}
-              >
-                <span
-                  className={`size-1.5 rounded-full ${txMeta.dotClass}`}
-                  aria-hidden="true"
-                />
-                <span>{txMeta.label}</span>
-              </span>
+              <Badge tone={txMeta.tone} dot>
+                {txMeta.label}
+              </Badge>
             </td>
 
             {/* Cột 5: Thời điểm nhận Webhook */}

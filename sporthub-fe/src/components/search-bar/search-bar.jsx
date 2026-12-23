@@ -1,21 +1,14 @@
 import { useRef, useState } from "react";
-import { Search, Clock } from "lucide-react";
+import { Search } from "lucide-react";
 import { useClickOutside } from "../../hooks/use-click-outside";
 import { TODAY_DATE } from "../../utils/date-utils";
 import { useFieldWards } from "../../hooks/use-field-wards";
 import LocationSearchInput from "./location-search-input";
-import SelectOption from "../ui/select-option";
 import DateInput from "./date-input";
-import { TIME_OPTIONS as BASE_TIME_OPTIONS } from "../../constants/field-options";
+import TimePicker from "../ui/time-picker";
 import Button from "../ui/button";
 
-// ===== 1. DANH SÁCH LỰA CHỌN CẤU HÌNH =====
-const TIME_OPTIONS = [
-  { value: "", label: "Mọi khung giờ" },
-  ...BASE_TIME_OPTIONS,
-];
-
-// ===== 2. COMPONENT THANH TÌM KIẾM CHÍNH =====
+// ===== 1. COMPONENT THANH TÌM KIẾM CHÍNH =====
 export default function SearchBar({ quickSelection = null, initialValues = {}, onWardChange, onSearch }) {
   const containerRef = useRef(null);
   
@@ -133,7 +126,7 @@ export default function SearchBar({ quickSelection = null, initialValues = {}, o
       className="relative z-30 w-full rounded-xl border border-white/60 bg-light-green p-4 md:p-5 shadow-xl text-left font-body"
     >
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
-        {/* 2.1. Ô gộp: Tìm tên sân hoặc Phường / Khu vực */}
+        {/* 1.1. Ô gộp: Tìm tên sân hoặc Phường / Khu vực */}
         <div className="sm:col-span-2 lg:col-span-4">
           <LocationSearchInput
             fieldName={filters.fieldName}
@@ -150,7 +143,7 @@ export default function SearchBar({ quickSelection = null, initialValues = {}, o
           />
         </div>
 
-        {/* 2.2. Ngày chơi */}
+        {/* 1.2. Ngày chơi */}
         <div className="lg:col-span-4">
           <DateInput
             value={filters.playDate}
@@ -160,21 +153,26 @@ export default function SearchBar({ quickSelection = null, initialValues = {}, o
           />
         </div>
 
+        {/* 1.3. Giờ bắt đầu */}
         {/* 2.3. Giờ bắt đầu */}
         <div className="lg:col-span-2">
-          <SelectOption
+          <TimePicker
             label="Giờ bắt đầu"
-            icon={Clock}
-            options={TIME_OPTIONS}
+            variant="surface"
+            allowEmpty
+            emptyLabel="Mọi khung giờ"
             value={filters.startTime}
-            isTwoColumns
             isOpen={openPanel === "start-time"}
             onToggle={() => handleTogglePanel("start-time")}
-            onChange={(value) => handleSelectFilter("startTime", value)}
+            onClose={() => setOpenPanel(null)}
+            onChange={(value) => {
+              setIsValidationVisible(false);
+              setFilters((prev) => ({ ...prev, startTime: value }));
+            }}
           />
         </div>
 
-        {/* 2.4. Nút Tìm sân */}
+        {/* 1.4. Nút Tìm sân */}
         <div className="sm:col-span-2 lg:col-span-2">
           <Button type="submit" size="lg" className="w-full px-4 shadow-sm">
             <Search size={16} className="shrink-0" />

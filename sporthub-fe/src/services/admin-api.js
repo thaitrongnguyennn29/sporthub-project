@@ -25,12 +25,12 @@ export function updateAdminUserStatus(userId, status) {
   return apiClient.put(`/admin/users/${userId}/status`, { status });
 }
 
-export function getAdminFields({ active, q } = {}) {
-  return apiClient.get(`/admin/fields${buildQuery({ active, q })}`);
+export function getAdminFields({ status, q } = {}) {
+  return apiClient.get(`/admin/fields${buildQuery({ status, q })}`);
 }
 
-export function updateAdminFieldActive(fieldId, isActive) {
-  return apiClient.put(`/admin/fields/${fieldId}/active`, { isActive });
+export function updateAdminFieldStatus(fieldId, status) {
+  return apiClient.put(`/admin/fields/${fieldId}/status`, { status });
 }
 
 export function getAdminTransactions({ status, q } = {}) {

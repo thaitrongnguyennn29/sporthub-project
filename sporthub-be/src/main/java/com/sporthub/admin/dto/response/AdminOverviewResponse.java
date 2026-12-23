@@ -1,8 +1,9 @@
-package com.sporthub.admin.dto;
+package com.sporthub.admin.dto.response;
 
 // Số liệu tổng quan toàn nền tảng cho Dashboard Admin
 public record AdminOverviewResponse(
         long pendingOwnersCount,
+        long pendingFieldsCount,
         long totalPlayers,
         long totalOwners,
         long activeFieldsCount,

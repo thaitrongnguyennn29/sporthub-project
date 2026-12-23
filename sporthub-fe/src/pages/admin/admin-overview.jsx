@@ -140,7 +140,11 @@ export default function AdminOverviewPage() {
 
   // Tính các chỉ số dẫn xuất từ 8 con số thật của Backend
   const totalAccounts = overview.totalPlayers + overview.totalOwners;
-  const hiddenFieldsCount = Math.max(0, overview.totalFieldsCount - overview.activeFieldsCount);
+  const pendingFieldsCount = overview.pendingFieldsCount || 0;
+  const hiddenFieldsCount = Math.max(
+    0,
+    overview.totalFieldsCount - overview.activeFieldsCount - pendingFieldsCount
+  );
   const activeFieldPercent =
     overview.totalFieldsCount > 0
       ? Math.round((overview.activeFieldsCount / overview.totalFieldsCount) * 100)
@@ -216,13 +220,15 @@ export default function AdminOverviewPage() {
               title="Cụm sân đang mở"
               value={`${overview.activeFieldsCount} / ${overview.totalFieldsCount}`}
               subtitle={
-                hiddenFieldsCount > 0
-                  ? `${hiddenFieldsCount} cụm sân đang tạm ẩn công khai`
-                  : "100% cụm sân đang hiển thị công khai"
+                pendingFieldsCount > 0
+                  ? `Có ${pendingFieldsCount} cụm sân đang chờ duyệt`
+                  : hiddenFieldsCount > 0
+                    ? `${hiddenFieldsCount} cụm sân đang tạm ẩn công khai`
+                    : "100% cụm sân đang hiển thị công khai"
               }
               icon={Building2}
               accentClass="border-sky-200 bg-sky-50 text-sky-700"
-              to="/admin/fields"
+              to={pendingFieldsCount > 0 ? "/admin/fields?status=PENDING_APPROVAL" : "/admin/fields"}
             />
 
             <KpiCard

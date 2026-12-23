@@ -38,6 +38,13 @@ export function getDaysInMonth(year, month) {
   return [4, 6, 9, 11].includes(month) ? 30 : 31;
 }
 
+// Định dạng ngắn "DD/MM/YYYY" từ chuỗi "YYYY-MM-DD"
+export function formatShortDate(dateString) {
+  if (!dateString) return "";
+  const [year, month, day] = String(dateString).split("-");
+  return `${day}/${month}/${year}`;
+}
+
 // Định dạng hiển thị "Thứ [...], DD/MM/YYYY"
 export function formatWeekdayAndDate(dateString) {
   if (!dateString) return "";
@@ -108,4 +115,52 @@ export function getShortWeekdayLabel(dateString) {
   const [year, month, day] = dateString.split("-").map(Number);
   const dayOfWeek = getDayOfWeek(year, month, day);
   return dayOfWeek === 0 ? "Chủ nhật" : `Thứ ${dayOfWeek + 1}`;
+}
+
+// ===== 2. TÍNH THỜI LƯỢNG & ĐỊNH DẠNG KHUNG GIỜ ĐỘNG (60 PHÚT / 90 PHÚT / ...) =====
+export function getSlotDurationMinutes(startTime, endTime) {
+  if (!startTime || !endTime) return 0;
+  const [startHour, startMinute] = String(startTime).split(":").map(Number);
+  const [endHour, endMinute] = String(endTime).split(":").map(Number);
+  if ([startHour, startMinute, endHour, endMinute].some(Number.isNaN)) {
+    return 0;
+  }
+  return Math.max(0, endHour * 60 + endMinute - (startHour * 60 + startMinute));
+}
+
+export function formatSlotTimeRange(startTime, endTime) {
+  const duration = getSlotDurationMinutes(startTime, endTime);
+  if (duration <= 0) {
+    return `${startTime} – ${endTime}`;
+  }
+  return `${startTime} – ${endTime} (${duration} phút)`;
+}
+
+export function getUniqueSlotDurations(slots = []) {
+  const durations = new Set();
+  for (const slot of slots) {
+    const minutes = getSlotDurationMinutes(slot.startTime, slot.endTime);
+    if (minutes > 0) durations.add(minutes);
+  }
+  return Array.from(durations).sort((a, b) => a - b);
+}
+
+export function formatScheduleDurationLabel(slots = []) {
+  const durations = getUniqueSlotDurations(slots);
+  if (durations.length === 0) return "";
+  return `${durations.join(" / ")} phút/ca`;
+}
+
+export function parseTimeToMinutes(timeStr) {
+  if (!timeStr || !/^\d{2}:\d{2}$/.test(timeStr)) return null;
+  const [hour, minute] = timeStr.split(":").map(Number);
+  if (hour < 0 || hour > 23 || minute < 0 || minute > 59) return null;
+  return hour * 60 + minute;
+}
+
+export function formatMinutesToTime(totalMinutes) {
+  if (totalMinutes == null || totalMinutes < 0 || totalMinutes >= 24 * 60) return "";
+  const hour = Math.floor(totalMinutes / 60);
+  const minute = totalMinutes % 60;
+  return `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`;
 }

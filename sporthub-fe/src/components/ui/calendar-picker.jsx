@@ -3,7 +3,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { TODAY_DATE, buildMonthCalendar } from "../../utils/date-utils";
 
 // ===== COMPONENT BẢNG LỊCH THÁNG DÙNG CHUNG =====
-export default function CalendarPicker({ value, onChange }) {
+export default function CalendarPicker({ value, onChange, allowPast = false }) {
   const [view, setView] = useState(() => {
     const [year, month] = (value || TODAY_DATE).split("-").map(Number);
     return { year, month };
@@ -70,7 +70,7 @@ export default function CalendarPicker({ value, onChange }) {
         {calendarCells.map((cell) => {
           const isToday = cell.dateString === TODAY_DATE;
           const isSelected = cell.dateString === value;
-          const isPast = cell.dateString < TODAY_DATE;
+          const isPast = !allowPast && cell.dateString < TODAY_DATE;
 
           return (
             <button

@@ -1,22 +1,24 @@
 import { useEffect, useState } from "react";
 import { AlertTriangle, RefreshCw } from "lucide-react";
 import { useSearchParams } from "react-router-dom";
+import Badge from "../../components/ui/badge";
 import Button from "../../components/ui/button";
 import DashboardFilterBar from "../../components/ui/dashboard-filter-bar";
 import DashboardPageHeader from "../../components/ui/dashboard-page-header";
 import Toast from "../../components/ui/toast";
-import { getAdminFields, updateAdminFieldActive } from "../../services/admin-api";
+import { getAdminFields, updateAdminFieldStatus } from "../../services/admin-api";
 import FieldActiveModal from "./components/fields/field-active-modal";
 import FieldTable from "./components/fields/field-table";
 
-// ===== 1. CẤU HÌNH TAB LỌC HIỂN THỊ CỤM SÂN =====
-const ACTIVE_TABS = [
+// ===== 1. CẤU HÌNH TAB LỌC 3 TRẠNG THÁI CỤM SÂN =====
+const STATUS_TABS = [
   { value: "", label: "Tất cả" },
-  { value: "true", label: "Đang hiển thị" },
-  { value: "false", label: "Đang ẩn" },
+  { value: "PENDING_APPROVAL", label: "Chờ duyệt" },
+  { value: "ACTIVE", label: "Đang hiển thị" },
+  { value: "HIDDEN", label: "Đang ẩn" },
 ];
 
-const VALID_ACTIVE_VALUES = new Set(ACTIVE_TABS.map((item) => item.value));
+const VALID_STATUS_VALUES = new Set(STATUS_TABS.map((item) => item.value));
 
 // ===== 2. KHUNG SKELETON KHI ĐANG TẢI BẢNG =====
 function FieldsTableSkeleton() {
@@ -33,8 +35,8 @@ function FieldsTableSkeleton() {
 export default function AdminFieldsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const rawActive = (searchParams.get("active") || "").toLowerCase();
-  const activeFilter = VALID_ACTIVE_VALUES.has(rawActive) ? rawActive : "";
+  const rawStatus = (searchParams.get("status") || "").toUpperCase();
+  const statusFilter = VALID_STATUS_VALUES.has(rawStatus) ? rawStatus : "";
 
   const [searchInput, setSearchInput] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
@@ -63,7 +65,7 @@ export default function AdminFieldsPage() {
     let isCancelled = false;
 
     getAdminFields({
-      active: activeFilter,
+      status: statusFilter,
       q: debouncedQuery,
     })
       .then((data) => {
@@ -85,12 +87,12 @@ export default function AdminFieldsPage() {
     return () => {
       isCancelled = true;
     };
-  }, [activeFilter, debouncedQuery, reloadTick]);
+  }, [statusFilter, debouncedQuery, reloadTick]);
 
-  // 3.3. Đồng bộ query param ?active= trên URL
-  const updateActiveFilter = (nextActive) => {
+  // 3.3. Đồng bộ query param ?status= trên URL
+  const updateStatusFilter = (nextStatus) => {
     const nextParams = new URLSearchParams();
-    if (nextActive) nextParams.set("active", nextActive);
+    if (nextStatus) nextParams.set("status", nextStatus);
     setSearchParams(nextParams, { replace: true });
   };
 
@@ -100,7 +102,7 @@ export default function AdminFieldsPage() {
     setError("");
     try {
       const [data] = await Promise.all([
-        getAdminFields({ active: activeFilter, q: debouncedQuery }),
+        getAdminFields({ status: statusFilter, q: debouncedQuery }),
         new Promise((resolve) => setTimeout(resolve, 400)),
       ]);
       setFields(Array.isArray(data) ? data : []);
@@ -111,26 +113,29 @@ export default function AdminFieldsPage() {
     }
   };
 
-  // 3.4. Mở modal & gọi API ẩn / mở lại cụm sân (BE tự xóa cache Redis)
-  const handleSelectToggle = (field, nextActive) => {
+  // 3.4. Mở modal & gọi API duyệt / ẩn / mở lại cụm sân (BE tự xóa cache Redis)
+  const handleSelectStatus = (field, nextStatus) => {
     setActionError("");
-    setActionState({ field, nextActive });
+    setActionState({ field, nextStatus });
   };
 
-  const handleConfirmToggle = async () => {
+  const handleConfirmStatus = async () => {
     if (!actionState || isSubmitting) return;
-    const { field, nextActive } = actionState;
+    const { field, nextStatus } = actionState;
     setIsSubmitting(true);
     setActionError("");
 
     try {
-      await updateAdminFieldActive(field.id, nextActive);
+      await updateAdminFieldStatus(field.id, nextStatus);
       setActionState(null);
-      setToastMessage(
-        nextActive
-          ? `Đã mở hiển thị lại cụm sân ${field.name}.`
-          : `Đã ẩn cụm sân ${field.name} khỏi trang công khai.`
-      );
+
+      let message = `Đã ẩn cụm sân ${field.name} khỏi trang công khai.`;
+      if (nextStatus === "ACTIVE" && field.status === "PENDING_APPROVAL") {
+        message = `Đã duyệt mở hiển thị cụm sân ${field.name}.`;
+      } else if (nextStatus === "ACTIVE") {
+        message = `Đã mở hiển thị lại cụm sân ${field.name}.`;
+      }
+      setToastMessage(message);
       setReloadTick((prev) => prev + 1);
     } catch (err) {
       setActionError(err.message || "Không thể cập nhật trạng thái cụm sân.");
@@ -139,20 +144,20 @@ export default function AdminFieldsPage() {
     }
   };
 
-  const hasActiveFilter = Boolean(activeFilter || searchInput.trim());
+  const hasActiveFilter = Boolean(statusFilter || searchInput.trim());
 
   return (
     <div>
       {/* ===== 3.5. THANH TIÊU ĐỀ TRANG ===== */}
       <DashboardPageHeader
         title="Quản lý cụm sân"
-        description="Kiểm soát hiển thị công khai toàn bộ cụm sân bóng và tự động làm mới cache Redis."
+        description="Duyệt cụm sân mới, kiểm soát hiển thị công khai và tự động làm mới cache Redis."
         actions={
           <>
             {!isLoading && !error && (
-              <span className="rounded-full border border-light-green bg-pale-green/70 px-3 py-1 font-body text-xs font-semibold text-forest tabular-nums">
+              <Badge tone="forest" size="md" className="tabular-nums">
                 {fields.length} cụm sân
-              </span>
+              </Badge>
             )}
 
             <Button
@@ -174,10 +179,10 @@ export default function AdminFieldsPage() {
       {/* ===== 3.6. BỘ LỌC & BẢNG CỤM SÂN ===== */}
       <div className="mx-auto w-full max-w-[1600px] space-y-4 px-4 py-5 sm:px-6 lg:px-8">
         <DashboardFilterBar
-          tabs={ACTIVE_TABS}
-          activeTab={activeFilter}
-          onTabChange={updateActiveFilter}
-          tabAriaLabel="Lọc theo trạng thái hiển thị cụm sân"
+          tabs={STATUS_TABS}
+          activeTab={statusFilter}
+          onTabChange={updateStatusFilter}
+          tabAriaLabel="Lọc theo trạng thái cụm sân"
           searchValue={searchInput}
           onSearchChange={setSearchInput}
           searchPlaceholder="Tìm tên sân, phường, chủ sân..."
@@ -185,7 +190,7 @@ export default function AdminFieldsPage() {
           hasActiveFilter={hasActiveFilter}
           onReset={() => {
             setSearchInput("");
-            updateActiveFilter("");
+            updateStatusFilter("");
           }}
         />
 
@@ -205,17 +210,17 @@ export default function AdminFieldsPage() {
             </Button>
           </div>
         ) : (
-          <FieldTable fields={fields} onSelectToggle={handleSelectToggle} />
+          <FieldTable fields={fields} onSelectStatus={handleSelectStatus} />
         )}
       </div>
 
-      {/* Modal xác nhận ẩn / mở lại cụm sân */}
+      {/* Modal xác nhận duyệt / ẩn / mở lại cụm sân */}
       <FieldActiveModal
         actionState={actionState}
         isSubmitting={isSubmitting}
         error={actionError}
         onClose={() => setActionState(null)}
-        onConfirm={handleConfirmToggle}
+        onConfirm={handleConfirmStatus}
       />
 
       {/* Thông báo nổi */}

@@ -2,11 +2,16 @@ import { useState } from "react";
 import { useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { AlertCircle, ArrowRight, Loader2 } from "lucide-react";
 import { extractFieldId } from "../../utils/text-utils";
-import { TODAY_DATE, formatWeekdayAndDate } from "../../utils/date-utils";
+import {
+  TODAY_DATE,
+  formatSlotTimeRange,
+  formatWeekdayAndDate,
+  formatScheduleDurationLabel,
+} from "../../utils/date-utils";
 import { formatCurrencyVnd } from "../../utils/format-utils";
 import { useFieldDetail } from "../../hooks/use-field-detail";
 import FieldDetailHeader from "./components/field-detail-header";
-import ScheduleDateBar from "./components/schedule-date-bar";
+import ScheduleDateBar from "../../components/schedule/schedule-date-bar";
 import FieldScheduleTabs from "./components/field-schedule-tabs";
 import Button from "../../components/ui/button";
 
@@ -139,6 +144,10 @@ function FieldDetailContent({ id }) {
     ? Math.round((selectedBooking.price * depositPercent) / 100 / 1000) * 1000
     : 0;
 
+  const activeScheduleGroup =
+    scheduleGroups.find((g) => g.type === resolvedActiveType) || scheduleGroups[0];
+  const durationLabel = formatScheduleDurationLabel(activeScheduleGroup?.slots);
+    
   return (
     <div className="bg-pale-green text-ink">
       {/* ===== 4. HEADER TỔNG QUAN CỤM SÂN ===== */}
@@ -149,7 +158,11 @@ function FieldDetailContent({ id }) {
         aria-label="Chọn ngày và khung giờ đặt sân"
         className="mx-auto max-w-7xl px-4 sm:px-6 py-8 sm:py-10 space-y-3"
       >
-        <ScheduleDateBar selectedDate={selectedDate} onSelectDate={handleSelectDate} />
+        <ScheduleDateBar
+          selectedDate={selectedDate}
+          onSelectDate={handleSelectDate}
+          durationLabel={durationLabel}
+        />
 
         <FieldScheduleTabs
           scheduleGroups={scheduleGroups}
@@ -179,7 +192,7 @@ function FieldDetailContent({ id }) {
                 <span>{formatWeekdayAndDate(selectedDate)}</span>
                 <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-emerald/75" />
                 <strong className="text-emerald">
-                  {selectedBooking.slot.startTime} – {selectedBooking.slot.endTime} (90 phút)
+                  {formatSlotTimeRange(selectedBooking.slot.startTime, selectedBooking.slot.endTime)}
                 </strong>
               </div>
 

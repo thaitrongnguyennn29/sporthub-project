@@ -81,4 +81,73 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
             GROUP BY sf.fieldId
             """)
     List<FieldBookingCountRow> countConfirmedBookingsByField();
+
+    // ===== 6. LẤY TOÀN BỘ ĐƠN ĐẶT CỦA CÁC SÂN CON THUỘC 1 SÂN (MỚI NHẤT LÊN ĐẦU) =====
+    List<Booking> findBySubFieldIdInOrderByBookingDateDescStartTimeDescCreatedAtDesc(List<Long> subFieldIds);
+
+    // ===== 7. TRUY VẤN THỐNG KÊ TỔNG QUAN CHO 1 CƠ SỞ CHỦ SÂN =====
+    @Query("""
+            SELECT b
+            FROM Booking b
+            WHERE b.subFieldId IN :subFieldIds
+              AND b.status = 'CONFIRMED'
+              AND b.bookingDate BETWEEN :fromDate AND :toDate
+            ORDER BY b.bookingDate ASC, b.startTime ASC
+            """)
+    List<Booking> findConfirmedBySubFieldIdsAndDateRange(
+            @Param("subFieldIds") List<Long> subFieldIds,
+            @Param("fromDate") LocalDate fromDate,
+            @Param("toDate") LocalDate toDate
+    );
+
+    @Query("""
+            SELECT COUNT(b.id)
+            FROM Booking b
+            WHERE b.subFieldId IN :subFieldIds
+              AND b.status = 'CONFIRMED'
+              AND b.paymentStatus <> 'PAID'
+            """)
+    long countUnpaidConfirmedBySubFieldIds(@Param("subFieldIds") List<Long> subFieldIds);
+
+    // ===== 8. KIỂM TRA ĐƠN CHƯA ĐÁ TRƯỚC KHI XÓA MỀM SÂN CON / XÓA KHUNG GIÁ =====
+    @Query("""
+            SELECT CASE WHEN COUNT(b.id) > 0 THEN true ELSE false END
+            FROM Booking b
+            WHERE b.subFieldId = :subFieldId
+              AND (b.bookingDate > :today OR (b.bookingDate = :today AND b.endTime > :currentTime))
+              AND (
+                    b.status = 'CONFIRMED'
+                    OR (b.status = 'PENDING' AND b.expiresAt > :now)
+                  )
+            """)
+    boolean existsUpcomingActiveBookingForSubField(
+            @Param("subFieldId") Long subFieldId,
+            @Param("today") LocalDate today,
+            @Param("currentTime") LocalTime currentTime,
+            @Param("now") OffsetDateTime now
+    );
+
+    @Query("""
+            SELECT CASE WHEN COUNT(b.id) > 0 THEN true ELSE false END
+            FROM Booking b
+            JOIN SubField sf ON sf.id = b.subFieldId
+            WHERE sf.fieldId = :fieldId
+              AND sf.fieldType = :fieldType
+              AND b.startTime = :startTime
+              AND b.endTime = :endTime
+              AND (b.bookingDate > :today OR (b.bookingDate = :today AND b.endTime > :currentTime))
+              AND (
+                    b.status = 'CONFIRMED'
+                    OR (b.status = 'PENDING' AND b.expiresAt > :now)
+                  )
+            """)
+    boolean existsUpcomingActiveBookingForPricingSlot(
+            @Param("fieldId") Long fieldId,
+            @Param("fieldType") String fieldType,
+            @Param("startTime") LocalTime startTime,
+            @Param("endTime") LocalTime endTime,
+            @Param("today") LocalDate today,
+            @Param("currentTime") LocalTime currentTime,
+            @Param("now") OffsetDateTime now
+    );
 }

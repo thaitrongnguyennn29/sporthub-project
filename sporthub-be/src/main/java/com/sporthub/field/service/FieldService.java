@@ -23,7 +23,7 @@ import java.util.stream.Stream;
 @Service
 public class FieldService {
 
-    static final List<String> FIELD_TYPE_ORDER = List.of("Sân 5", "Sân 7", "Sân 11");
+    public static final List<String> FIELD_TYPE_ORDER = List.of("Sân 5", "Sân 7", "Sân 11");
 
     private static final Sort DEFAULT_FIELD_SORT = Sort.by(
             Sort.Order.desc("rating"),
@@ -79,7 +79,9 @@ public class FieldService {
             return cached;
         }
         List<Field> featuredFields = fieldRepository
-                .findTop3ByIsActiveTrueAndRatingGreaterThanEqualOrderByReviewsCountDescRatingDesc(new BigDecimal("4.0"));
+                .findTop3ByStatusAndRatingGreaterThanEqualOrderByReviewsCountDescRatingDesc(
+                        "ACTIVE", new BigDecimal("4.0")
+                );
         List<FieldResponse> result = mapFieldsToResponses(featuredFields);
         fieldCacheService.saveFeaturedFields(result);
         return result;
@@ -117,7 +119,7 @@ public class FieldService {
         return result;
     }
 
-    String formatFullAddress(Field field) {
+    public static String formatFullAddress(Field field) {
         return Stream.of(field.getStreetAddress(), field.getWard(), field.getCity())
                 .filter(part -> part != null && !part.isBlank())
                 .map(String::trim)

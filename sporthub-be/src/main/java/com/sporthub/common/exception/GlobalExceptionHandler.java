@@ -7,11 +7,14 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.support.MissingServletRequestPartException;
 
 import java.util.Map;
 
@@ -37,6 +40,14 @@ public class GlobalExceptionHandler {
     public ResponseEntity<Map<String, String>> handleUnauthorized(SecurityException e) {
         return ResponseEntity
                 .status(HttpStatus.UNAUTHORIZED)
+                .body(Map.of("message", e.getMessage()));
+    }
+
+    // ===== 2B. BẮT LỖI KHÔNG ĐỦ QUYỀN SỞ HỮU TÀI NGUYÊN (CHỐNG IDOR -> 403, KHÔNG ĐĂNG XUẤT) =====
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<Map<String, String>> handleForbidden(AccessDeniedException e) {
+        return ResponseEntity
+                .status(HttpStatus.FORBIDDEN)
                 .body(Map.of("message", e.getMessage()));
     }
 
@@ -103,6 +114,22 @@ public class GlobalExceptionHandler {
         return ResponseEntity
                 .status(HttpStatus.CONFLICT)
                 .body(Map.of("message", message));
+    }
+
+    // ===== 4G. BẮT LỖI TỆP ẢNH TẢI LÊN VƯỢT QUÁ GIỚI HẠN 5MB =====
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public ResponseEntity<Map<String, String>> handleFileTooLarge(MaxUploadSizeExceededException e) {
+        return ResponseEntity
+                .badRequest()
+                .body(Map.of("message", "Ảnh tải lên vượt quá giới hạn tối đa 5MB."));
+    }
+
+    // ===== 4H. BẮT LỖI GỬI FORM TẢI ẢNH NHƯNG THIẾU TỆP =====
+    @ExceptionHandler(MissingServletRequestPartException.class)
+    public ResponseEntity<Map<String, String>> handleMissingUploadFile(MissingServletRequestPartException e) {
+        return ResponseEntity
+                .badRequest()
+                .body(Map.of("message", "Vui lòng chọn tệp ảnh để tải lên."));
     }
 
     // ===== 5. BẮT LỖI HỆ THỐNG CHƯA XỬ LÝ (500) =====

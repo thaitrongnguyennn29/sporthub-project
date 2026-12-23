@@ -1,7 +1,7 @@
 package com.sporthub.admin.service;
 
-import com.sporthub.admin.dto.AdminOverviewResponse;
-import com.sporthub.admin.dto.AdminUserResponse;
+import com.sporthub.admin.dto.response.AdminOverviewResponse;
+import com.sporthub.admin.dto.response.AdminUserResponse;
 import com.sporthub.booking.repository.BookingRepository;
 import com.sporthub.common.util.TextNormalizer;
 import com.sporthub.field.repository.FieldRepository;
@@ -42,9 +42,10 @@ public class AdminService {
         verifyActiveAdmin(adminId);
 
         long pendingOwners = userRepository.countByRoleAndStatus("FIELD_OWNER", "PENDING_APPROVAL");
+        long pendingFields = fieldRepository.countByStatus("PENDING_APPROVAL");
         long totalPlayers = userRepository.countByRole("PLAYER");
         long totalOwners = userRepository.countByRole("FIELD_OWNER");
-        long activeFields = fieldRepository.countByIsActiveTrue();
+        long activeFields = fieldRepository.countByStatus("ACTIVE");
         long totalFields = fieldRepository.count();
         long confirmedBookings = bookingRepository.countByStatus("CONFIRMED");
         long totalQrRevenue = paymentTransactionRepository.sumConfirmedAmount();
@@ -52,6 +53,7 @@ public class AdminService {
 
         return new AdminOverviewResponse(
                 pendingOwners,
+                pendingFields,
                 totalPlayers,
                 totalOwners,
                 activeFields,

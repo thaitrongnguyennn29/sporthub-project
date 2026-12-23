@@ -32,4 +32,13 @@ public interface PricingRuleRepository extends JpaRepository<PricingRule, Long> 
     Optional<PricingRule> findFirstByFieldIdAndFieldTypeAndStartTimeAndIsActiveTrue(
             Long fieldId, String fieldType, LocalTime startTime
     );
+
+    // ===== 4. LẤY BẢNG GIÁ CỦA CHỦ SÂN & KIỂM TRA CÓ KHUNG GIÁ ĐANG BẬT TRƯỚC KHI CHO HIỂN THỊ =====
+    List<PricingRule> findByFieldIdOrderByFieldTypeAscStartTimeAsc(Long fieldId);
+
+    List<PricingRule> findByFieldIdIn(List<Long> fieldIds);
+
+    boolean existsByFieldIdAndIsActiveTrue(Long fieldId);
+
+    boolean existsByFieldIdAndFieldType(Long fieldId, String fieldType);
 }

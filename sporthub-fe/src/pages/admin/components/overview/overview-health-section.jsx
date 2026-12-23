@@ -20,7 +20,7 @@ const QUICK_ACTIONS = [
   {
     to: "/admin/fields",
     title: "Kiểm soát cụm sân công khai",
-    description: "Ẩn / mở lại cụm sân và tự động làm mới cache Redis.",
+    description: "Duyệt cụm sân mới, ẩn / mở lại hiển thị và tự động làm mới cache Redis.",
     icon: Building2,
     iconClass: "bg-emerald text-white",
   },
@@ -40,8 +40,9 @@ export default function OverviewHealthSection({
   playerPercent,
   totalAccounts,
 }) {
+  const pendingFieldsCount = overview.pendingFieldsCount || 0;
   const pendingTasksTotal =
-    overview.pendingOwnersCount + overview.abnormalTransactionsCount;
+    overview.pendingOwnersCount + pendingFieldsCount + overview.abnormalTransactionsCount;
 
   return (
     <section className="grid grid-cols-1 gap-4 lg:grid-cols-12">
@@ -161,7 +162,7 @@ export default function OverviewHealthSection({
                   Đang có {pendingTasksTotal} mục cần quản trị viên rà soát
                 </p>
                 <p className="mt-0.5 opacity-85">
-                  Gồm {overview.pendingOwnersCount} chủ sân chờ duyệt và{" "}
+                  Gồm {overview.pendingOwnersCount} chủ sân chờ duyệt, {pendingFieldsCount} cụm sân chờ duyệt và{" "}
                   {overview.abnormalTransactionsCount} giao dịch QR bất thường.
                 </p>
               </>

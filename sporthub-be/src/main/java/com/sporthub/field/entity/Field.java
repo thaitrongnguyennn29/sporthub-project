@@ -45,8 +45,8 @@ public class Field {
     @Column(name = "reviews_count", nullable = false)
     private Integer reviewsCount;
 
-    @Column(name = "is_active", nullable = false)
-    private Boolean isActive = true;
+    @Column(name = "status", nullable = false, length = 20)
+    private String status = "ACTIVE";
 
     public Long getId() {
         return id;
@@ -144,11 +144,11 @@ public class Field {
         this.reviewsCount = reviewsCount;
     }
 
-    public Boolean getIsActive() {
-        return isActive;
+    public String getStatus() {
+        return status;
     }
 
-    public void setIsActive(Boolean isActive) {
-        this.isActive = isActive;
+    public void setStatus(String status) {
+        this.status = status;
     }
 }
