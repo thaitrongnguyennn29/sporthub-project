@@ -111,6 +111,9 @@ public class OwnerBookingService {
         if (!Objects.equals(subField.getFieldId(), fieldId)) {
             throw new IllegalArgumentException("Sân con không thuộc cơ sở đang chọn.");
         }
+        if ("DELETED".equals(subField.getStatus())) {
+            throw new IllegalStateException("Sân con này đã bị xóa, không thể đặt.");
+        }
         if (!"ACTIVE".equals(subField.getStatus())) {
             throw new IllegalStateException("Sân con này đang bảo trì, không thể đặt.");
         }
@@ -138,8 +141,9 @@ public class OwnerBookingService {
     // ===== 3. XÁC NHẬN ĐÃ THU ĐỦ TIỀN TẠI SÂN =====
     @Transactional
     public OwnerBookingResponse markBookingPaid(Long ownerId, Long bookingId) {
-        Booking booking = findOwnedBooking(ownerId, bookingId);
-        SubField sf = subFieldRepository.findById(booking.getSubFieldId()).orElseThrow();
+        OwnedBooking owned = findOwnedBooking(ownerId, bookingId);
+        Booking booking = owned.booking();
+        SubField sf = owned.subField();
 
         if (!"CONFIRMED".equals(booking.getStatus())) {
             throw new IllegalStateException("Chỉ xác nhận thu tiền cho đơn ở trạng thái Đã xác nhận.");
@@ -158,8 +162,9 @@ public class OwnerBookingService {
     // ===== 4. HỦY ĐƠN CHƯA THANH TOÁN (CHỈ MỞ CHO CONFIRMED + UNPAID) =====
     @Transactional
     public OwnerBookingResponse cancelUnpaidBooking(Long ownerId, Long bookingId) {
-        Booking booking = findOwnedBooking(ownerId, bookingId);
-        SubField sf = subFieldRepository.findById(booking.getSubFieldId()).orElseThrow();
+        OwnedBooking owned = findOwnedBooking(ownerId, bookingId);
+        Booking booking = owned.booking();
+        SubField sf = owned.subField();
 
         if (!"CONFIRMED".equals(booking.getStatus())) {
             throw new IllegalStateException("Chỉ có thể hủy đơn đang ở trạng thái Đã xác nhận.");
@@ -176,14 +181,16 @@ public class OwnerBookingService {
     }
 
     // ===== 5. CÁC HÀM PHỤ TRỢ & CHUYỂN DTO =====
-    private Booking findOwnedBooking(Long ownerId, Long bookingId) {
+    private record OwnedBooking(Booking booking, SubField subField) {}
+
+    private OwnedBooking findOwnedBooking(Long ownerId, Long bookingId) {
         ownerAccessService.verifyActiveOwner(ownerId);
         Booking booking = bookingRepository.findById(bookingId)
                 .orElseThrow(() -> new NoSuchElementException("Không tìm thấy đơn đặt sân."));
         SubField sf = subFieldRepository.findById(booking.getSubFieldId())
                 .orElseThrow(() -> new NoSuchElementException("Không tìm thấy sân con của đơn đặt."));
         ownerAccessService.getOwnedFieldOrThrow(ownerId, sf.getFieldId());
-        return booking;
+        return new OwnedBooking(booking, sf);
     }
 
     private boolean matchesStatusFilter(String effectiveStatus, String paymentStatus, String filter) {

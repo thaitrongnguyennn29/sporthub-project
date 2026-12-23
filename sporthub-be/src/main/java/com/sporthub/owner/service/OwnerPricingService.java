@@ -1,36 +1,43 @@
 package com.sporthub.owner.service;
 
+import com.sporthub.booking.repository.BookingRepository;
 import com.sporthub.common.util.ScheduleTimeUtils;
 import com.sporthub.field.entity.PricingRule;
 import com.sporthub.field.repository.PricingRuleRepository;
-import com.sporthub.field.service.FieldCacheService;
 import com.sporthub.owner.dto.request.CreatePricingPresetRequest;
 import com.sporthub.owner.dto.request.SavePricingRuleRequest;
 import com.sporthub.owner.dto.response.OwnerPricingRuleResponse;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Duration;
 import java.time.LocalTime;
+import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Objects;
+import java.util.Set;
 
 @Service
 public class OwnerPricingService {
 
+    private static final LocalTime MIN_OPEN_TIME = LocalTime.of(5, 0);
+    private static final LocalTime MAX_CLOSE_TIME = LocalTime.of(23, 30);
+    private static final Set<Long> ALLOWED_DURATION_MINUTES = Set.of(60L, 90L, 120L);
+
     private final OwnerAccessService ownerAccessService;
     private final PricingRuleRepository pricingRuleRepository;
-    private final FieldCacheService fieldCacheService;
+    private final BookingRepository bookingRepository;
 
     public OwnerPricingService(
             OwnerAccessService ownerAccessService,
             PricingRuleRepository pricingRuleRepository,
-            FieldCacheService fieldCacheService
+            BookingRepository bookingRepository
     ) {
         this.ownerAccessService = ownerAccessService;
         this.pricingRuleRepository = pricingRuleRepository;
-        this.fieldCacheService = fieldCacheService;
+        this.bookingRepository = bookingRepository;
     }
 
     // ===== 1. THÊM LẺ 1 KHUNG GIÁ =====
@@ -52,7 +59,6 @@ public class OwnerPricingService {
         applyPricingRule(rule, request, startTime, endTime);
 
         PricingRule saved = pricingRuleRepository.save(rule);
-        fieldCacheService.evictAll();
         return toResponse(saved);
     }
 
@@ -73,13 +79,43 @@ public class OwnerPricingService {
         LocalTime endTime = ScheduleTimeUtils.parseTime(request.getEndTime());
         validatePricingRule(rule.getFieldId(), rule.getId(), request, startTime, endTime);
 
+        String nextFieldType = request.getFieldType().trim();
+        boolean nextIsActive = Boolean.TRUE.equals(request.getIsActive());
+        boolean slotChanged = !nextFieldType.equals(rule.getFieldType())
+                || !startTime.equals(rule.getStartTime())
+                || !endTime.equals(rule.getEndTime());
+        boolean turningOff = Boolean.TRUE.equals(rule.getIsActive()) && !nextIsActive;
+
+        if ((slotChanged || turningOff) && hasUpcomingActiveBooking(rule)) {
+            throw new IllegalStateException(
+                    "Khung giờ này đang có đơn đặt chưa đá, không thể đổi giờ, đổi loại sân hoặc tạm tắt."
+            );
+        }
+
         applyPricingRule(rule, request, startTime, endTime);
         PricingRule saved = pricingRuleRepository.save(rule);
-        fieldCacheService.evictAll();
         return toResponse(saved);
     }
 
-    // ===== 3. KHỞI TẠO NHANH 11 CA CHUẨN 90 PHÚT (05:30 - 22:00) =====
+    // ===== 3. XÓA KHUNG GIÁ (CHẶN NẾU CÒN ĐƠN SẮP ĐÁ ĐÚNG KHUNG GIỜ ĐÓ) =====
+    @Transactional
+    public void deletePricingRule(Long ownerId, Long ruleId) {
+        ownerAccessService.verifyActiveOwner(ownerId);
+
+        PricingRule rule = pricingRuleRepository.findById(ruleId)
+                .orElseThrow(() -> new NoSuchElementException("Không tìm thấy khung giá."));
+        ownerAccessService.getOwnedFieldOrThrow(ownerId, rule.getFieldId());
+
+        if (hasUpcomingActiveBooking(rule)) {
+            throw new IllegalStateException(
+                    "Khung giờ này đang có đơn đặt chưa đá, không thể xóa."
+            );
+        }
+
+        pricingRuleRepository.delete(rule);
+    }
+
+    // ===== 4. KHỞI TẠO NHANH 11 CA CHUẨN 90 PHÚT (05:30 - 22:00) =====
     @Transactional
     public List<OwnerPricingRuleResponse> createPricingPreset(
             Long ownerId,
@@ -120,11 +156,22 @@ public class OwnerPricingService {
         }
 
         List<PricingRule> savedList = pricingRuleRepository.saveAll(toSave);
-        fieldCacheService.evictAll();
         return savedList.stream().map(OwnerPricingService::toResponse).toList();
     }
 
-    // ===== 4. HÀM PHỤ TRỢ & CHUYỂN DTO =====
+    // ===== 5. HÀM PHỤ TRỢ & CHUYỂN DTO =====
+    private boolean hasUpcomingActiveBooking(PricingRule rule) {
+        ZonedDateTime nowVn = ScheduleTimeUtils.nowVn();
+        return bookingRepository.existsUpcomingActiveBookingForPricingSlot(
+                rule.getFieldId(),
+                rule.getFieldType(),
+                rule.getStartTime(),
+                rule.getEndTime(),
+                nowVn.toLocalDate(),
+                nowVn.toLocalTime(),
+                nowVn.toOffsetDateTime()
+        );
+    }
     private void validatePricingRule(
             Long fieldId,
             Long excludeRuleId,
@@ -135,16 +182,34 @@ public class OwnerPricingService {
         if (!endTime.isAfter(startTime)) {
             throw new IllegalArgumentException("Giờ kết thúc phải sau giờ bắt đầu.");
         }
+        if (startTime.isBefore(MIN_OPEN_TIME) || endTime.isAfter(MAX_CLOSE_TIME)) {
+            throw new IllegalArgumentException("Khung giờ hoạt động hợp lệ nằm trong khoảng 05:00 đến 23:30.");
+        }
+        long durationMinutes = Duration.between(startTime, endTime).toMinutes();
+        if (!ALLOWED_DURATION_MINUTES.contains(durationMinutes)) {
+            throw new IllegalArgumentException("Thời lượng mỗi ca chỉ hỗ trợ 60, 90 hoặc 120 phút.");
+        }
         if (Boolean.TRUE.equals(request.getIsPeakHour()) && Boolean.TRUE.equals(request.getAllowPayLater())) {
             throw new IllegalArgumentException("Khung giờ vàng bắt buộc không cho phép thanh toán sau tại sân.");
         }
 
+        boolean isRequestActive = Boolean.TRUE.equals(request.getIsActive());
         String fieldType = request.getFieldType().trim();
         for (PricingRule existing : pricingRuleRepository.findByFieldIdOrderByFieldTypeAscStartTimeAsc(fieldId)) {
             if (Objects.equals(existing.getId(), excludeRuleId) || !fieldType.equals(existing.getFieldType())) {
                 continue;
             }
-            if (startTime.isBefore(existing.getEndTime()) && existing.getStartTime().isBefore(endTime)) {
+            if (startTime.equals(existing.getStartTime()) && endTime.equals(existing.getEndTime())) {
+                throw new IllegalStateException(
+                        "Khung giờ " + ScheduleTimeUtils.formatTime(startTime) + " - "
+                                + ScheduleTimeUtils.formatTime(endTime) + " đã tồn tại."
+                );
+            }
+            // Chỉ kiểm tra chồng lấn giữa các ca đang bật (ca tạm tắt không chặn tạo ca mới)
+            if (isRequestActive
+                    && Boolean.TRUE.equals(existing.getIsActive())
+                    && startTime.isBefore(existing.getEndTime())
+                    && existing.getStartTime().isBefore(endTime)) {
                 throw new IllegalStateException(
                         "Khung giờ bị trùng hoặc chồng lấn với ca "
                                 + ScheduleTimeUtils.formatTime(existing.getStartTime()) + " - "

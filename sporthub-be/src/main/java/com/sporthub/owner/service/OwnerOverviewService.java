@@ -70,6 +70,7 @@ public class OwnerOverviewService {
             activeRulesByType.merge(rule.getFieldType(), 1, Integer::sum);
         }
 
+        int visibleSubFieldsCount = 0;
         int activeSubFieldsCount = 0;
         int todayTotalSlots = 0;
         List<Long> subFieldIds = new ArrayList<>();
@@ -77,6 +78,9 @@ public class OwnerOverviewService {
         for (SubField sf : subFields) {
             subFieldIds.add(sf.getId());
             subFieldMap.put(sf.getId(), sf);
+            if (!"DELETED".equals(sf.getStatus())) {
+                visibleSubFieldsCount++;
+            }
             if ("ACTIVE".equals(sf.getStatus())) {
                 activeSubFieldsCount++;
                 todayTotalSlots += activeRulesByType.getOrDefault(sf.getFieldType(), 0);
@@ -164,14 +168,16 @@ public class OwnerOverviewService {
             ));
         }
 
+        int effectiveTodayTotalSlots = Math.max(todayTotalSlots, todayBookingsCount);
+
         return new OwnerOverviewResponse(
                 fieldId,
                 field.getStatus(),
                 activeSubFieldsCount,
-                subFields.size(),
+                visibleSubFieldsCount,
                 activeRules.size(),
                 todayBookingsCount,
-                todayTotalSlots,
+                effectiveTodayTotalSlots,
                 todayCollectedRevenue,
                 todayPendingCollectAmount,
                 todayUnpaidBookingsCount,

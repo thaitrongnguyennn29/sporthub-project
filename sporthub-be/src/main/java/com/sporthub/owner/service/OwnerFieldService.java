@@ -56,7 +56,7 @@ public class OwnerFieldService {
         List<Long> fieldIds = fields.stream().map(Field::getId).toList();
         Map<Long, Integer> totalSubMap = new HashMap<>();
         Map<Long, Integer> activeSubMap = new HashMap<>();
-        for (SubField sf : subFieldRepository.findByFieldIdInOrderByFieldIdAscNameAsc(fieldIds)) {
+        for (SubField sf : subFieldRepository.findByFieldIdInAndStatusNotOrderByFieldIdAscNameAsc(fieldIds, "DELETED")) {
             totalSubMap.merge(sf.getFieldId(), 1, Integer::sum);
             if ("ACTIVE".equals(sf.getStatus())) {
                 activeSubMap.merge(sf.getFieldId(), 1, Integer::sum);
@@ -137,7 +137,7 @@ public class OwnerFieldService {
     }
 
     private OwnerFieldConfigResponse buildFieldConfig(Field field) {
-        List<SubField> subFieldEntities = subFieldRepository.findByFieldIdOrderByNameAsc(field.getId());
+        List<SubField> subFieldEntities = subFieldRepository.findByFieldIdAndStatusNotOrderByNameAsc(field.getId(), "DELETED");
         List<PricingRule> ruleEntities = pricingRuleRepository
                 .findByFieldIdOrderByFieldTypeAscStartTimeAsc(field.getId());
 

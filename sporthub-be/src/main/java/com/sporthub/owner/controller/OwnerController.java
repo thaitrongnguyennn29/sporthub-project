@@ -177,6 +177,16 @@ public class OwnerController {
         return ResponseEntity.ok(ownerSubFieldService.updateSubField(ownerId, subFieldId, request));
     }
 
+    @DeleteMapping("/sub-fields/{subFieldId}")
+    public ResponseEntity<Void> deleteSubField(
+            @AuthenticationPrincipal Jwt jwt,
+            @PathVariable Long subFieldId
+    ) {
+        Long ownerId = Long.valueOf(jwt.getSubject());
+        ownerSubFieldService.deleteSubField(ownerId, subFieldId);
+        return ResponseEntity.noContent().build();
+    }
+
     // ===== 5. BẢNG GIÁ & BỘ MẪU 90 PHÚT =====
     @PostMapping("/fields/{fieldId}/pricing-rules")
     public ResponseEntity<OwnerPricingRuleResponse> createPricingRule(
@@ -197,6 +207,16 @@ public class OwnerController {
     ) {
         Long ownerId = Long.valueOf(jwt.getSubject());
         return ResponseEntity.ok(ownerPricingService.updatePricingRule(ownerId, ruleId, request));
+    }
+
+    @DeleteMapping("/pricing-rules/{ruleId}")
+    public ResponseEntity<Void> deletePricingRule(
+            @AuthenticationPrincipal Jwt jwt,
+            @PathVariable Long ruleId
+    ) {
+        Long ownerId = Long.valueOf(jwt.getSubject());
+        ownerPricingService.deletePricingRule(ownerId, ruleId);
+        return ResponseEntity.noContent().build();
     }
 
     @PostMapping("/fields/{fieldId}/pricing-rules/preset")

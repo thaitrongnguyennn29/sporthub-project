@@ -54,13 +54,16 @@ public class OwnerScheduleService {
         ZonedDateTime nowVn = ScheduleTimeUtils.nowVn();
         LocalDate targetDate = date != null ? date : nowVn.toLocalDate();
 
-        List<SubField> allSubFields = subFieldRepository.findByFieldIdOrderByNameAsc(fieldId);
+        List<SubField> allSubFields = subFieldRepository.findByFieldIdAndStatusNotOrderByNameAsc(fieldId, "DELETED");
         if (allSubFields.isEmpty()) {
             return new OwnerScheduleResponse(fieldId, targetDate.toString(), List.of());
         }
 
         List<PricingRule> activeRules = pricingRuleRepository
                 .findByFieldIdAndIsActiveTrueOrderByStartTimeAsc(fieldId);
+        if (activeRules.isEmpty()) {
+            return new OwnerScheduleResponse(fieldId, targetDate.toString(), List.of());
+        }
 
         List<Long> subFieldIds = allSubFields.stream().map(SubField::getId).toList();
         OffsetDateTime now = nowVn.toOffsetDateTime();

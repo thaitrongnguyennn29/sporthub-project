@@ -26,11 +26,14 @@ public interface SubFieldRepository extends JpaRepository<SubField, Long> {
     List<SubField> findByFieldIdAndStatusOrderByNameAsc(Long fieldId, String status);
 
     // ===== 3. LẤY SÂN CON CỦA CHỦ SÂN & KIỂM TRA CÓ SÂN ĐANG MỞ TRƯỚC KHI CHO HIỂN THỊ =====
-    List<SubField> findByFieldIdInOrderByFieldIdAscNameAsc(List<Long> fieldIds);
-
     List<SubField> findByFieldIdOrderByNameAsc(Long fieldId);
 
-    boolean existsByFieldIdAndNameIgnoreCase(Long fieldId, String name);
-
     boolean existsByFieldIdAndStatus(Long fieldId, String status);
+
+    // ===== 4. LỌC BỎ SÂN CON ĐÃ XÓA MỀM (DELETED) CHO GIAO DIỆN QUẢN LÝ & LƯỚI LỊCH =====
+    List<SubField> findByFieldIdInAndStatusNotOrderByFieldIdAscNameAsc(List<Long> fieldIds, String status);
+
+    List<SubField> findByFieldIdAndStatusNotOrderByNameAsc(Long fieldId, String status);
+
+    boolean existsByFieldIdAndNameIgnoreCaseAndStatusNot(Long fieldId, String name, String status);
 }

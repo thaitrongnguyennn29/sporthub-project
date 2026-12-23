@@ -85,6 +85,9 @@ public class AdminResourceService {
         Map<Long, Integer> totalSubMap = new HashMap<>();
         Map<Long, Integer> activeSubMap = new HashMap<>();
         for (SubField sf : subFieldRepository.findAll()) {
+            if ("DELETED".equals(sf.getStatus())) {
+                continue;
+            }
             totalSubMap.merge(sf.getFieldId(), 1, Integer::sum);
             if ("ACTIVE".equals(sf.getStatus())) {
                 activeSubMap.merge(sf.getFieldId(), 1, Integer::sum);
@@ -167,6 +170,9 @@ public class AdminResourceService {
         int totalSub = 0;
         int activeSub = 0;
         for (SubField sf : subFieldRepository.findAll()) {
+            if ("DELETED".equals(sf.getStatus())) {
+                continue;
+            }
             if (saved.getId().equals(sf.getFieldId())) {
                 totalSub++;
                 if ("ACTIVE".equals(sf.getStatus())) {
