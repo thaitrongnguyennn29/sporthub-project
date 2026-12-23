@@ -1,10 +1,9 @@
-import { useState } from "react";
-import { AlertCircle, CalendarX2, Loader2, Lock, Zap } from "lucide-react";
+import { Lock, Zap } from "lucide-react";
 import { formatShortPrice } from "../../../utils/format-utils";
-import { getSlotDurationMinutes } from "../../../utils/date-utils";
-import Button from "../../../components/ui/button";
+import { getUniqueSlotDurations } from "../../../utils/date-utils";
+import ScheduleGridShell from "../../../components/schedule/schedule-grid-shell";
 
-// ===== 1. CHÚ THÍCH TRẠNG THÁI & MÀU Ô LỊCH =====
+// ===== 1. CHÚ THÍCH TRẠNG THÁI & MÀU Ô LỊCH NGƯỜI CHƠI =====
 const SLOT_LEGEND_ITEMS = [
   { label: "Trống (trả sau 0đ)", swatchClass: "border-soft-green bg-white" },
   { label: "Giờ vàng (cần cọc QR)", swatchClass: "border-champagne bg-[#FEF9EC]" },
@@ -19,18 +18,7 @@ const SLOT_TONE = {
   regular: "border-soft-green/75 bg-white text-forest hover:border-emerald hover:bg-pale-green/60",
 };
 
-// ===== 2. KHUNG TRẠNG THÁI DÙNG CHUNG (LOADING / LỖI / TRỐNG) =====
-function StatusCard({ borderClass = "border-light-green", children }) {
-  return (
-    <div
-      className={`flex min-h-60 flex-col items-center justify-center gap-2.5 rounded-2xl border ${borderClass} bg-white p-8 text-center shadow-[0_2px_8px_rgba(24,56,45,0.04)]`}
-    >
-      {children}
-    </div>
-  );
-}
-
-// ===== 3. MỘT Ô TRONG LƯỚI LỊCH =====
+// ===== 2. Ô ĐẶT SÂN PHÍA NGƯỜI CHƠI =====
 function SlotCell({ status, price, isPeakHour, isSelected, onSelect }) {
   if (status === "PAST") {
     return (
@@ -47,7 +35,7 @@ function SlotCell({ status, price, isPeakHour, isSelected, onSelect }) {
   if (status === "BOOKED" || status === "HOLDING") {
     return (
       <div className="flex h-13 items-center justify-center gap-1 rounded-xl bg-slate-100 font-body text-xs font-semibold text-slate-400">
-        <Lock size={11} />
+        <Lock size={11} aria-hidden="true" />
         Đã đặt
       </div>
     );
@@ -62,7 +50,7 @@ function SlotCell({ status, price, isPeakHour, isSelected, onSelect }) {
       onClick={onSelect}
       className={`flex h-13 w-full flex-col items-center justify-center rounded-xl border px-1.5 transition-all cursor-pointer ${SLOT_TONE[tone]}`}
     >
-      <span className="font-heading text-base font-bold leading-none">
+      <span className="font-heading text-base font-bold leading-none tabular-nums">
         {formatShortPrice(price)}
       </span>
 
@@ -74,6 +62,7 @@ function SlotCell({ status, price, isPeakHour, isSelected, onSelect }) {
         >
           <Zap
             size={9}
+            aria-hidden="true"
             className={isSelected ? "fill-champagne text-champagne" : "fill-gold text-gold"}
           />
           Cần cọc
@@ -83,7 +72,7 @@ function SlotCell({ status, price, isPeakHour, isSelected, onSelect }) {
   );
 }
 
-// ===== 4. BẢNG LỊCH THEO TAB LOẠI SÂN (SÂN 5 / 7 / 11) =====
+// ===== 3. BẢNG LỊCH THEO TAB LOẠI SÂN (SÂN 5 / 7 / 11) =====
 export default function FieldScheduleTabs({
   scheduleGroups = [],
   activeType,
@@ -94,199 +83,58 @@ export default function FieldScheduleTabs({
   onChangeType,
   onSelectSlot,
 }) {
-  const [hoveredSlotId, setHoveredSlotId] = useState(null); // Cột giờ đang rê chuột
-
-  // Lần đầu chưa có dữ liệu mới hiện spinner; khi đổi ngày thì giữ bảng cũ + làm mờ nhẹ
-  if (isLoading && scheduleGroups.length === 0) {
-    return (
-      <StatusCard>
-        <Loader2 className="size-6 animate-spin text-emerald" />
-        <p className="font-body text-sm font-medium text-ink-muted">
-          Đang tải lịch sân trống...
-        </p>
-      </StatusCard>
-    );
-  }
-
-  if (errorMessage) {
-    return (
-      <StatusCard borderClass="border-red-200">
-        <AlertCircle className="size-7 text-red-500" />
-        <p className="font-body text-sm font-semibold text-forest">{errorMessage}</p>
-        {onRetry && (
-          <Button variant="secondary" size="sm" onClick={onRetry}>
-            Thử lại
-          </Button>
-        )}
-      </StatusCard>
-    );
-  }
-
-  const activeGroup = scheduleGroups.find((item) => item.type === activeType) || scheduleGroups[0];
-
-  if (!activeGroup) {
-    return (
-      <StatusCard>
-        <CalendarX2 className="size-7 text-ink-muted" />
-        <p className="font-body text-sm font-semibold text-forest">
-          Chưa có lịch hoạt động cho ngày này
-        </p>
-        <p className="font-body text-xs text-ink-muted">
-          Cụm sân hiện chưa mở khung giờ đặt trực tuyến hoặc đang bảo trì.
-        </p>
-      </StatusCard>
-    );
-  }
-
-  const priceRangeText =
-    activeGroup.minPrice === activeGroup.maxPrice
-      ? formatShortPrice(activeGroup.minPrice)
-      : `${formatShortPrice(activeGroup.minPrice)} – ${formatShortPrice(activeGroup.maxPrice)}`;
-
-  const firstSlot = activeGroup.slots?.[0];
-  const durationMinutes = firstSlot
-    ? getSlotDurationMinutes(firstSlot.startTime, firstSlot.endTime)
-    : 0;
-  const durationUnit = durationMinutes > 0 ? `${durationMinutes} phút` : "ca";
-
   return (
-    <div className="overflow-hidden rounded-2xl border border-light-green bg-white shadow-[0_2px_8px_rgba(24,56,45,0.04)]">
-      {/* 4.1. Thanh Tab gạch chân chọn loại sân + thông tin giá */}
-      <div className="flex flex-col gap-1 border-b border-light-green/70 px-4 sm:px-5 lg:flex-row lg:items-center lg:justify-between">
-        <div
-          role="tablist"
-          aria-label="Chọn loại sân"
-          className="-mb-px flex gap-6 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-        >
-          {scheduleGroups.map((group) => {
-            const isActive = group.type === activeGroup.type;
-
-            return (
-              <button
-                key={group.type}
-                type="button"
-                role="tab"
-                aria-selected={isActive}
-                onClick={() => onChangeType(group.type)}
-                className={`inline-flex shrink-0 items-baseline gap-2 border-b-2 py-2.5 transition-colors cursor-pointer ${
-                  isActive
-                    ? "border-emerald text-forest"
-                    : "border-transparent text-ink-muted hover:text-forest"
-                }`}
-              >
-                <span className="font-heading text-sm font-bold uppercase tracking-wide whitespace-nowrap">
-                  {group.type}
-                </span>
-                <span
-                  className={`font-body text-xs font-semibold whitespace-nowrap ${
-                    isActive ? "text-emerald" : "text-ink-muted/80"
-                  }`}
-                >
-                  {group.availableCount} ca trống
-                </span>
-              </button>
-            );
-          })}
-        </div>
-
-        <p className="flex flex-wrap items-center gap-2 pb-2.5 lg:pb-0 font-body text-xs font-medium text-ink-muted">
-          <span>{activeGroup.subFields.length} sân con</span>
-          <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-emerald/75" />
-          <span>
-            Giá <strong className="text-forest">{priceRangeText}</strong> / {durationUnit}
-          </span>
-        </p>
-      </div>
-
-      {/* 4.2. Chú thích + lưới lịch của tab đang chọn */}
-      <div role="tabpanel">
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 border-b border-light-green/70 px-5 py-2.5 font-body text-xs font-semibold text-ink-muted">
-          {SLOT_LEGEND_ITEMS.map((item) => (
-            <span key={item.label} className="inline-flex items-center gap-1.5">
-              {item.symbol ? (
-                <span className="w-3.5 text-center font-bold text-slate-400">{item.symbol}</span>
-              ) : (
-                <span className={`h-3.5 w-3.5 rounded border ${item.swatchClass}`} />
-              )}
-              {item.label}
-            </span>
-          ))}
-        </div>
-
-        <div
-          className={`overflow-x-auto transition-opacity duration-150 ${
-            isLoading ? "opacity-60 pointer-events-none" : ""
+    <ScheduleGridShell
+      scheduleGroups={scheduleGroups}
+      activeType={activeType}
+      isLoading={isLoading}
+      errorMessage={errorMessage}
+      onRetry={onRetry}
+      onChangeType={onChangeType}
+      loadingMessage="Đang tải lịch sân trống..."
+      emptyDescription="Cụm sân hiện chưa mở khung giờ đặt trực tuyến hoặc đang bảo trì."
+      legendItems={SLOT_LEGEND_ITEMS}
+      selectedSubFieldId={selectedBooking?.subField.id}
+      selectedSlotId={selectedBooking?.slot.id}
+      renderTabMeta={(group, isActive) => (
+        <span
+          className={`font-body text-xs font-semibold whitespace-nowrap tabular-nums ${
+            isActive ? "text-emerald" : "text-ink-muted/80"
           }`}
         >
-          <table
-            className="w-full min-w-[960px] border-separate border-spacing-0"
-            onMouseLeave={() => setHoveredSlotId(null)}
-          >
-            <thead>
-              <tr>
-                <th className="sticky left-0 z-10 w-28 min-w-[104px] border-r border-b border-light-green/70 bg-white px-4 py-3 text-center font-heading text-sm font-bold uppercase tracking-wider text-ink-muted">
-                  Chọn sân
-                </th>
+          {group.availableCount} ca trống
+        </span>
+      )}
+      renderHeaderSummary={(activeGroup) => {
+        const priceRangeText =
+          activeGroup.minPrice === activeGroup.maxPrice
+            ? formatShortPrice(activeGroup.minPrice)
+            : `${formatShortPrice(activeGroup.minPrice)} – ${formatShortPrice(activeGroup.maxPrice)}`;
+        const durations = getUniqueSlotDurations(activeGroup.slots);
+        const durationUnit = durations.length === 1 ? `${durations[0]} phút` : "ca";
 
-                {activeGroup.slots.map((slot) => {
-                  const isColSelected = selectedBooking?.slot.id === slot.id;
-                  const colTone = isColSelected
-                    ? "bg-pale-green text-emerald"
-                    : hoveredSlotId === slot.id
-                      ? "bg-page text-emerald"
-                      : "bg-white text-forest";
-
-                  return (
-                    <th
-                      key={slot.id}
-                      className={`min-w-[102px] whitespace-nowrap border-b border-light-green/70 px-1.5 py-3 text-center font-heading text-sm font-bold tracking-wide transition-colors duration-150 ${colTone}`}
-                    >
-                      {slot.startTime} – {slot.endTime}
-                    </th>
-                  );
-                })}
-              </tr>
-            </thead>
-
-            <tbody>
-              {activeGroup.subFields.map((subField) => {
-                const isRowSelected = selectedBooking?.subField.id === subField.id;
-                const rowTone = isRowSelected
-                  ? "bg-pale-green text-emerald"
-                  : "bg-white text-forest group-hover/row:bg-page group-hover/row:text-emerald";
-
-                return (
-                  <tr key={subField.id} className="group/row">
-                    {/* Rê vào cột tên sân thì tắt highlight cột giờ đang giữ trước đó */}
-                    <td
-                      onMouseEnter={() => setHoveredSlotId(null)}
-                      className={`sticky left-0 z-10 whitespace-nowrap border-r border-b border-light-green/70 px-4 py-2 text-center font-heading text-base font-bold uppercase tracking-wide transition-colors duration-150 group-last/row:border-b-0 ${rowTone}`}
-                    >
-                      {subField.name}
-                    </td>
-
-                    {activeGroup.slots.map((slot, slotIdx) => (
-                      <td
-                        key={slot.id}
-                        onMouseEnter={() => setHoveredSlotId(slot.id)}
-                        className="border-b border-light-green/50 p-1.5 group-last/row:border-b-0"
-                      >
-                        <SlotCell
-                          status={subField.statuses[slotIdx]}
-                          price={slot.price}
-                          isPeakHour={slot.isPeakHour}
-                          isSelected={isRowSelected && selectedBooking?.slot.id === slot.id}
-                          onSelect={() => onSelectSlot(subField, slot)}
-                        />
-                      </td>
-                    ))}
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </div>
+        return (
+          <p className="flex flex-wrap items-center gap-2 font-body text-xs font-medium text-ink-muted">
+            <span>{activeGroup.subFields.length} sân con</span>
+            <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-emerald/75" />
+            <span>
+              Giá <strong className="text-forest">{priceRangeText}</strong> / {durationUnit}
+            </span>
+          </p>
+        );
+      }}
+      renderCell={(subField, slot, slotIdx) => (
+        <SlotCell
+          status={subField.statuses[slotIdx]}
+          price={slot.price}
+          isPeakHour={slot.isPeakHour}
+          isSelected={
+            selectedBooking?.subField.id === subField.id &&
+            selectedBooking?.slot.id === slot.id
+          }
+          onSelect={() => onSelectSlot(subField, slot)}
+        />
+      )}
+    />
   );
 }

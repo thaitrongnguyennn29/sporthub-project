@@ -1,5 +1,13 @@
 import { useRef, useState } from "react";
-import { Home, LogOut, Menu, MoreVertical, User, X, Loader2 } from "lucide-react";
+import {
+  Home,
+  LogOut,
+  Menu,
+  MoreVertical,
+  User,
+  X,
+  Loader2,
+} from "lucide-react";
 import { Link, NavLink, Outlet } from "react-router-dom";
 import { useAuth } from "../hooks/use-auth";
 import { useClickOutside } from "../hooks/use-click-outside";
@@ -19,6 +27,7 @@ export default function DashboardLayout({
   brandSubtitle,
   sectionLabel = "Điều hướng",
   navItems = [],
+  sidebarTopSlot = null,
 }) {
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   const [isAccountOpen, setIsAccountOpen] = useState(false);
@@ -36,14 +45,18 @@ export default function DashboardLayout({
   };
 
   // Tự đóng menu tài khoản khi click ra ngoài hoặc nhấn Escape
-  useClickOutside(accountMenuRef, closeAccountMenu, isAccountOpen && !isLoggingOut);
+  useClickOutside(
+    accountMenuRef,
+    closeAccountMenu,
+    isAccountOpen && !isLoggingOut,
+  );
 
   const displayName = user?.fullName || "Quản trị viên";
   const usernameLabel = user?.username ? `@${user.username}` : "";
 
   // Class dùng chung cho các dòng trong menu tài khoản
   const menuItemClass =
-  "flex h-10 w-full items-center gap-3 rounded-xl px-3 font-body text-sm font-semibold whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald cursor-pointer";
+    "flex h-10 w-full items-center gap-3 rounded-xl px-3 font-body text-sm font-semibold whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald cursor-pointer";
 
   const sidebarContent = (
     <div className="flex h-full flex-col bg-dark-emerald text-white">
@@ -73,6 +86,13 @@ export default function DashboardLayout({
           <X className="size-5" aria-hidden="true" />
         </button>
       </div>
+
+      {/* ===== 2.1B. KHỐI TÙY CHỌN TRÊN CÙNG SIDEBAR (VD: BỘ CHUYỂN CƠ SỞ CHỦ SÂN) ===== */}
+      {sidebarTopSlot && (
+        <div className="shrink-0 border-b border-white/10 px-3 py-3">
+          {sidebarTopSlot}
+        </div>
+      )}
 
       {/* ===== 2.2. DANH SÁCH MỤC ĐIỀU HƯỚNG (MỖI MỤC CAO 40PX) ===== */}
       <div className="flex-1 overflow-y-auto px-3 py-4">
@@ -109,7 +129,9 @@ export default function DashboardLayout({
 
                     <span
                       className={`flex size-8 shrink-0 items-center justify-center rounded-lg transition-colors ${
-                        isActive ? "bg-gold/20 text-champagne" : "text-soft-green"
+                        isActive
+                          ? "bg-gold/20 text-champagne"
+                          : "text-soft-green"
                       }`}
                     >
                       <Icon className="size-4" aria-hidden="true" />
@@ -151,13 +173,16 @@ export default function DashboardLayout({
               )}
             </span>
 
-            <MoreVertical className="size-4 shrink-0 text-white/60" aria-hidden="true" />
+            <MoreVertical
+              className="size-4 shrink-0 text-white/60"
+              aria-hidden="true"
+            />
           </button>
 
           {/* Mobile: bật lên trên thẻ | Desktop: bật sang phải sidebar, đáy ngang hàng thẻ */}
           <div
             role="menu"
-              className={`absolute inset-x-0 bottom-full z-50 mb-2 origin-bottom transition-all duration-150 lg:inset-x-auto lg:bottom-0 lg:left-full lg:mb-0 lg:ml-3 lg:w-max lg:min-w-[200px] lg:max-w-[260px] lg:origin-bottom-left ${
+            className={`absolute inset-x-0 bottom-full z-50 mb-2 origin-bottom transition-all duration-150 lg:inset-x-auto lg:bottom-0 lg:left-full lg:mb-0 lg:ml-3 lg:w-max lg:min-w-[200px] lg:max-w-[260px] lg:origin-bottom-left ${
               isAccountOpen
                 ? "visible scale-100 opacity-100"
                 : "pointer-events-none invisible scale-95 opacity-0"
@@ -187,7 +212,10 @@ export default function DashboardLayout({
                   onClick={closeAllMenus}
                   className={`${menuItemClass} text-ink hover:bg-mint/60 hover:text-forest`}
                 >
-                  <User className="size-4 shrink-0 text-emerald" aria-hidden="true" />
+                  <User
+                    className="size-4 shrink-0 text-emerald"
+                    aria-hidden="true"
+                  />
                   <span>Thông tin tài khoản</span>
                 </Link>
 
@@ -197,7 +225,10 @@ export default function DashboardLayout({
                   onClick={closeAllMenus}
                   className={`${menuItemClass} text-ink hover:bg-mint/60 hover:text-forest`}
                 >
-                  <Home className="size-4 shrink-0 text-emerald" aria-hidden="true" />
+                  <Home
+                    className="size-4 shrink-0 text-emerald"
+                    aria-hidden="true"
+                  />
                   <span>Về trang chủ</span>
                 </Link>
               </div>
@@ -217,7 +248,10 @@ export default function DashboardLayout({
                 >
                   {isLoggingOut ? (
                     <>
-                      <Loader2 className="size-4 shrink-0 animate-spin" aria-hidden="true" />
+                      <Loader2
+                        className="size-4 shrink-0 animate-spin"
+                        aria-hidden="true"
+                      />
                       <span>Đang đăng xuất...</span>
                     </>
                   ) : (

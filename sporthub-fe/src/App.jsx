@@ -14,6 +14,12 @@ import AdminOverviewPage from "./pages/admin/admin-overview";
 import AdminUsersPage from "./pages/admin/admin-users";
 import AdminFieldsPage from "./pages/admin/admin-fields";
 import AdminTransactionsPage from "./pages/admin/admin-transactions";
+import OwnerGate from "./pages/owner/owner-gate";
+import OwnerOnboardingPage from "./pages/owner/onboarding/owner-onboarding";
+import OwnerLayout from "./pages/owner/owner-layout";
+import OwnerFieldPage from "./pages/owner/field/owner-field";
+import OwnerOverviewPage from "./pages/owner/overview/owner-overview";
+import OwnerSchedulePage from "./pages/owner/schedule/owner-schedule";
 import { AuthProvider } from "./contexts/auth-context";
 
 function ScrollToLocation() {
@@ -67,6 +73,26 @@ function App() {
           <Route path="users" element={<AdminUsersPage />} />
           <Route path="fields" element={<AdminFieldsPage />} />
           <Route path="transactions" element={<AdminTransactionsPage />} />
+        </Route>
+
+        {/* ===== 3. KHU VỰC CHỦ SÂN ===== */}
+        <Route
+          path="/owner"
+          element={
+            <RequireAuthGate allowedRoles={["FIELD_OWNER"]}>
+              <OwnerGate />
+            </RequireAuthGate>
+          }
+        >
+          {/* 3A. Luồng khởi tạo sân đầu tiên (0 sân -> không có Sidebar Dashboard) */}
+          <Route path="onboarding" element={<OwnerOnboardingPage />} />
+
+          {/* 3B. Dashboard quản lý (chỉ vào khi đã có >= 1 sân) */}
+          <Route element={<OwnerLayout />}>
+            <Route index element={<OwnerOverviewPage />} />
+            <Route path="schedule" element={<OwnerSchedulePage />} />
+            <Route path="field" element={<OwnerFieldPage />} />
+          </Route>
         </Route>
 
         <Route path="*" element={<Navigate to="/home" replace />} />

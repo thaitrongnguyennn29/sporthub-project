@@ -6,6 +6,7 @@ export default function DashboardTable({
   emptyTitle = "Không có dữ liệu",
   emptyDescription = "",
   minWidthClass = "min-w-[820px]",
+  fillHeight = false,
   children,
 }) {
   if (isEmpty) {
@@ -27,8 +28,18 @@ export default function DashboardTable({
   }
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-light-green/90 bg-[linear-gradient(to_bottom,var(--color-pale-green)_43px,var(--color-light-green)_43px,var(--color-light-green)_44px,white_44px)] shadow-xs">
-      <div className="max-h-[calc(100vh-220px)] overflow-auto [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:mt-11 [&::-webkit-scrollbar-track]:mb-2 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-soft-green/70 hover:[&::-webkit-scrollbar-thumb]:bg-emerald/70">
+    <div
+      className={`overflow-hidden border border-light-green/90 bg-[linear-gradient(to_bottom,var(--color-pale-green)_43px,var(--color-light-green)_43px,var(--color-light-green)_44px,white_44px)] shadow-xs ${
+        fillHeight ? "flex max-h-full min-h-0 flex-col rounded-xl" : "rounded-2xl"
+      }`}
+    >
+      <div
+        className={`overflow-auto [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:mt-11 [&::-webkit-scrollbar-track]:mb-2 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-soft-green/70 hover:[&::-webkit-scrollbar-thumb]:bg-emerald/70 ${
+          fillHeight
+            ? "max-h-[60vh] lg:max-h-none lg:min-h-0 lg:flex-1"
+            : "max-h-[calc(100vh-220px)]"
+        }`}
+      >
         <table className={`w-full ${minWidthClass} border-collapse text-left`}>
           <thead className="sticky top-0 z-10 bg-pale-green">
             <tr className="h-11 border-b border-light-green font-body text-xs font-bold uppercase tracking-wider text-ink-muted">

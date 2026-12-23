@@ -1,51 +1,21 @@
-// ===== 1. NHÃN & MÀU TRẠNG THÁI VÒNG ĐỜI ĐƠN ĐẶT SÂN =====
+// ===== 1. NHÃN & TONE MÀU TRẠNG THÁI VÒNG ĐỜI ĐƠN ĐẶT SÂN =====
 export function getBookingStatusMeta(status) {
-  if (status === "PENDING") {
-    return {
-      label: "Chờ thanh toán",
-      badgeClass: "border-amber-200 bg-amber-50 text-amber-800",
-    };
-  }
-  if (status === "CONFIRMED") {
-    return {
-      label: "Đã xác nhận",
-      badgeClass: "border-emerald/25 bg-pale-green text-emerald",
-    };
-  }
-  if (status === "CANCELLED") {
-    return {
-      label: "Đã hủy",
-      badgeClass: "border-red-200 bg-red-50 text-red-700",
-    };
-  }
-  return {
-    label: "Hết hạn giữ chỗ",
-    badgeClass: "border-light-green bg-pale-green text-ink-muted",
-  };
+  if (status === "PENDING") return { label: "Chờ thanh toán", tone: "warning" };
+  if (status === "CONFIRMED") return { label: "Đã xác nhận", tone: "success" };
+  if (status === "CANCELLED") return { label: "Đã hủy", tone: "danger" };
+  return { label: "Hết hạn giữ chỗ", tone: "neutral" };
 }
 
-// ===== 2. NHÃN & MÀU TRẠNG THÁI THANH TOÁN =====
+// ===== 2. NHÃN & TONE MÀU TRẠNG THÁI THANH TOÁN =====
 export function getPaymentStatusMeta(paymentStatus, paymentMethod) {
   if (paymentStatus === "PAID") {
-    return {
-      label: "Đã thanh toán toàn bộ",
-      badgeClass: "border-emerald/25 bg-pale-green text-emerald",
-    };
+    return { label: "Đã thanh toán toàn bộ", tone: "success" };
   }
   if (paymentStatus === "PARTIALLY_PAID") {
-    return {
-      label: "Đã thanh toán cọc",
-      badgeClass: "border-champagne bg-[#FEF9EC] text-[#9A7414]",
-    };
+    return { label: "Đã thanh toán cọc", tone: "gold" };
   }
   if (paymentMethod === "PAY_LATER") {
-    return {
-      label: "Thanh toán tại sân",
-      badgeClass: "border-slate-200 bg-slate-100 text-slate-600",
-    };
+    return { label: "Thanh toán tại sân", tone: "neutral" };
   }
-  return {
-    label: "Chưa thanh toán",
-    badgeClass: "border-slate-200 bg-slate-100 text-slate-600",
-  };
+  return { label: "Chưa thanh toán", tone: "neutral" };
 }

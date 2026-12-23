@@ -6,12 +6,12 @@ import {
   TODAY_DATE,
   formatSlotTimeRange,
   formatWeekdayAndDate,
-  getSlotDurationMinutes,
+  formatScheduleDurationLabel,
 } from "../../utils/date-utils";
 import { formatCurrencyVnd } from "../../utils/format-utils";
 import { useFieldDetail } from "../../hooks/use-field-detail";
 import FieldDetailHeader from "./components/field-detail-header";
-import ScheduleDateBar from "./components/schedule-date-bar";
+import ScheduleDateBar from "../../components/schedule/schedule-date-bar";
 import FieldScheduleTabs from "./components/field-schedule-tabs";
 import Button from "../../components/ui/button";
 
@@ -146,11 +146,7 @@ function FieldDetailContent({ id }) {
 
   const activeScheduleGroup =
     scheduleGroups.find((g) => g.type === resolvedActiveType) || scheduleGroups[0];
-  const activeFirstSlot = activeScheduleGroup?.slots?.[0];
-  const activeDurationMinutes = activeFirstSlot
-    ? getSlotDurationMinutes(activeFirstSlot.startTime, activeFirstSlot.endTime)
-    : 0;
-  const durationLabel = activeDurationMinutes > 0 ? `${activeDurationMinutes} phút/ca` : "";
+  const durationLabel = formatScheduleDurationLabel(activeScheduleGroup?.slots);
     
   return (
     <div className="bg-pale-green text-ink">

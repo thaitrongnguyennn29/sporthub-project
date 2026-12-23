@@ -1,4 +1,5 @@
 import { ArrowRight, Calendar, Clock, Layers, MapPin } from "lucide-react";
+import Badge from "../../../components/ui/badge";
 import Button from "../../../components/ui/button";
 import FieldImage from "../../../components/ui/field-image";
 import { getBookingStatusMeta, getPaymentStatusMeta } from "../../../utils/booking-status";
@@ -43,17 +44,13 @@ export default function BookingHistoryCard({ booking }) {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <span
-            className={`inline-flex items-center rounded-lg border px-2.5 py-0.5 font-body text-xs font-semibold ${statusMeta.badgeClass}`}
-          >
+          <Badge tone={statusMeta.tone} shape="rounded">
             {statusMeta.label}
-          </span>
+          </Badge>
           {booking.status === "CONFIRMED" && (
-            <span
-              className={`inline-flex items-center rounded-lg border px-2.5 py-0.5 font-body text-xs font-semibold ${paymentMeta.badgeClass}`}
-            >
+            <Badge tone={paymentMeta.tone} shape="rounded">
               {paymentMeta.label}
-            </span>
+            </Badge>
           )}
         </div>
       </div>

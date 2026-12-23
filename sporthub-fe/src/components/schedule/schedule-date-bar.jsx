@@ -1,16 +1,22 @@
 import { useMemo, useRef, useState } from "react";
 import { Calendar } from "lucide-react";
-import { useClickOutside } from "../../../hooks/use-click-outside";
+import { useClickOutside } from "../../hooks/use-click-outside";
 import {
   TODAY_DATE,
   addDaysToDateString,
   formatWeekdayAndDate,
   getShortWeekdayLabel,
-} from "../../../utils/date-utils";
-import CalendarPicker from "../../../components/ui/calendar-picker";
+} from "../../utils/date-utils";
+import CalendarPicker from "../ui/calendar-picker";
 
-// ===== KHỐI 2: THANH CHỌN NGÀY =====
-export default function ScheduleDateBar({ selectedDate, onSelectDate, durationLabel = "" }) {
+// ===== THANH CHỌN NGÀY 7 NGÀY NHANH + LỊCH THÁNG DÙNG CHUNG =====
+export default function ScheduleDateBar({
+  selectedDate,
+  onSelectDate,
+  title = "Lịch đặt sân",
+  durationLabel = "",
+  allowPast = false,
+}) {
   const [isCalendarOpen, setIsCalendarOpen] = useState(false);
   const calendarRef = useRef(null);
 
@@ -29,25 +35,22 @@ export default function ScheduleDateBar({ selectedDate, onSelectDate, durationLa
   };
 
   return (
-    <div className="rounded-2xl border border-light-green bg-white px-4 py-3 sm:px-5 sm:py-3.5 shadow-[0_2px_8px_rgba(24,56,45,0.04)]">
+    <div className="shrink-0 rounded-2xl border border-light-green bg-white px-4 py-3 sm:px-5 sm:py-3.5 shadow-[0_2px_8px_rgba(24,56,45,0.04)]">
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        {/* 1. Cụm trái: Tiêu đề gọn + ngày đang chọn + thời lượng 90p/ca */}
+        {/* 1. Cụm trái: Tiêu đề + ngày đang chọn + phụ đề tùy chọn */}
         <div className="flex items-center gap-3 shrink-0">
           <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-light-green bg-pale-green text-emerald">
-            <Calendar size={18} />
+            <Calendar size={18} aria-hidden="true" />
           </span>
           <div className="min-w-0">
             <h2 className="font-heading text-xl font-bold uppercase tracking-wide text-forest leading-tight">
-              Lịch đặt sân
+              {title}
             </h2>
             <p className="mt-0.5 flex items-center gap-2 font-body text-xs font-medium text-ink-muted">
-              <span>{formatWeekdayAndDate(selectedDate)}</span>
+              <span className="tabular-nums">{formatWeekdayAndDate(selectedDate)}</span>
               {durationLabel && (
                 <>
-                  <span
-                    aria-hidden="true"
-                    className="size-1.5 shrink-0 rounded-full bg-emerald/75"
-                  />
+                  <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-emerald/75" />
                   <span>{durationLabel}</span>
                 </>
               )}
@@ -80,17 +83,14 @@ export default function ScheduleDateBar({ selectedDate, onSelectDate, durationLa
                   >
                     {getShortWeekdayLabel(dateStr)}
                   </span>
-                  <span className="mt-0.5 font-heading text-base font-bold leading-none">
+                  <span className="mt-0.5 font-heading text-base font-bold leading-none tabular-nums">
                     {day}/{month}
                   </span>
                 </button>
               );
             })}
 
-            <span
-              aria-hidden="true"
-              className="my-1.5 w-px shrink-0 bg-light-green"
-            />
+            <span aria-hidden="true" className="my-1.5 w-px shrink-0 bg-light-green" />
 
             <button
               type="button"
@@ -106,9 +106,10 @@ export default function ScheduleDateBar({ selectedDate, onSelectDate, durationLa
             >
               <Calendar
                 size={14}
+                aria-hidden="true"
                 className={isCustomDateSelected ? "text-champagne" : "text-emerald"}
               />
-              <span className="font-body text-xs font-bold leading-tight">
+              <span className="font-body text-xs font-bold leading-tight tabular-nums">
                 {isCustomDateSelected
                   ? `${selectedDate.slice(8, 10)}/${selectedDate.slice(5, 7)}`
                   : "Lịch"}
@@ -119,7 +120,11 @@ export default function ScheduleDateBar({ selectedDate, onSelectDate, durationLa
           {/* Popover lịch tháng dùng chung */}
           {isCalendarOpen && (
             <div className="absolute right-0 top-[calc(100%+8px)] z-40 w-72 rounded-xl border border-light-green bg-white p-3.5 shadow-2xl font-body">
-              <CalendarPicker value={selectedDate} onChange={handleChooseDate} />
+              <CalendarPicker
+                value={selectedDate}
+                onChange={handleChooseDate}
+                allowPast={allowPast}
+              />
             </div>
           )}
         </div>

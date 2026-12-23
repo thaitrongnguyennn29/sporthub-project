@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { AlertTriangle, RefreshCw } from "lucide-react";
 import { useSearchParams } from "react-router-dom";
+import Badge from "../../components/ui/badge";
 import Button from "../../components/ui/button";
 import DashboardFilterBar from "../../components/ui/dashboard-filter-bar";
 import DashboardPageHeader from "../../components/ui/dashboard-page-header";
@@ -136,9 +137,9 @@ export default function AdminTransactionsPage() {
         actions={
           <>
             {!isLoading && !error && (
-              <span className="rounded-full border border-light-green bg-pale-green/70 px-3 py-1 font-body text-xs font-semibold text-forest tabular-nums">
+              <Badge tone="forest" size="md" className="tabular-nums">
                 {transactions.length} giao dịch
-              </span>
+              </Badge>
             )}
 
             <Button

@@ -38,6 +38,13 @@ export function getDaysInMonth(year, month) {
   return [4, 6, 9, 11].includes(month) ? 30 : 31;
 }
 
+// Định dạng ngắn "DD/MM/YYYY" từ chuỗi "YYYY-MM-DD"
+export function formatShortDate(dateString) {
+  if (!dateString) return "";
+  const [year, month, day] = String(dateString).split("-");
+  return `${day}/${month}/${year}`;
+}
+
 // Định dạng hiển thị "Thứ [...], DD/MM/YYYY"
 export function formatWeekdayAndDate(dateString) {
   if (!dateString) return "";
@@ -127,4 +134,33 @@ export function formatSlotTimeRange(startTime, endTime) {
     return `${startTime} – ${endTime}`;
   }
   return `${startTime} – ${endTime} (${duration} phút)`;
+}
+
+export function getUniqueSlotDurations(slots = []) {
+  const durations = new Set();
+  for (const slot of slots) {
+    const minutes = getSlotDurationMinutes(slot.startTime, slot.endTime);
+    if (minutes > 0) durations.add(minutes);
+  }
+  return Array.from(durations).sort((a, b) => a - b);
+}
+
+export function formatScheduleDurationLabel(slots = []) {
+  const durations = getUniqueSlotDurations(slots);
+  if (durations.length === 0) return "";
+  return `${durations.join(" / ")} phút/ca`;
+}
+
+export function parseTimeToMinutes(timeStr) {
+  if (!timeStr || !/^\d{2}:\d{2}$/.test(timeStr)) return null;
+  const [hour, minute] = timeStr.split(":").map(Number);
+  if (hour < 0 || hour > 23 || minute < 0 || minute > 59) return null;
+  return hour * 60 + minute;
+}
+
+export function formatMinutesToTime(totalMinutes) {
+  if (totalMinutes == null || totalMinutes < 0 || totalMinutes >= 24 * 60) return "";
+  const hour = Math.floor(totalMinutes / 60);
+  const minute = totalMinutes % 60;
+  return `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`;
 }

@@ -1,10 +1,15 @@
 import { useEffect, useRef, useState } from "react";
+import { X } from "lucide-react";
 
-// ===== VỎ MODAL DÙNG CHUNG (BACKDROP, ESCAPE, KHÓA CUỘN, HIỆU ỨNG MỞ/ĐÓNG MƯỢT) =====
+// ===== VỎ MODAL DÙNG CHUNG (BACKDROP, ESCAPE, KHÓA CUỘN, TÙY CHỌN HEADER) =====
 export default function Modal({
   isOpen,
   onClose,
   labelledBy,
+  title = "",
+  description = "",
+  headerExtra = null,
+  closeDisabled = false,
   maxWidth = "max-w-md",
   panelClassName = "rounded-2xl border border-light-green bg-white shadow-2xl",
   onAfterClose,
@@ -36,7 +41,7 @@ export default function Modal({
       document.body.style.overflow = "hidden";
 
       const handleKeyDown = (e) => {
-        if (e.key === "Escape") onClose();
+        if (e.key === "Escape" && !closeDisabled) onClose?.();
       };
       window.addEventListener("keydown", handleKeyDown);
 
@@ -55,9 +60,13 @@ export default function Modal({
       }, 250);
       return () => clearTimeout(timer);
     }
-  }, [isOpen, isMounted, onClose]);
+  }, [isOpen, isMounted, closeDisabled, onClose]);
 
   if (!isMounted) return null;
+
+  const handleRequestClose = () => {
+    if (!closeDisabled) onClose?.();
+  };
 
   return (
     <div
@@ -69,7 +78,7 @@ export default function Modal({
       {/* 1. Lớp nền mờ */}
       <div
         aria-hidden="true"
-        onClick={onClose}
+        onClick={handleRequestClose}
         className={`fixed inset-0 bg-dark-emerald/65 backdrop-blur-sm transition-opacity duration-300 ease-out ${
           isAnimating ? "opacity-100" : "opacity-0"
         }`}
@@ -83,6 +92,35 @@ export default function Modal({
             : "opacity-0 scale-95 translate-y-3"
         }`}
       >
+        {title && (
+          <div className="flex shrink-0 items-start justify-between gap-3 border-b border-light-green px-6 py-4">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <h2
+                  id={labelledBy}
+                  className="font-heading text-xl font-bold uppercase tracking-wide text-forest"
+                >
+                  {title}
+                </h2>
+                {headerExtra}
+              </div>
+              {description && (
+                <p className="mt-1 font-body text-xs text-ink-muted">{description}</p>
+              )}
+            </div>
+
+            <button
+              type="button"
+              disabled={closeDisabled}
+              onClick={handleRequestClose}
+              aria-label="Đóng hộp thoại"
+              className="flex size-9 shrink-0 items-center justify-center rounded-xl text-ink-muted transition-colors hover:bg-page hover:text-forest disabled:opacity-50 cursor-pointer"
+            >
+              <X className="size-5" aria-hidden="true" />
+            </button>
+          </div>
+        )}
+
         {children}
       </div>
     </div>

@@ -8,6 +8,7 @@ import {
   Phone,
   Star,
 } from "lucide-react";
+import Badge from "../../../../components/ui/badge";
 import Button from "../../../../components/ui/button";
 import DashboardTable from "../../../../components/ui/dashboard-table";
 import { buildFieldPath } from "../../../../utils/text-utils";
@@ -24,20 +25,17 @@ const FIELD_COLUMNS = [
 const FIELD_STATUS_META = {
   PENDING_APPROVAL: {
     label: "Chờ duyệt",
-    badgeClass: "border-amber-200 bg-amber-50 text-amber-800",
-    dotClass: "bg-amber-500",
+    tone: "warning",
     rowClass: "bg-amber-50/35",
   },
   ACTIVE: {
     label: "Đang hiển thị",
-    badgeClass: "border-emerald-200 bg-emerald-50 text-emerald-800",
-    dotClass: "bg-emerald-500",
+    tone: "success",
     rowClass: "",
   },
   HIDDEN: {
     label: "Đang ẩn",
-    badgeClass: "border-red-200 bg-red-50 text-red-700",
-    dotClass: "bg-red-500",
+    tone: "danger",
     rowClass: "bg-red-50/25",
   },
 };
@@ -111,9 +109,9 @@ export default function FieldTable({ fields, onSelectStatus }) {
               <div className="flex flex-wrap items-center gap-1.5">
                 <span className="font-semibold text-forest">{field.ownerName}</span>
                 {isOwnerLocked && (
-                  <span className="rounded-md border border-red-200 bg-red-50 px-1.5 py-0.5 text-[11px] font-semibold text-red-700">
+                  <Badge tone="danger" shape="rounded" size="xs">
                     Đã khóa
-                  </span>
+                  </Badge>
                 )}
               </div>
               {field.ownerUsername && (
@@ -142,12 +140,9 @@ export default function FieldTable({ fields, onSelectStatus }) {
 
             {/* Cột 5: Trạng thái cụm sân */}
             <td className="px-4 py-3.5 text-center whitespace-nowrap">
-              <span
-                className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${statusMeta.badgeClass}`}
-              >
-                <span className={`size-1.5 rounded-full ${statusMeta.dotClass}`} aria-hidden="true" />
-                <span>{statusMeta.label}</span>
-              </span>
+              <Badge tone={statusMeta.tone} dot>
+                {statusMeta.label}
+              </Badge>
             </td>
 
             {/* Cột 6: Thao tác duyệt / ẩn / mở lại (đồng bộ 3 màu nút với /admin/users) */}

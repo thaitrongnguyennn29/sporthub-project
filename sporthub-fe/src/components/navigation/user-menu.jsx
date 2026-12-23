@@ -19,7 +19,7 @@ function getRoleInfo(role) {
   if (role === "FIELD_OWNER") {
     return {
       menuLabel: "Quản lý sân bóng",
-      href: "/#quan-ly-san",
+      href: "/owner",
       MenuIcon: Building2,
     };
   }

@@ -1,40 +1,20 @@
 import { CheckCircle2, Lock, Mail, Phone, Shield, Unlock, Users } from "lucide-react";
+import Badge from "../../../../components/ui/badge";
 import Button from "../../../../components/ui/button";
 import DashboardTable from "../../../../components/ui/dashboard-table";
 import { getInitials } from "../../../../utils/text-utils";
 
 // ===== 1. BẢNG ÁNH XẠ NHÃN & MÀU VAI TRÒ / TRẠNG THÁI =====
 const ROLE_META = {
-  PLAYER: {
-    label: "Người chơi",
-    className: "border-light-green bg-pale-green text-forest",
-  },
-  FIELD_OWNER: {
-    label: "Chủ sân",
-    className: "border-amber-200 bg-amber-50 text-amber-800",
-  },
-  ADMIN: {
-    label: "Quản trị viên",
-    className: "border-emerald bg-emerald text-champagne",
-  },
+  PLAYER: { label: "Người chơi", tone: "forest" },
+  FIELD_OWNER: { label: "Chủ sân", tone: "warning" },
+  ADMIN: { label: "Quản trị viên", tone: "brand" },
 };
 
 const STATUS_META = {
-  PENDING_APPROVAL: {
-    label: "Chờ duyệt",
-    dotClass: "bg-amber-500",
-    badgeClass: "border-amber-200 bg-amber-50 text-amber-800",
-  },
-  ACTIVE: {
-    label: "Đang hoạt động",
-    dotClass: "bg-emerald-500",
-    badgeClass: "border-emerald-200 bg-emerald-50 text-emerald-800",
-  },
-  LOCKED: {
-    label: "Đã khóa",
-    dotClass: "bg-red-500",
-    badgeClass: "border-red-200 bg-red-50 text-red-700",
-  },
+  PENDING_APPROVAL: { label: "Chờ duyệt", tone: "warning" },
+  ACTIVE: { label: "Đang hoạt động", tone: "success" },
+  LOCKED: { label: "Đã khóa", tone: "danger" },
 };
 
 function formatCreatedAt(isoString) {
@@ -73,12 +53,11 @@ export default function UserTable({ users, currentUserId, onSelectAction }) {
             {users.map((item) => {
               const roleMeta = ROLE_META[item.role] || {
                 label: item.role,
-                className: "border-light-green bg-page text-ink",
+                tone: "neutral",
               };
               const statusMeta = STATUS_META[item.status] || {
                 label: item.status,
-                dotClass: "bg-ink-muted",
-                badgeClass: "border-light-green bg-page text-ink-muted",
+                tone: "neutral",
               };
 
               const isSelf = item.id === currentUserId;
@@ -127,24 +106,14 @@ export default function UserTable({ users, currentUserId, onSelectAction }) {
 
                   {/* Cột 3: Vai trò */}
                   <td className="px-4 py-3.5 text-center">
-                    <span
-                      className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${roleMeta.className}`}
-                    >
-                      {roleMeta.label}
-                    </span>
+                    <Badge tone={roleMeta.tone}>{roleMeta.label}</Badge>
                   </td>
 
                   {/* Cột 4: Trạng thái */}
                   <td className="px-4 py-3.5 text-center">
-                    <span
-                      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${statusMeta.badgeClass}`}
-                    >
-                      <span
-                        className={`size-1.5 rounded-full ${statusMeta.dotClass}`}
-                        aria-hidden="true"
-                      />
-                      <span>{statusMeta.label}</span>
-                    </span>
+                    <Badge tone={statusMeta.tone} dot>
+                      {statusMeta.label}
+                    </Badge>
                   </td>
 
                   {/* Cột 5: Ngày đăng ký */}

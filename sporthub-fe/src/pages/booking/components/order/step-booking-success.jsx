@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { formatSlotTimeRange, formatWeekdayAndDate } from "../../../../utils/date-utils";
 import { formatCurrencyVnd } from "../../../../utils/format-utils";
+import Badge from "../../../../components/ui/badge";
 import Button from "../../../../components/ui/button";
 import FieldImage from "../../../../components/ui/field-image";
 import InfoRow from "../../../../components/ui/info-row";
@@ -74,15 +75,13 @@ export default function StepBookingSuccess({
             )}
           </button>
 
-          <span className="inline-flex items-center rounded-lg border border-emerald/25 bg-pale-green px-3 py-1.5 font-body text-xs font-semibold text-emerald">
+          <Badge tone="success" shape="rounded" size="md">
             Đã xác nhận
-          </span>
+          </Badge>
 
-          <span
-            className={`inline-flex items-center rounded-lg border px-3 py-1.5 font-body text-xs font-semibold ${paymentMeta.badgeClass}`}
-          >
+          <Badge tone={paymentMeta.tone} shape="rounded" size="md">
             {paymentMeta.label}
-          </span>
+          </Badge>
         </div>
       </div>
 
