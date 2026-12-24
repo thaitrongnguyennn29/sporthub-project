@@ -9,6 +9,7 @@ import {
 import { useClickOutside } from "../../../hooks/use-click-outside";
 import Pagination from "../../../components/ui/pagination";
 import { buildFieldPath } from "../../../utils/text-utils";
+import { formatShortDate } from "../../../utils/date-utils";
 import FieldCard, { FieldCardSkeleton } from "../../../components/field-card";
 
 const FIELD_TYPE_LABELS = Object.fromEntries(
@@ -57,6 +58,12 @@ export default function SearchFieldList({
   const filterChips = [
     ...(activeFilters.fieldName
       ? [{ type: "q", value: activeFilters.fieldName, label: `Từ khóa: "${activeFilters.fieldName}"` }]
+      : []),
+    ...(activeFilters.playDate
+      ? [{ type: "date", value: activeFilters.playDate, label: `Ngày: ${formatShortDate(activeFilters.playDate)}` }]
+      : []),
+    ...(activeFilters.startTime
+      ? [{ type: "time", value: activeFilters.startTime, label: `Từ ${activeFilters.startTime}` }]
       : []),
     ...(activeFilters.wards || []).map((ward) => ({
       type: "ward",

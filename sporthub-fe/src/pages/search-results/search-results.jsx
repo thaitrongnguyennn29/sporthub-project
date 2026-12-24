@@ -16,11 +16,13 @@ export default function SearchResultsPage() {
 
   const initialValues = readFieldSearchParams(searchParams);
   
-  // 1. Key dành riêng cho API Backend (chỉ đổi khi điều kiện lọc q / wards / types thay đổi)
+  // 1. Key dành riêng cho API Backend (đổi khi q / wards / types / date / time thay đổi)
   const filterQueryKey = buildFieldSearchParams({
     fieldName: initialValues.fieldName,
     wards: initialValues.wards,
     fieldTypes: initialValues.fieldTypes,
+    playDate: initialValues.playDate,
+    startTime: initialValues.startTime,
   }).toString();
 
   // 2. Key dành cho giao diện (đổi khi lọc, sắp xếp hoặc chuyển trang -> đều chạy Skeleton 500ms)
@@ -28,6 +30,8 @@ export default function SearchResultsPage() {
     fieldName: initialValues.fieldName,
     wards: initialValues.wards,
     fieldTypes: initialValues.fieldTypes,
+    playDate: initialValues.playDate,
+    startTime: initialValues.startTime,
     sort: initialValues.sort,
     page: initialValues.page,
   }).toString();
@@ -95,6 +99,8 @@ export default function SearchResultsPage() {
     if (chipType === "type") {
       nextFilters.fieldTypes = initialValues.fieldTypes.filter((item) => item !== chipValue);
     }
+    if (chipType === "date") nextFilters.playDate = "";
+    if (chipType === "time") nextFilters.startTime = "";
     setSearchParams(buildFieldSearchParams(nextFilters));
   };
 

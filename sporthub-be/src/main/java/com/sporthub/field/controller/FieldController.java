@@ -9,13 +9,14 @@ import com.sporthub.field.dto.FieldScheduleResponse;
 import com.sporthub.field.service.FieldDetailService;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.PathVariable;
-import java.time.LocalDate;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
+import java.time.LocalTime;
+import java.time.LocalDate;
 
 @RestController
 @RequestMapping("/api/fields")
@@ -34,9 +35,11 @@ public class FieldController {
     public ResponseEntity<List<FieldResponse>> getFields(
             @RequestParam(required = false) String q,
             @RequestParam(required = false) List<String> ward,
-            @RequestParam(required = false) List<String> type
+            @RequestParam(required = false) List<String> type,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.TIME) LocalTime time
     ) {
-        return ResponseEntity.ok(fieldService.getFields(q, ward, type));
+        return ResponseEntity.ok(fieldService.getFields(q, ward, type, date, time));
     }
 
     // ===== 2. API LẤY TOP 3 SÂN BÓNG NỔI BẬT CHO TRANG CHỦ =====

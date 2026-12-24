@@ -160,7 +160,9 @@ export default function SearchFilters({
   const activeFilterCount =
     selectedFieldTypes.length +
     selectedWards.length +
-    (activeFilters.fieldName ? 1 : 0);
+    (activeFilters.fieldName ? 1 : 0) +
+    (activeFilters.playDate ? 1 : 0) +
+    (activeFilters.startTime ? 1 : 0);
 
   const handleReset = () => {
     setWardKeyword("");

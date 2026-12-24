@@ -6,6 +6,7 @@ import com.sporthub.field.entity.Field;
 import com.sporthub.field.repository.FieldRepository;
 import com.sporthub.field.repository.FieldSpecification;
 import com.sporthub.field.repository.SubFieldRepository;
+import com.sporthub.common.util.ScheduleTimeUtils;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
@@ -15,6 +16,9 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.ZonedDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -44,15 +48,37 @@ public class FieldService {
         this.fieldCacheService = fieldCacheService;
     }
 
-    // ===== 1. LẤY DANH SÁCH SÂN BÓNG (TÌM KIẾM 2 TẦNG) =====
+    // ===== 1. LẤY DANH SÁCH SÂN BÓNG (TÌM KIẾM 2 TẦNG + LỌC LỊCH TRỐNG) =====
     @Transactional(readOnly = true)
-    public List<FieldResponse> getFields(String q, List<String> wards, List<String> types) {
-        Specification<Field> strictSpec = FieldSpecification.buildStrictFilter(q, wards, types);
+    public List<FieldResponse> getFields(
+            String q,
+            List<String> wards,
+            List<String> types,
+            LocalDate date,
+            LocalTime time
+    ) {
+        ZonedDateTime nowVn = ScheduleTimeUtils.nowVn();
+        LocalDate targetDate = null;
+
+        // Chỉ kích hoạt lọc lịch trống khi người dùng truyền date hoặc time
+        if (date != null || time != null) {
+            targetDate = date != null ? date : nowVn.toLocalDate();
+            // Ngày trong quá khứ không thể có ca trống
+            if (targetDate.isBefore(nowVn.toLocalDate())) {
+                return List.of();
+            }
+        }
+
+        Specification<Field> strictSpec = FieldSpecification.buildStrictFilter(
+                q, wards, types, targetDate, time, nowVn
+        );
         List<Field> fields = fieldRepository.findAll(strictSpec, DEFAULT_FIELD_SORT);
 
         // Chỉ khi Tầng 1 không có kết quả và từ khóa hợp lệ mới kích hoạt Tầng 2 (chữa lỗi chính tả)
         if (fields.isEmpty() && FieldSpecification.canUseFuzzyFallback(q)) {
-            Specification<Field> fuzzySpec = FieldSpecification.buildFuzzyFilter(q, wards, types);
+            Specification<Field> fuzzySpec = FieldSpecification.buildFuzzyFilter(
+                    q, wards, types, targetDate, time, nowVn
+            );
             fields = fieldRepository.findAll(fuzzySpec);
         }
 

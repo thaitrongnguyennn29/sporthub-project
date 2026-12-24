@@ -18,7 +18,7 @@ function normalizeField(rawField) {
 }
 
 // ===== 2. LẤY & LỌC DANH SÁCH SÂN BÓNG (GET /api/fields) =====
-export async function getFields({ q = "", wards = [], types = [] } = {}) {
+export async function getFields({ q = "", wards = [], types = [], date = "", time = "" } = {}) {
   const params = new URLSearchParams();
 
   if (q.trim()) {
@@ -30,6 +30,12 @@ export async function getFields({ q = "", wards = [], types = [] } = {}) {
   types.forEach((type) => {
     if (type && type.trim()) params.append("type", type.trim());
   });
+  if (date && date.trim()) {
+    params.set("date", date.trim());
+  }
+  if (time && time.trim()) {
+    params.set("time", time.trim());
+  }
 
   const query = params.toString();
   const rawFields = await apiClient.get(query ? `/fields?${query}` : "/fields", {
