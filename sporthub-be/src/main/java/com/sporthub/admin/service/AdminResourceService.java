@@ -14,16 +14,13 @@ import com.sporthub.payment.entity.PaymentTransaction;
 import com.sporthub.payment.repository.PaymentTransactionRepository;
 import com.sporthub.user.entity.User;
 import com.sporthub.user.repository.UserRepository;
-import com.sporthub.admin.dto.request.AdminCreateFieldRequest;
 import com.sporthub.field.repository.PricingRuleRepository;
 import com.sporthub.field.service.FieldService;
-import com.sporthub.owner.service.OwnerFieldService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import com.sporthub.notification.service.NotificationService;
 
 import java.util.ArrayList;
-import java.math.BigDecimal;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -223,36 +220,6 @@ public class AdminResourceService {
         }
 
         return toFieldResponse(saved, owner, activeSub, totalSub, confirmedCount);
-    }
-
-    // ===== 2B. ADMIN CẤP THÊM CƠ SỞ MỚI CHO CHỦ SÂN (MẶC ĐỊNH ẨN ĐỂ CHỦ SÂN CẤU HÌNH SÂN CON & GIÁ) =====
-    @Transactional
-    public AdminFieldResponse createFieldForOwner(Long adminId, AdminCreateFieldRequest request) {
-        adminService.verifyActiveAdmin(adminId);
-
-        User owner = userRepository.findById(request.getOwnerId())
-                .orElseThrow(() -> new NoSuchElementException("Không tìm thấy tài khoản chủ sân."));
-        if (!"FIELD_OWNER".equals(owner.getRole()) || !"ACTIVE".equals(owner.getStatus())) {
-            throw new IllegalArgumentException("Chỉ có thể cấp cơ sở cho tài khoản Chủ sân đang hoạt động.");
-        }
-
-        Field field = new Field();
-        field.setOwnerId(owner.getId());
-        OwnerFieldService.applyFieldRequest(field, request);
-        field.setRating(new BigDecimal("5.0"));
-        field.setReviewsCount(0);
-        field.setStatus("PENDING_APPROVAL");
-
-        Field saved = fieldRepository.save(field);
-        notificationService.notifyUser(
-                owner.getId(),
-                "OWNER_FIELD_GRANTED",
-                "Đã được cấp thêm cơ sở mới",
-                "Quản trị viên đã cấp khung cơ sở \"" + saved.getName()
-                        + "\". Vui lòng cấu hình sân con và bảng giá để chờ duyệt.",
-                "/owner/field"
-        );
-        return toFieldResponse(saved, owner, 0, 0, 0L);
     }
 
     // ===== 3. ĐỐI SOÁT DANH SÁCH GIAO DỊCH CHUYỂN KHOẢN VIETQR =====

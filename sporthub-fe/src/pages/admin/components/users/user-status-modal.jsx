@@ -1,8 +1,20 @@
-import { CheckCircle2, Lock, Unlock } from "lucide-react";
+import { CheckCircle2, Lock, Unlock, XCircle } from "lucide-react";
 import ConfirmModal from "../../../../components/ui/confirm-modal";
 
 // ===== 1. CẤU HÌNH NỘI DUNG THEO TỪNG HÀNH ĐỘNG =====
 function getActionConfig(user, targetStatus) {
+  if (targetStatus === "REJECT") {
+    return {
+      title: "Từ chối hồ sơ đăng ký Chủ sân",
+      description:
+        "Hồ sơ chờ duyệt này sẽ bị xóa khỏi hệ thống để giải phóng số điện thoại và email đã đăng ký.",
+      confirmLabel: "Xác nhận từ chối",
+      confirmVariant: "danger",
+      tone: "danger",
+      icon: XCircle,
+    };
+  }
+
   if (targetStatus === "ACTIVE" && user?.status === "PENDING_APPROVAL") {
     return {
       title: "Phê duyệt tài khoản chủ sân",
@@ -38,12 +50,14 @@ function getActionConfig(user, targetStatus) {
   };
 }
 
-// ===== 2. MODAL XÁC NHẬN ĐỔI TRẠNG THÁI TÀI KHOẢN =====
+// ===== 2. MODAL XÁC NHẬN ĐỔI TRẠNG THÁI / TỪ CHỐI TÀI KHOẢN =====
 export default function UserStatusModal({
+  isOpen = false,
   actionState,
   isSubmitting,
   error,
   onClose,
+  onAfterClose,
   onConfirm,
 }) {
   const user = actionState?.user;
@@ -51,7 +65,7 @@ export default function UserStatusModal({
 
   return (
     <ConfirmModal
-      isOpen={Boolean(actionState)}
+      isOpen={isOpen}
       labelledBy="admin-user-status-modal-title"
       title={config.title}
       description={config.description}
@@ -62,6 +76,7 @@ export default function UserStatusModal({
       isSubmitting={isSubmitting}
       error={error}
       onClose={onClose}
+      onAfterClose={onAfterClose}
       onConfirm={onConfirm}
     >
       {user && (

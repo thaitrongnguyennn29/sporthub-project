@@ -5,13 +5,13 @@ import com.sporthub.admin.dto.response.*;
 import com.sporthub.admin.service.AdminResourceService;
 import com.sporthub.admin.service.AdminService;
 import jakarta.validation.Valid;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/admin")
@@ -58,6 +58,17 @@ public class AdminController {
         return ResponseEntity.ok(adminService.updateUserStatus(adminId, id, request.getStatus()));
     }
 
+    // ===== 3B. TỪ CHỐI HỒ SƠ ĐĂNG KÝ CHỦ SÂN ĐANG CHỜ DUYỆT =====
+    @DeleteMapping("/users/{id}/reject")
+    public ResponseEntity<Map<String, String>> rejectPendingOwner(
+            @AuthenticationPrincipal Jwt jwt,
+            @PathVariable Long id
+    ) {
+        Long adminId = Long.valueOf(jwt.getSubject());
+        adminService.rejectPendingOwner(adminId, id);
+        return ResponseEntity.ok(Map.of("message", "Đã từ chối hồ sơ đăng ký Chủ sân."));
+    }
+
     // ===== 4. LẤY DANH SÁCH TOÀN BỘ CỤM SÂN (LỌC STATUS: PENDING_APPROVAL / ACTIVE / HIDDEN) =====
     @GetMapping("/fields")
     public ResponseEntity<List<AdminFieldResponse>> getFields(
@@ -67,17 +78,6 @@ public class AdminController {
     ) {
         Long adminId = Long.valueOf(jwt.getSubject());
         return ResponseEntity.ok(adminResourceService.getFields(adminId, status, q));
-    }
-
-    // ===== 4B. ADMIN CẤP CƠ SỞ MỚI CHO CHỦ SÂN =====
-    @PostMapping("/fields")
-    public ResponseEntity<AdminFieldResponse> createFieldForOwner(
-            @AuthenticationPrincipal Jwt jwt,
-            @Valid @RequestBody AdminCreateFieldRequest request
-    ) {
-        Long adminId = Long.valueOf(jwt.getSubject());
-        return ResponseEntity.status(HttpStatus.CREATED)
-                .body(adminResourceService.createFieldForOwner(adminId, request));
     }
 
     // ===== 5. DUYỆT / ẨN / MỞ LẠI CỤM SÂN (TỰ XÓA CACHE REDIS) =====

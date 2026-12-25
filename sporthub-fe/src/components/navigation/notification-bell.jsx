@@ -8,6 +8,7 @@ import {
   CheckCheck,
   Clock,
   Loader2,
+  MessageSquareText,
   XCircle,
 } from "lucide-react";
 import { useClickOutside } from "../../hooks/use-click-outside";
@@ -38,6 +39,12 @@ function getNotificationMeta(type) {
   }
   if (type === "ADMIN_OWNER_PENDING" || type === "ADMIN_FIELD_PENDING") {
     return { Icon: Clock, iconClass: "border-amber-200 bg-amber-50 text-amber-700" };
+  }
+  if (type === "ADMIN_SUPPORT_NEW") {
+    return { Icon: MessageSquareText, iconClass: "border-amber-200 bg-amber-50 text-amber-700" };
+  }
+  if (type === "SUPPORT_REPLIED") {
+    return { Icon: MessageSquareText, iconClass: "border-emerald/20 bg-pale-green text-emerald" };
   }
   if (type?.startsWith("BOOKING_") || type?.startsWith("OWNER_")) {
     return { Icon: CalendarCheck2, iconClass: "border-emerald/20 bg-pale-green text-emerald" };

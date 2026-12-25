@@ -14,6 +14,7 @@ import AdminOverviewPage from "./pages/admin/admin-overview";
 import AdminUsersPage from "./pages/admin/admin-users";
 import AdminFieldsPage from "./pages/admin/admin-fields";
 import AdminTransactionsPage from "./pages/admin/admin-transactions";
+import AdminSupportPage from "./pages/admin/admin-support";
 import OwnerGate from "./pages/owner/owner-gate";
 import OwnerOnboardingPage from "./pages/owner/onboarding/owner-onboarding";
 import OwnerLayout from "./pages/owner/owner-layout";
@@ -73,6 +74,7 @@ function App() {
           <Route path="users" element={<AdminUsersPage />} />
           <Route path="fields" element={<AdminFieldsPage />} />
           <Route path="transactions" element={<AdminTransactionsPage />} />
+          <Route path="support" element={<AdminSupportPage />} />
         </Route>
 
         {/* ===== 3. KHU VỰC CHỦ SÂN ===== */}

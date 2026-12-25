@@ -25,6 +25,10 @@ export function updateAdminUserStatus(userId, status) {
   return apiClient.put(`/admin/users/${userId}/status`, { status });
 }
 
+export function rejectAdminPendingOwner(userId) {
+  return apiClient.delete(`/admin/users/${userId}/reject`);
+}
+
 export function getAdminFields({ status, q } = {}) {
   return apiClient.get(`/admin/fields${buildQuery({ status, q })}`);
 }

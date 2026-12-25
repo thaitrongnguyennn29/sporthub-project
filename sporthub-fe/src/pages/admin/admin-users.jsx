@@ -8,7 +8,11 @@ import DashboardPageHeader from "../../components/ui/dashboard-page-header";
 import SelectOption from "../../components/ui/select-option";
 import Toast from "../../components/ui/toast";
 import { useAuth } from "../../hooks/use-auth";
-import { getAdminUsers, updateAdminUserStatus } from "../../services/admin-api";
+import {
+  getAdminUsers,
+  rejectAdminPendingOwner,
+  updateAdminUserStatus,
+} from "../../services/admin-api";
 import UserStatusModal from "./components/users/user-status-modal";
 import UserTable from "./components/users/user-table";
 
@@ -61,6 +65,7 @@ export default function AdminUsersPage() {
 
   // State cho modal xác nhận & toast kết quả
   const [actionState, setActionState] = useState(null);
+  const [isModalOpen, setIsModalOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [actionError, setActionError] = useState("");
   const [toastMessage, setToastMessage] = useState("");
@@ -132,6 +137,7 @@ export default function AdminUsersPage() {
   const handleSelectAction = (targetUser, targetStatus) => {
     setActionError("");
     setActionState({ user: targetUser, targetStatus });
+    setIsModalOpen(true);
   };
 
   const handleConfirmAction = async () => {
@@ -141,18 +147,22 @@ export default function AdminUsersPage() {
     setActionError("");
 
     try {
-      await updateAdminUserStatus(targetUser.id, targetStatus);
-      setActionState(null);
-
       let successText = `Đã cập nhật tài khoản @${targetUser.username}.`;
-      if (targetStatus === "ACTIVE" && targetUser.status === "PENDING_APPROVAL") {
-        successText = `Đã phê duyệt chủ sân ${targetUser.fullName}.`;
-      } else if (targetStatus === "LOCKED") {
-        successText = `Đã khóa tài khoản ${targetUser.fullName}.`;
-      } else if (targetStatus === "ACTIVE") {
-        successText = `Đã mở khóa tài khoản ${targetUser.fullName}.`;
+      if (targetStatus === "REJECT") {
+        await rejectAdminPendingOwner(targetUser.id);
+        successText = `Đã từ chối hồ sơ đăng ký của ${targetUser.fullName}.`;
+      } else {
+        await updateAdminUserStatus(targetUser.id, targetStatus);
+        if (targetStatus === "ACTIVE" && targetUser.status === "PENDING_APPROVAL") {
+          successText = `Đã phê duyệt chủ sân ${targetUser.fullName}.`;
+        } else if (targetStatus === "LOCKED") {
+          successText = `Đã khóa tài khoản ${targetUser.fullName}.`;
+        } else if (targetStatus === "ACTIVE") {
+          successText = `Đã mở khóa tài khoản ${targetUser.fullName}.`;
+        }
       }
 
+      setIsModalOpen(false);
       setToastMessage(successText);
       setReloadTick((prev) => prev + 1);
     } catch (err) {
@@ -252,10 +262,12 @@ export default function AdminUsersPage() {
 
       {/* Modal xác nhận duyệt / khóa / mở khóa */}
       <UserStatusModal
+        isOpen={isModalOpen}
         actionState={actionState}
         isSubmitting={isSubmitting}
         error={actionError}
-        onClose={() => setActionState(null)}
+        onClose={() => setIsModalOpen(false)}
+        onAfterClose={() => setActionState(null)}
         onConfirm={handleConfirmAction}
       />
 

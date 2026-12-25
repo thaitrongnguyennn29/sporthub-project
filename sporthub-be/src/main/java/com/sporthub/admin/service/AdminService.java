@@ -137,6 +137,24 @@ public class AdminService {
         return toUserResponse(saved);
     }
 
+    // ===== 3B. TỪ CHỐI & XÓA HỒ SƠ CHỦ SÂN ĐANG CHỜ DUYỆT (GIẢI PHÓNG SĐT/EMAIL UNIQUE) =====
+    @Transactional
+    public void rejectPendingOwner(Long adminId, Long targetUserId) {
+        verifyActiveAdmin(adminId);
+
+        User target = userRepository.findById(targetUserId)
+                .orElseThrow(() -> new NoSuchElementException("Không tìm thấy tài khoản."));
+
+        if (!"FIELD_OWNER".equals(target.getRole()) || !"PENDING_APPROVAL".equals(target.getStatus())) {
+            throw new IllegalStateException("Chỉ có thể từ chối hồ sơ Chủ sân đang ở trạng thái chờ duyệt.");
+        }
+        if (fieldRepository.countByOwnerId(target.getId()) > 0) {
+            throw new IllegalStateException("Không thể xóa hồ sơ Chủ sân đã gắn cụm sân.");
+        }
+
+        userRepository.delete(target);
+    }
+
     // ===== 4. HÀM PHỤ =====
     void verifyActiveAdmin(Long adminId) {
         User admin = userRepository.findById(adminId)

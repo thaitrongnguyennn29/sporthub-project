@@ -1,9 +1,9 @@
 import { useRef, useState } from "react";
-import { Building2, Check, ChevronsUpDown, PhoneCall, Plus, X } from "lucide-react";
-import Button from "../../../components/ui/button";
-import Modal from "../../../components/ui/modal";
+import { Building2, Check, ChevronsUpDown, Plus } from "lucide-react";
+import Toast from "../../../components/ui/toast";
 import { useClickOutside } from "../../../hooks/use-click-outside";
 import { useOwnerField } from "../../../hooks/use-owner-field";
+import AddFieldModal from "./add-field-modal";
 
 // ===== 1. BẢNG MÀU TRẠNG THÁI 3 MỨC CỦA SÂN =====
 const STATUS_META = {
@@ -17,6 +17,7 @@ export default function OwnerFieldSwitcher() {
   const { fields, selectedField, selectField } = useOwnerField();
   const [isOpen, setIsOpen] = useState(false);
   const [isRequestModalOpen, setIsRequestModalOpen] = useState(false);
+  const [toastMessage, setToastMessage] = useState("");
   const containerRef = useRef(null);
 
   useClickOutside(containerRef, () => setIsOpen(false), isOpen);
@@ -37,7 +38,6 @@ export default function OwnerFieldSwitcher() {
           Cơ sở
         </p>
 
-        {/* 1 thẻ bấm duy nhất cho mọi số lượng sân (1 hay nhiều cơ sở) */}
         <button
           type="button"
           aria-haspopup="listbox"
@@ -69,7 +69,6 @@ export default function OwnerFieldSwitcher() {
           <ChevronsUpDown className="size-4 shrink-0 text-white/65" aria-hidden="true" />
         </button>
 
-        {/* Menu xổ xuống: danh sách sân + nút yêu cầu thêm sân ở chân */}
         <div
           role="listbox"
           aria-label="Chọn sân vận hành"
@@ -134,55 +133,13 @@ export default function OwnerFieldSwitcher() {
         </div>
       </div>
 
-      {/* Hộp thoại hướng dẫn mở thêm sân thứ 2+ qua Quản trị viên */}
-      <Modal
+      <AddFieldModal
         isOpen={isRequestModalOpen}
         onClose={() => setIsRequestModalOpen(false)}
-        labelledBy="request-field-modal-title"
-        maxWidth="max-w-md"
-      >
-        <div className="p-6">
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <h2
-                id="request-field-modal-title"
-                className="font-heading text-xl font-bold text-forest"
-              >
-                Yêu cầu mở thêm sân
-              </h2>
-              <p className="mt-1 font-body text-xs font-medium text-ink-muted">
-                Áp dụng cho chủ sân vận hành từ 2 sân trở lên
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => setIsRequestModalOpen(false)}
-              aria-label="Đóng hộp thoại"
-              className="flex size-8 items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-page hover:text-forest cursor-pointer"
-            >
-              <X className="size-4" aria-hidden="true" />
-            </button>
-          </div>
+        onSuccess={setToastMessage}
+      />
 
-          <div className="mt-4 space-y-3 rounded-xl border border-emerald/20 bg-page p-4 font-body text-sm text-ink">
-            <p>
-              Sân thứ 2 trở đi sẽ được{" "}
-              <strong className="text-forest">Quản trị viên SPORTHUB</strong> xác minh và cấp khung
-              trực tiếp vào tài khoản của bạn.
-            </p>
-            <div className="flex items-center gap-2.5 rounded-lg border border-light-green bg-white px-3 py-2.5 text-xs font-semibold text-forest">
-              <PhoneCall className="size-4 shrink-0 text-emerald" aria-hidden="true" />
-              <span>Hotline đối tác SPORTHUB: 0909 000 111</span>
-            </div>
-          </div>
-
-          <div className="mt-5 flex justify-end">
-            <Button size="sm" onClick={() => setIsRequestModalOpen(false)}>
-              Đã hiểu
-            </Button>
-          </div>
-        </div>
-      </Modal>
+      <Toast message={toastMessage} onClose={() => setToastMessage("")} />
     </>
   );
 }

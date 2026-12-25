@@ -22,6 +22,7 @@ export default function ConfirmModal({
   error = "",
   labelledBy = "confirm-modal-title",
   onClose,
+  onAfterClose,
   onConfirm,
   children = null,
 }) {
@@ -32,6 +33,7 @@ export default function ConfirmModal({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
+      onAfterClose={onAfterClose}
       closeDisabled={isSubmitting}
       labelledBy={labelledBy}
       maxWidth="max-w-md"

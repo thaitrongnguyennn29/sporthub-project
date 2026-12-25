@@ -1,4 +1,4 @@
-import { CheckCircle2, Lock, Mail, Phone, Shield, Unlock, Users } from "lucide-react";
+import { CheckCircle2, Lock, Mail, Phone, Shield, Unlock, Users, XCircle } from "lucide-react";
 import Badge from "../../../../components/ui/badge";
 import Button from "../../../../components/ui/button";
 import DashboardTable from "../../../../components/ui/dashboard-table";
@@ -129,8 +129,9 @@ export default function UserTable({ users, currentUserId, onSelectAction }) {
                         <span>Được bảo vệ</span>
                       </span>
                     ) : (
-                      <div className="inline-flex items-center justify-center gap-2">
-                        {item.status === "PENDING_APPROVAL" && (
+                    <div className="inline-flex items-center justify-center gap-2">
+                      {item.status === "PENDING_APPROVAL" ? (
+                        <>
                           <Button
                             variant="successOutline"
                             size="xs"
@@ -139,28 +140,35 @@ export default function UserTable({ users, currentUserId, onSelectAction }) {
                             <CheckCircle2 className="size-3.5" aria-hidden="true" />
                             <span>Duyệt</span>
                           </Button>
-                        )}
-
-                        {item.status !== "LOCKED" ? (
                           <Button
                             variant="dangerSoft"
                             size="xs"
-                            onClick={() => onSelectAction(item, "LOCKED")}
+                            onClick={() => onSelectAction(item, "REJECT")}
                           >
-                            <Lock className="size-3.5" aria-hidden="true" />
-                            <span>Khóa</span>
+                            <XCircle className="size-3.5" aria-hidden="true" />
+                            <span>Từ chối</span>
                           </Button>
-                        ) : (
-                          <Button
-                            variant="warningOutline"
-                            size="xs"
-                            onClick={() => onSelectAction(item, "ACTIVE")}
-                          >
-                            <Unlock className="size-3.5" aria-hidden="true" />
-                            <span>Mở khóa</span>
-                          </Button>
-                        )}
-                      </div>
+                        </>
+                      ) : item.status === "ACTIVE" ? (
+                        <Button
+                          variant="dangerSoft"
+                          size="xs"
+                          onClick={() => onSelectAction(item, "LOCKED")}
+                        >
+                          <Lock className="size-3.5" aria-hidden="true" />
+                          <span>Khóa</span>
+                        </Button>
+                      ) : (
+                        <Button
+                          variant="warningOutline"
+                          size="xs"
+                          onClick={() => onSelectAction(item, "ACTIVE")}
+                        >
+                          <Unlock className="size-3.5" aria-hidden="true" />
+                          <span>Mở khóa</span>
+                        </Button>
+                      )}
+                    </div>
                     )}
                   </td>
                 </tr>
