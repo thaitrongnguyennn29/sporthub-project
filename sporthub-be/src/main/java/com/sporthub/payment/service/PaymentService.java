@@ -6,6 +6,8 @@ import com.sporthub.payment.dto.PaymentWebhookRequest;
 import com.sporthub.payment.dto.PaymentWebhookResponse;
 import com.sporthub.payment.entity.PaymentTransaction;
 import com.sporthub.payment.repository.PaymentTransactionRepository;
+import com.sporthub.booking.event.BookingConfirmedEvent;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -30,15 +32,18 @@ public class PaymentService {
 
     private final BookingRepository bookingRepository;
     private final PaymentTransactionRepository paymentTransactionRepository;
+    private final ApplicationEventPublisher eventPublisher;
     private final String webhookSecret;
 
     public PaymentService(
             BookingRepository bookingRepository,
             PaymentTransactionRepository paymentTransactionRepository,
+            ApplicationEventPublisher eventPublisher,
             @Value("${app.payment.webhook-secret}") String webhookSecret
     ) {
         this.bookingRepository = bookingRepository;
         this.paymentTransactionRepository = paymentTransactionRepository;
+        this.eventPublisher = eventPublisher;
         this.webhookSecret = webhookSecret;
     }
 
@@ -122,6 +127,7 @@ public class PaymentService {
         booking.setExpiresAt(null);
         bookingRepository.save(booking);
         saveTransaction(booking.getId(), booking.getBookingCode(), transactionRef, receivedAmount, rawContent, "CONFIRMED", now);
+        eventPublisher.publishEvent(new BookingConfirmedEvent(booking.getId()));
 
         int overpaidAmount = receivedAmount - booking.getTotalAmount();
         String message = overpaidAmount > 0

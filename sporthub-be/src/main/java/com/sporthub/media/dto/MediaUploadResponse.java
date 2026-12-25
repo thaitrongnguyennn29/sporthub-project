@@ -1,4 +1,4 @@
-package com.sporthub.media.dto.response;
+package com.sporthub.media.dto;
 
 // DTO trả về sau khi tải ảnh lên Cloudinary thành công
 public record MediaUploadResponse(

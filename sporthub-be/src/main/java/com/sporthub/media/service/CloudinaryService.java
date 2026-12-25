@@ -1,6 +1,6 @@
 package com.sporthub.media.service;
 
-import com.sporthub.media.dto.response.MediaUploadResponse;
+import com.sporthub.media.dto.MediaUploadResponse;
 import com.sporthub.user.entity.User;
 import com.sporthub.user.repository.UserRepository;
 import org.slf4j.Logger;

@@ -1,6 +1,6 @@
 package com.sporthub.media.controller;
 
-import com.sporthub.media.dto.response.MediaUploadResponse;
+import com.sporthub.media.dto.MediaUploadResponse;
 import com.sporthub.media.service.CloudinaryService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;

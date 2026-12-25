@@ -11,6 +11,8 @@ import com.sporthub.field.entity.SubField;
 import com.sporthub.field.repository.FieldRepository;
 import com.sporthub.field.repository.PricingRuleRepository;
 import com.sporthub.field.repository.SubFieldRepository;
+import com.sporthub.booking.event.BookingConfirmedEvent;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -36,19 +38,22 @@ public class BookingService {
     private final SubFieldRepository subFieldRepository;
     private final PricingRuleRepository pricingRuleRepository;
     private final SlotLockService slotLockService;
+    private final ApplicationEventPublisher eventPublisher;
 
     public BookingService(
             BookingRepository bookingRepository,
             FieldRepository fieldRepository,
             SubFieldRepository subFieldRepository,
             PricingRuleRepository pricingRuleRepository,
-            SlotLockService slotLockService
+            SlotLockService slotLockService,
+            ApplicationEventPublisher eventPublisher
     ) {
         this.bookingRepository = bookingRepository;
         this.fieldRepository = fieldRepository;
         this.subFieldRepository = subFieldRepository;
         this.pricingRuleRepository = pricingRuleRepository;
         this.slotLockService = slotLockService;
+        this.eventPublisher = eventPublisher;
     }
 
     // ===== 1. TẠO ĐƠN, TẠM GIỮ CHỖ 3 PHÚT (BƯỚC 3 -> BƯỚC 4) =====
@@ -186,7 +191,9 @@ public class BookingService {
         booking.setConfirmedAt(now);
         booking.setExpiresAt(null);
 
-        return toResponse(bookingRepository.save(booking), allowPayLater, depositPercent);
+        Booking saved = bookingRepository.save(booking);
+        eventPublisher.publishEvent(new BookingConfirmedEvent(saved.getId()));
+        return toResponse(saved, allowPayLater, depositPercent);
     }
 
     // ===== 3. HỦY GIỮ CHỖ Ở BƯỚC 4 (PENDING -> CANCELLED, NHẢ Ô TRỐNG NGAY) =====
