@@ -12,6 +12,7 @@ import { Link, NavLink, Outlet } from "react-router-dom";
 import { useAuth } from "../hooks/use-auth";
 import { useClickOutside } from "../hooks/use-click-outside";
 import { getInitials } from "../utils/text-utils";
+import NotificationBell from "../components/navigation/notification-bell";
 
 // ===== 1. AVATAR VUÔNG BO GÓC DÙNG CHUNG CHO THẺ & MENU =====
 function SidebarAvatar({ name }) {
@@ -145,125 +146,130 @@ export default function DashboardLayout({
         </nav>
       </div>
 
-      {/* ===== 2.3. THẺ TÀI KHOẢN + MENU BẬT RA (KIỂU SHADCN) ===== */}
+      {/* ===== 2.3. THẺ TÀI KHOẢN + CHUÔNG THÔNG BÁO ===== */}
       <div className="shrink-0 border-t border-white/10 p-3">
-        <div ref={accountMenuRef} className="relative">
-          <button
-            type="button"
-            aria-haspopup="menu"
-            aria-expanded={isAccountOpen}
-            aria-label="Mở menu tài khoản"
-            onClick={() => {
-              if (!isLoggingOut) setIsAccountOpen((prev) => !prev);
-            }}
-            className={`flex h-14 w-full items-center gap-3 rounded-xl px-2.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-champagne/70 cursor-pointer ${
-              isAccountOpen ? "bg-white/10" : "hover:bg-white/5"
-            }`}
-          >
-            <SidebarAvatar name={displayName} />
+        <div className="flex items-center gap-1.5">
+          <div ref={accountMenuRef} className="relative min-w-0 flex-1">
+            <button
+              type="button"
+              aria-haspopup="menu"
+              aria-expanded={isAccountOpen}
+              aria-label="Mở menu tài khoản"
+              onClick={() => {
+                if (!isLoggingOut) setIsAccountOpen((prev) => !prev);
+              }}
+              className={`flex h-14 w-full items-center gap-2.5 rounded-xl px-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-champagne/70 cursor-pointer ${
+                isAccountOpen ? "bg-white/10" : "hover:bg-white/5"
+              }`}
+            >
+              <SidebarAvatar name={displayName} />
 
-            <span className="flex min-w-0 flex-1 flex-col leading-tight">
-              <span className="truncate font-body text-sm font-bold text-white">
-                {displayName}
-              </span>
-              {usernameLabel && (
-                <span className="mt-0.5 truncate font-body text-xs text-soft-green">
-                  {usernameLabel}
+              <span className="flex min-w-0 flex-1 flex-col leading-tight">
+                <span className="truncate font-body text-sm font-bold text-white">
+                  {displayName}
                 </span>
-              )}
-            </span>
+                {usernameLabel && (
+                  <span className="mt-0.5 truncate font-body text-xs text-soft-green">
+                    {usernameLabel}
+                  </span>
+                )}
+              </span>
 
-            <MoreVertical
-              className="size-4 shrink-0 text-white/60"
-              aria-hidden="true"
-            />
-          </button>
+              <MoreVertical
+                className="size-4 shrink-0 text-white/60"
+                aria-hidden="true"
+              />
+            </button>
 
-          {/* Mobile: bật lên trên thẻ | Desktop: bật sang phải sidebar, đáy ngang hàng thẻ */}
-          <div
-            role="menu"
-            className={`absolute inset-x-0 bottom-full z-50 mb-2 origin-bottom transition-all duration-150 lg:inset-x-auto lg:bottom-0 lg:left-full lg:mb-0 lg:ml-3 lg:w-max lg:min-w-[200px] lg:max-w-[260px] lg:origin-bottom-left ${
-              isAccountOpen
-                ? "visible scale-100 opacity-100"
-                : "pointer-events-none invisible scale-95 opacity-0"
-            }`}
-          >
-            <div className="overflow-hidden rounded-2xl border border-emerald/25 bg-pale-green text-ink shadow-[0_16px_40px_rgba(14,36,31,0.28)] divide-y divide-emerald/15">
-              {/* Dòng 1: Thông tin người dùng */}
-              <div className="flex items-center gap-3 bg-mint/45 px-3 py-3">
-                <SidebarAvatar name={displayName} />
-                <div className="min-w-0 leading-tight">
-                  <p className="truncate font-body text-sm font-bold text-forest">
-                    {displayName}
-                  </p>
-                  {usernameLabel && (
-                    <p className="mt-0.5 truncate font-body text-xs text-emerald">
-                      {usernameLabel}
+            {/* Mobile: bật lên trên thẻ | Desktop: bật sang phải sidebar, tránh đè chuông */}
+            <div
+              role="menu"
+              className={`absolute inset-x-0 bottom-full z-50 mb-2 origin-bottom transition-all duration-150 lg:inset-x-auto lg:bottom-0 lg:left-full lg:mb-0 lg:ml-16 lg:w-max lg:min-w-[200px] lg:max-w-[260px] lg:origin-bottom-left ${
+                isAccountOpen
+                  ? "visible scale-100 opacity-100"
+                  : "pointer-events-none invisible scale-95 opacity-0"
+              }`}
+            >
+              <div className="overflow-hidden rounded-2xl border border-emerald/25 bg-pale-green text-ink shadow-[0_16px_40px_rgba(14,36,31,0.28)] divide-y divide-emerald/15">
+                {/* Dòng 1: Thông tin người dùng */}
+                <div className="flex items-center gap-3 bg-mint/45 px-3 py-3">
+                  <SidebarAvatar name={displayName} />
+                  <div className="min-w-0 leading-tight">
+                    <p className="truncate font-body text-sm font-bold text-forest">
+                      {displayName}
                     </p>
-                  )}
+                    {usernameLabel && (
+                      <p className="mt-0.5 truncate font-body text-xs text-emerald">
+                        {usernameLabel}
+                      </p>
+                    )}
+                  </div>
                 </div>
-              </div>
 
-              {/* Dòng 2: Các liên kết */}
-              <div className="space-y-0.5 p-1.5">
-                <Link
-                  to="/profile"
-                  role="menuitem"
-                  onClick={closeAllMenus}
-                  className={`${menuItemClass} text-ink hover:bg-mint/60 hover:text-forest`}
-                >
-                  <User
-                    className="size-4 shrink-0 text-emerald"
-                    aria-hidden="true"
-                  />
-                  <span>Thông tin tài khoản</span>
-                </Link>
+                {/* Dòng 2: Các liên kết */}
+                <div className="space-y-0.5 p-1.5">
+                  <Link
+                    to="/profile"
+                    role="menuitem"
+                    onClick={closeAllMenus}
+                    className={`${menuItemClass} text-ink hover:bg-mint/60 hover:text-forest`}
+                  >
+                    <User
+                      className="size-4 shrink-0 text-emerald"
+                      aria-hidden="true"
+                    />
+                    <span>Thông tin tài khoản</span>
+                  </Link>
 
-                <Link
-                  to="/home"
-                  role="menuitem"
-                  onClick={closeAllMenus}
-                  className={`${menuItemClass} text-ink hover:bg-mint/60 hover:text-forest`}
-                >
-                  <Home
-                    className="size-4 shrink-0 text-emerald"
-                    aria-hidden="true"
-                  />
-                  <span>Về trang chủ</span>
-                </Link>
-              </div>
+                  <Link
+                    to="/home"
+                    role="menuitem"
+                    onClick={closeAllMenus}
+                    className={`${menuItemClass} text-ink hover:bg-mint/60 hover:text-forest`}
+                  >
+                    <Home
+                      className="size-4 shrink-0 text-emerald"
+                      aria-hidden="true"
+                    />
+                    <span>Về trang chủ</span>
+                  </Link>
+                </div>
 
-              {/* Dòng 3: Đăng xuất */}
-              <div className="p-1.5">
-                <button
-                  type="button"
-                  role="menuitem"
-                  disabled={isLoggingOut}
-                  onClick={logout}
-                  className={`${menuItemClass} text-red-600 ${
-                    isLoggingOut
-                      ? "bg-red-50 cursor-not-allowed pointer-events-none"
-                      : "hover:bg-red-50"
-                  }`}
-                >
-                  {isLoggingOut ? (
-                    <>
-                      <Loader2
-                        className="size-4 shrink-0 animate-spin"
-                        aria-hidden="true"
-                      />
-                      <span>Đang đăng xuất...</span>
-                    </>
-                  ) : (
-                    <>
-                      <LogOut className="size-4 shrink-0" aria-hidden="true" />
-                      <span>Đăng xuất</span>
-                    </>
-                  )}
-                </button>
+                {/* Dòng 3: Đăng xuất */}
+                <div className="p-1.5">
+                  <button
+                    type="button"
+                    role="menuitem"
+                    disabled={isLoggingOut}
+                    onClick={logout}
+                    className={`${menuItemClass} text-red-600 ${
+                      isLoggingOut
+                        ? "bg-red-50 cursor-not-allowed pointer-events-none"
+                        : "hover:bg-red-50"
+                    }`}
+                  >
+                    {isLoggingOut ? (
+                      <>
+                        <Loader2
+                          className="size-4 shrink-0 animate-spin"
+                          aria-hidden="true"
+                        />
+                        <span>Đang đăng xuất...</span>
+                      </>
+                    ) : (
+                      <>
+                        <LogOut className="size-4 shrink-0" aria-hidden="true" />
+                        <span>Đăng xuất</span>
+                      </>
+                    )}
+                  </button>
+                </div>
               </div>
             </div>
           </div>
+
+          {/* Nút chuông thông báo đặt sát bên phải dấu ba chấm */}
+          <NotificationBell placement="sidebar-right" />
         </div>
       </div>
     </div>
@@ -271,7 +277,7 @@ export default function DashboardLayout({
 
   return (
     <div className="flex min-h-screen bg-page">
-      {/* Sidebar cố định trên Desktop (z-40 để menu tài khoản đè lên nội dung bên phải) */}
+      {/* Sidebar cố định trên Desktop (z-40 để menu tài khoản & chuông đè lên nội dung bên phải) */}
       <aside className="hidden w-64 shrink-0 lg:sticky lg:top-0 lg:z-40 lg:block lg:h-screen">
         {sidebarContent}
       </aside>

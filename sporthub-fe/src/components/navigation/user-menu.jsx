@@ -3,7 +3,6 @@ import { Link } from "react-router-dom";
 import { useClickOutside } from "../../hooks/use-click-outside";
 import { getInitials } from "../../utils/text-utils";
 import {
-  Bell,
   Building2,
   Calendar,
   ChevronDown,
@@ -13,6 +12,7 @@ import {
   ShieldCheck,
   User,
 } from "lucide-react";
+import NotificationBell from "./notification-bell";
 
 // ===== 1. CÁC HÀM TIỆN ÍCH HỖ TRỢ HIỂN THỊ =====
 function getRoleInfo(role) {
@@ -54,14 +54,7 @@ export default function UserMenu({ user, onLogout, isLoggingOut = false }) {
   return (
     <div className="flex items-center gap-2.5">
       {/* 2.1. Nút Chuông thông báo */}
-      <button
-        type="button"
-        aria-label="Thông báo"
-        className="relative flex size-9 items-center justify-center rounded-full bg-white/5 text-white/85 hover:bg-white/15 hover:text-champagne border border-white/10 transition-all cursor-pointer"
-      >
-        <Bell className="size-4" />
-        <span className="absolute top-1.5 right-1.5 size-2 rounded-full bg-gold ring-2 ring-dark-emerald" />
-      </button>
+      <NotificationBell />
 
       {/* 2.2. Vòng tròn Avatar + Mũi tên + Dropdown (Mở/đóng bằng click hoặc chạm) */}
       <div ref={menuContainerRef} className="relative">

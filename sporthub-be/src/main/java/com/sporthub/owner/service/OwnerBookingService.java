@@ -11,6 +11,8 @@ import com.sporthub.field.repository.PricingRuleRepository;
 import com.sporthub.field.repository.SubFieldRepository;
 import com.sporthub.owner.dto.request.CreateOwnerBookingRequest;
 import com.sporthub.owner.dto.response.OwnerBookingResponse;
+import com.sporthub.field.entity.Field;
+import com.sporthub.notification.service.NotificationService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -31,19 +33,22 @@ public class OwnerBookingService {
     private final PricingRuleRepository pricingRuleRepository;
     private final BookingRepository bookingRepository;
     private final BookingService bookingService;
+    private final NotificationService notificationService;
 
     public OwnerBookingService(
             OwnerAccessService ownerAccessService,
             SubFieldRepository subFieldRepository,
             PricingRuleRepository pricingRuleRepository,
             BookingRepository bookingRepository,
-            BookingService bookingService
+            BookingService bookingService,
+            NotificationService notificationService
     ) {
         this.ownerAccessService = ownerAccessService;
         this.subFieldRepository = subFieldRepository;
         this.pricingRuleRepository = pricingRuleRepository;
         this.bookingRepository = bookingRepository;
         this.bookingService = bookingService;
+        this.notificationService = notificationService;
     }
 
     // ===== 1. LẤY DANH SÁCH ĐƠN ĐẶT CỦA 1 CƠ SỞ =====
@@ -175,13 +180,20 @@ public class OwnerBookingService {
         }
 
         booking.setStatus("CANCELLED");
-        return toResponse(
-                bookingRepository.save(booking), sf.getFieldId(), sf, ScheduleTimeUtils.nowVn().toOffsetDateTime()
+        Booking saved = bookingRepository.save(booking);
+        notificationService.notifyUser(
+                saved.getUserId(),
+                "BOOKING_CANCELLED",
+                "Đơn đặt sân đã bị hủy",
+                "Đơn " + saved.getBookingCode() + " tại " + owned.field().getName()
+                        + " đã bị hủy. Vui lòng liên hệ chủ sân (" + owned.field().getPhone() + ") để biết thêm chi tiết.",
+                "/booking/" + saved.getBookingCode()
         );
+        return toResponse(saved, sf.getFieldId(), sf, ScheduleTimeUtils.nowVn().toOffsetDateTime());
     }
 
     // ===== 5. CÁC HÀM PHỤ TRỢ & CHUYỂN DTO =====
-    private record OwnedBooking(Booking booking, SubField subField) {}
+    private record OwnedBooking(Booking booking, SubField subField, Field field) {}
 
     private OwnedBooking findOwnedBooking(Long ownerId, Long bookingId) {
         ownerAccessService.verifyActiveOwner(ownerId);
@@ -189,8 +201,8 @@ public class OwnerBookingService {
                 .orElseThrow(() -> new NoSuchElementException("Không tìm thấy đơn đặt sân."));
         SubField sf = subFieldRepository.findById(booking.getSubFieldId())
                 .orElseThrow(() -> new NoSuchElementException("Không tìm thấy sân con của đơn đặt."));
-        ownerAccessService.getOwnedFieldOrThrow(ownerId, sf.getFieldId());
-        return new OwnedBooking(booking, sf);
+        Field field = ownerAccessService.getOwnedFieldOrThrow(ownerId, sf.getFieldId());
+        return new OwnedBooking(booking, sf, field);
     }
 
     private boolean matchesStatusFilter(String effectiveStatus, String paymentStatus, String filter) {

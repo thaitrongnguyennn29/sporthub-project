@@ -8,6 +8,7 @@ import com.sporthub.field.repository.FieldRepository;
 import com.sporthub.payment.repository.PaymentTransactionRepository;
 import com.sporthub.user.entity.User;
 import com.sporthub.user.repository.UserRepository;
+import com.sporthub.notification.service.NotificationService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,17 +24,20 @@ public class AdminService {
     private final FieldRepository fieldRepository;
     private final BookingRepository bookingRepository;
     private final PaymentTransactionRepository paymentTransactionRepository;
+    private final NotificationService notificationService;
 
     public AdminService(
             UserRepository userRepository,
             FieldRepository fieldRepository,
             BookingRepository bookingRepository,
-            PaymentTransactionRepository paymentTransactionRepository
+            PaymentTransactionRepository paymentTransactionRepository,
+            NotificationService notificationService
     ) {
         this.userRepository = userRepository;
         this.fieldRepository = fieldRepository;
         this.bookingRepository = bookingRepository;
         this.paymentTransactionRepository = paymentTransactionRepository;
+        this.notificationService = notificationService;
     }
 
     // ===== 1. TỔNG QUAN SỐ LIỆU TOÀN NỀN TẢNG =====
@@ -115,8 +119,22 @@ public class AdminService {
             throw new IllegalArgumentException("Không thể khóa hoặc thay đổi trạng thái tài khoản Quản trị viên.");
         }
 
+        String previousStatus = target.getStatus();
         target.setStatus(newStatus);
-        return toUserResponse(userRepository.save(target));
+        User saved = userRepository.save(target);
+
+        if ("FIELD_OWNER".equals(saved.getRole())
+                && "PENDING_APPROVAL".equals(previousStatus)
+                && "ACTIVE".equals(newStatus)) {
+            notificationService.notifyUser(
+                    saved.getId(),
+                    "OWNER_ACCOUNT_APPROVED",
+                    "Tài khoản Chủ sân đã được duyệt",
+                    "Chào mừng bạn đến với SPORTHUB! Hãy thiết lập thông tin cụm sân đầu tiên để bắt đầu nhận đặt lịch.",
+                    "/owner/onboarding"
+            );
+        }
+        return toUserResponse(saved);
     }
 
     // ===== 4. HÀM PHỤ =====

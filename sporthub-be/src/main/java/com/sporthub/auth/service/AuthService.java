@@ -3,6 +3,7 @@ package com.sporthub.auth.service;
 import com.sporthub.auth.dto.LoginRequest;
 import com.sporthub.auth.dto.LoginResponse;
 import com.sporthub.auth.dto.RegisterRequest;
+import com.sporthub.notification.service.NotificationService;
 import com.sporthub.security.JwtService;
 import com.sporthub.user.dto.UserResponse;
 import com.sporthub.user.entity.User;
@@ -22,15 +23,18 @@ public class AuthService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
+    private final NotificationService notificationService;
 
     public AuthService(
             UserRepository userRepository,
             PasswordEncoder passwordEncoder,
-            JwtService jwtService
+            JwtService jwtService,
+            NotificationService notificationService
     ) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
+        this.notificationService = notificationService;
     }
 
     // ===== 1. XỬ LÝ ĐĂNG KÝ TÀI KHOẢN =====
@@ -73,7 +77,17 @@ public class AuthService {
         user.setStatus(accountStatus);
         user.setCreatedAt(OffsetDateTime.now(ZoneOffset.UTC));
 
-        return userRepository.save(user).getId();
+        User saved = userRepository.save(user);
+        if ("FIELD_OWNER".equals(saved.getRole())) {
+            notificationService.notifyAllAdmins(
+                    "ADMIN_OWNER_PENDING",
+                    "Chủ sân mới chờ duyệt tài khoản",
+                    saved.getFullName() + " (@" + saved.getUsername() + ", SĐT " + saved.getPhone()
+                            + ") vừa đăng ký tài khoản Chủ sân và đang chờ phê duyệt.",
+                    "/admin/users?role=FIELD_OWNER&status=PENDING_APPROVAL"
+            );
+        }
+        return saved.getId();
     }
 
     // ===== 2. XỬ LÝ ĐĂNG NHẬP & PHÁT HÀNH TOKEN =====

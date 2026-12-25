@@ -8,9 +8,11 @@ import com.sporthub.field.repository.FieldRepository;
 import com.sporthub.field.repository.PricingRuleRepository;
 import com.sporthub.field.repository.SubFieldRepository;
 import com.sporthub.field.service.FieldCacheService;
+import com.sporthub.notification.service.NotificationService;
 import com.sporthub.owner.dto.request.SaveFieldRequest;
 import com.sporthub.owner.dto.response.OwnerFieldConfigResponse;
 import com.sporthub.owner.dto.response.OwnerFieldOptionResponse;
+import com.sporthub.user.entity.User;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -28,19 +30,22 @@ public class OwnerFieldService {
     private final SubFieldRepository subFieldRepository;
     private final PricingRuleRepository pricingRuleRepository;
     private final FieldCacheService fieldCacheService;
+    private final NotificationService notificationService;
 
     public OwnerFieldService(
             OwnerAccessService ownerAccessService,
             FieldRepository fieldRepository,
             SubFieldRepository subFieldRepository,
             PricingRuleRepository pricingRuleRepository,
-            FieldCacheService fieldCacheService
+            FieldCacheService fieldCacheService,
+            NotificationService notificationService
     ) {
         this.ownerAccessService = ownerAccessService;
         this.fieldRepository = fieldRepository;
         this.subFieldRepository = subFieldRepository;
         this.pricingRuleRepository = pricingRuleRepository;
         this.fieldCacheService = fieldCacheService;
+        this.notificationService = notificationService;
     }
 
     // ===== 1. LẤY DANH SÁCH CƠ SỞ CHO BỘ CHUYỂN CƠ SỞ (FIELD SWITCHER) =====
@@ -93,7 +98,7 @@ public class OwnerFieldService {
     // ===== 3. TẠO CƠ SỞ ĐẦU TIÊN (CHỈ MỞ KHI CHỦ SÂN ĐANG CÓ 0 CƠ SỞ; CƠ SỞ 2+ DO ADMIN CẤP) =====
     @Transactional
     public OwnerFieldConfigResponse createFirstField(Long ownerId, SaveFieldRequest request) {
-        ownerAccessService.verifyActiveOwner(ownerId);
+        User owner = ownerAccessService.verifyActiveOwner(ownerId);
 
         if (fieldRepository.countByOwnerId(ownerId) > 0) {
             throw new IllegalStateException(
@@ -108,7 +113,16 @@ public class OwnerFieldService {
         field.setReviewsCount(0);
         field.setStatus("PENDING_APPROVAL");
 
-        return buildFieldConfig(fieldRepository.save(field));
+        Field saved = fieldRepository.save(field);
+        notificationService.notifyAllAdmins(
+                "ADMIN_FIELD_PENDING",
+                "Cụm sân mới chờ duyệt hiển thị",
+                "Chủ sân " + owner.getFullName() + " vừa tạo cụm sân \"" + saved.getName()
+                        + "\" (" + saved.getWard() + ") đang chờ phê duyệt.",
+                "/admin/fields?status=PENDING_APPROVAL"
+        );
+
+        return buildFieldConfig(saved);
     }
 
     // ===== 4. CẬP NHẬT THÔNG TIN CƠ SỞ (GIỮ NGUYÊN status CỦA ADMIN + XÓA CACHE REDIS) =====

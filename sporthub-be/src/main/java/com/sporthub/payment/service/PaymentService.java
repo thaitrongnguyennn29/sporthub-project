@@ -2,6 +2,7 @@ package com.sporthub.payment.service;
 
 import com.sporthub.booking.entity.Booking;
 import com.sporthub.booking.repository.BookingRepository;
+import com.sporthub.notification.service.NotificationService;
 import com.sporthub.payment.dto.PaymentWebhookRequest;
 import com.sporthub.payment.dto.PaymentWebhookResponse;
 import com.sporthub.payment.entity.PaymentTransaction;
@@ -33,17 +34,20 @@ public class PaymentService {
     private final BookingRepository bookingRepository;
     private final PaymentTransactionRepository paymentTransactionRepository;
     private final ApplicationEventPublisher eventPublisher;
+    private final NotificationService notificationService;
     private final String webhookSecret;
 
     public PaymentService(
             BookingRepository bookingRepository,
             PaymentTransactionRepository paymentTransactionRepository,
             ApplicationEventPublisher eventPublisher,
+            NotificationService notificationService,
             @Value("${app.payment.webhook-secret}") String webhookSecret
     ) {
         this.bookingRepository = bookingRepository;
         this.paymentTransactionRepository = paymentTransactionRepository;
         this.eventPublisher = eventPublisher;
+        this.notificationService = notificationService;
         this.webhookSecret = webhookSecret;
     }
 
@@ -75,6 +79,11 @@ public class PaymentService {
 
         if (bookingOpt.isEmpty()) {
             saveTransaction(null, bookingCode, transactionRef, receivedAmount, rawContent, "BOOKING_NOT_FOUND", now);
+            notifyAbnormalTransaction(
+                    "Giao dịch chuyển khoản sai mã đơn",
+                    "Giao dịch " + transactionRef + " (" + formatVnd(receivedAmount)
+                            + ") không khớp mã đơn đặt sân nào."
+            );
             return new PaymentWebhookResponse(
                     "BOOKING_NOT_FOUND",
                     "Đã lưu giao dịch nhưng không tìm thấy đơn đặt sân khớp với nội dung chuyển khoản.",
@@ -94,6 +103,12 @@ public class PaymentService {
 
         if (!"PENDING".equals(booking.getStatus())) {
             saveTransaction(booking.getId(), booking.getBookingCode(), transactionRef, receivedAmount, rawContent, "BOOKING_NOT_PENDING", now);
+            notifyAbnormalTransaction(
+                    "Giao dịch vào đơn đã đóng / hết hạn",
+                    "Giao dịch " + transactionRef + " (" + formatVnd(receivedAmount)
+                            + ") cho đơn " + booking.getBookingCode()
+                            + " nhưng đơn đang ở trạng thái " + booking.getStatus() + "."
+            );
             return new PaymentWebhookResponse(
                     "BOOKING_NOT_PENDING",
                     "Đã lưu giao dịch đối soát, nhưng đơn không còn ở trạng thái chờ thanh toán.",
@@ -104,6 +119,12 @@ public class PaymentService {
         // 1.5. Đối soát số tiền thực nhận với tiền cọc tối thiểu
         if (receivedAmount < booking.getDepositAmount()) {
             saveTransaction(booking.getId(), booking.getBookingCode(), transactionRef, receivedAmount, rawContent, "INSUFFICIENT_AMOUNT", now);
+            notifyAbnormalTransaction(
+                    "Giao dịch chuyển khoản thiếu tiền cọc",
+                    "Giao dịch " + transactionRef + " của đơn " + booking.getBookingCode()
+                            + " nhận " + formatVnd(receivedAmount) + ", chưa đủ cọc "
+                            + formatVnd(booking.getDepositAmount()) + "."
+            );
             return new PaymentWebhookResponse(
                     "INSUFFICIENT_AMOUNT",
                     "Số tiền chuyển khoản chưa đủ tiền cọc tối thiểu (" + booking.getDepositAmount() + "đ).",
@@ -130,6 +151,13 @@ public class PaymentService {
         eventPublisher.publishEvent(new BookingConfirmedEvent(booking.getId()));
 
         int overpaidAmount = receivedAmount - booking.getTotalAmount();
+        if (overpaidAmount > 0) {
+            notifyAbnormalTransaction(
+                    "Khách chuyển khoản dư tiền",
+                    "Đơn " + booking.getBookingCode() + " đã chốt nhưng giao dịch " + transactionRef
+                            + " chuyển dư " + formatVnd(overpaidAmount) + ", cần đối soát hoàn lại."
+            );
+        }
         String message = overpaidAmount > 0
                 ? "Xác nhận thanh toán QR thành công (khách chuyển dư " + overpaidAmount + "đ, cần đối soát hoàn lại)."
                 : "Xác nhận thanh toán QR và chốt đơn thành công.";
@@ -164,6 +192,19 @@ public class PaymentService {
             return matcher.group().toUpperCase();
         }
         return null;
+    }
+
+    private void notifyAbnormalTransaction(String title, String message) {
+        notificationService.notifyAllAdmins(
+                "ADMIN_TX_ABNORMAL",
+                title,
+                message,
+                "/admin/transactions?status=ABNORMAL"
+        );
+    }
+
+    private String formatVnd(int amount) {
+        return String.format("%,dđ", amount).replace(',', '.');
     }
 
     private void saveTransaction(

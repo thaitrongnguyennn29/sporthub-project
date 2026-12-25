@@ -20,6 +20,7 @@ import com.sporthub.field.service.FieldService;
 import com.sporthub.owner.service.OwnerFieldService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import com.sporthub.notification.service.NotificationService;
 
 import java.util.ArrayList;
 import java.math.BigDecimal;
@@ -41,6 +42,7 @@ public class AdminResourceService {
     private final BookingRepository bookingRepository;
     private final PaymentTransactionRepository paymentTransactionRepository;
     private final FieldCacheService fieldCacheService;
+    private final NotificationService notificationService;
 
     public AdminResourceService(
             AdminService adminService,
@@ -50,7 +52,8 @@ public class AdminResourceService {
             UserRepository userRepository,
             BookingRepository bookingRepository,
             PaymentTransactionRepository paymentTransactionRepository,
-            FieldCacheService fieldCacheService
+            FieldCacheService fieldCacheService,
+            NotificationService notificationService
     ) {
         this.adminService = adminService;
         this.fieldRepository = fieldRepository;
@@ -60,6 +63,7 @@ public class AdminResourceService {
         this.bookingRepository = bookingRepository;
         this.paymentTransactionRepository = paymentTransactionRepository;
         this.fieldCacheService = fieldCacheService;
+        this.notificationService = notificationService;
     }
 
     // ===== 1. LẤY DANH SÁCH TOÀN BỘ CỤM SÂN KÈM CHỦ SÂN & THỐNG KÊ (ƯU TIÊN CHỜ DUYỆT LÊN ĐẦU) =====
@@ -160,11 +164,40 @@ public class AdminResourceService {
             }
         }
 
+        String previousStatus = field.getStatus();
         field.setStatus(cleanStatus);
         Field saved = fieldRepository.save(field);
 
         // Xóa cache sân nổi bật & danh sách phường trên Redis để trang công khai cập nhật ngay
         fieldCacheService.evictAll();
+
+        if (!previousStatus.equals(cleanStatus)) {
+            if ("ACTIVE".equals(cleanStatus) && "PENDING_APPROVAL".equals(previousStatus)) {
+                notificationService.notifyUser(
+                        saved.getOwnerId(),
+                        "OWNER_FIELD_APPROVED",
+                        "Cụm sân đã được duyệt hiển thị",
+                        "Cụm sân \"" + saved.getName() + "\" đã được Quản trị viên duyệt và mở đặt lịch công khai.",
+                        "/owner/field"
+                );
+            } else if ("ACTIVE".equals(cleanStatus)) {
+                notificationService.notifyUser(
+                        saved.getOwnerId(),
+                        "OWNER_FIELD_REOPENED",
+                        "Cụm sân đã được mở hiển thị lại",
+                        "Cụm sân \"" + saved.getName() + "\" đã được Quản trị viên mở hiển thị lại trên SPORTHUB.",
+                        "/owner/field"
+                );
+            } else {
+                notificationService.notifyUser(
+                        saved.getOwnerId(),
+                        "OWNER_FIELD_HIDDEN",
+                        "Cụm sân đang tạm ẩn",
+                        "Cụm sân \"" + saved.getName() + "\" đã bị Quản trị viên tạm ẩn khỏi trang tìm kiếm.",
+                        "/owner/field"
+                );
+            }
+        }
 
         User owner = userRepository.findById(saved.getOwnerId()).orElse(null);
         int totalSub = 0;
@@ -211,6 +244,14 @@ public class AdminResourceService {
         field.setStatus("PENDING_APPROVAL");
 
         Field saved = fieldRepository.save(field);
+        notificationService.notifyUser(
+                owner.getId(),
+                "OWNER_FIELD_GRANTED",
+                "Đã được cấp thêm cơ sở mới",
+                "Quản trị viên đã cấp khung cơ sở \"" + saved.getName()
+                        + "\". Vui lòng cấu hình sân con và bảng giá để chờ duyệt.",
+                "/owner/field"
+        );
         return toFieldResponse(saved, owner, 0, 0, 0L);
     }
 
