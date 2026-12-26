@@ -80,3 +80,13 @@ jobs:
         uses: SonarSource/sonarqube-scan-action@v5
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+  # ===== 4. KIỂM CHỨNG ĐÓNG GÓI DOCKER BACKEND =====
+  docker-build:
+    name: Backend Docker Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Tải mã nguồn
+        uses: actions/checkout@v4
+
+      - name: Kiểm tra đóng gói Docker image Backend
+        run: docker build -t sporthub-be:ci ./sporthub-be
