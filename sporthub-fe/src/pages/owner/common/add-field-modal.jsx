@@ -137,7 +137,7 @@ export default function AddFieldModal({ isOpen, onClose, onSuccess }) {
         senderName: user?.fullName || "Chủ sân",
         senderPhone: user?.phone || cleanPhone,
         senderEmail: user?.email || null,
-        subject: `Yêu cầu mở thêm sân: ${cleanName}`,
+        subject: `Yêu cầu mở thêm sân: ${cleanName}`.slice(0, 160),
         content: contentText,
         newField: {
           name: cleanName,

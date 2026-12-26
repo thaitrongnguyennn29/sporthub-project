@@ -12,12 +12,8 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
 
-import java.time.format.DateTimeFormatter;
-
 @Component
 public class BookingNotificationListener {
-
-    private static final DateTimeFormatter VN_DATE_FORMAT = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
     private final BookingRepository bookingRepository;
     private final SubFieldRepository subFieldRepository;
@@ -48,7 +44,7 @@ public class BookingNotificationListener {
         Field field = fieldRepository.findById(subField.getFieldId()).orElse(null);
         if (field == null) return;
 
-        String playDate = booking.getBookingDate().format(VN_DATE_FORMAT);
+        String playDate = ScheduleTimeUtils.formatDate(booking.getBookingDate());
         String timeRange = ScheduleTimeUtils.formatTime(booking.getStartTime())
                 + "–" + ScheduleTimeUtils.formatTime(booking.getEndTime());
 

@@ -18,13 +18,11 @@ import org.springframework.transaction.event.TransactionalEventListener;
 import org.springframework.web.util.HtmlUtils;
 
 import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
 
 @Component
 public class BookingMailListener {
 
     private static final Logger log = LoggerFactory.getLogger(BookingMailListener.class);
-    private static final DateTimeFormatter VN_DATE_FORMAT = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
     private final BookingRepository bookingRepository;
     private final SubFieldRepository subFieldRepository;
@@ -207,7 +205,7 @@ public class BookingMailListener {
             case SATURDAY -> "Thứ 7";
             case SUNDAY -> "Chủ nhật";
         };
-        return weekday + ", " + date.format(VN_DATE_FORMAT);
+        return weekday + ", " + ScheduleTimeUtils.formatDate(date);
     }
 
     private String escape(String value) {

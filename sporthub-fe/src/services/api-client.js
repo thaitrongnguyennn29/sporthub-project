@@ -1,6 +1,7 @@
 // ===== LỚP GỌI API DÙNG CHUNG (DỰA TRÊN FETCH BẢN ĐỊA) =====
 // Đọc Base URL từ biến môi trường Vite, mặc định là "/api" để đi qua Vite dev proxy
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || "/api").replace(/\/+$/, "");
+export const AUTH_TOKEN_KEY = "sporthub_token";
 
 /**
  * Chuẩn hóa URL để tránh lặp prefix hoặc lỗi thừa dấu gạch chéo
@@ -77,7 +78,7 @@ export async function apiClient(endpoint, options = {}) {
   }
 
   // 2. Tự động gắn token xác thực Bearer (ưu tiên token truyền vào, sau đó tới localStorage)
-  const authToken = token || (!skipAuth ? localStorage.getItem("sporthub_token") : null);
+  const authToken = token || (!skipAuth ? localStorage.getItem(AUTH_TOKEN_KEY) : null);
   if (authToken && !requestHeaders["Authorization"]) {
     requestHeaders["Authorization"] = `Bearer ${authToken}`;
   }

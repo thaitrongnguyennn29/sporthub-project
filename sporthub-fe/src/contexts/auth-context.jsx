@@ -1,14 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { AUTH_TOKEN_KEY } from "../services/api-client";
 import { loginUser, getCurrentUser } from "../services/auth-api";
 import { AuthContext } from "../hooks/use-auth";
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
-  const [token, setToken] = useState(() => localStorage.getItem("sporthub_token"));
+  const [token, setToken] = useState(() => localStorage.getItem(AUTH_TOKEN_KEY));
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [authNotice, setAuthNotice] = useState("");
-  const [isLoading, setIsLoading] = useState(() => Boolean(localStorage.getItem("sporthub_token")));
+  const [isLoading, setIsLoading] = useState(() => Boolean(localStorage.getItem(AUTH_TOKEN_KEY)));
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const logoutTimerRef = useRef(null);
   const pendingRedirectRef = useRef(null);
@@ -19,15 +20,19 @@ export function AuthProvider({ children }) {
     userRef.current = user;
   }, [user]);
 
+  const clearSession = useCallback(() => {
+    localStorage.removeItem(AUTH_TOKEN_KEY);
+    setToken(null);
+    setUser(null);
+  }, []);
+
   // Tự xử lý khi JWT hết hạn giữa phiên làm việc (API có Bearer token trả về 401)
   useEffect(() => {
     const handleUnauthorized = () => {
       if (!userRef.current) return;
       userRef.current = null;
       const currentPath = `${window.location.pathname}${window.location.search}${window.location.hash}`;
-      localStorage.removeItem("sporthub_token");
-      setToken(null);
-      setUser(null);
+      clearSession();
       pendingRedirectRef.current = currentPath;
       setAuthNotice("Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại.");
       setIsAuthModalOpen(true);
@@ -43,7 +48,7 @@ export function AuthProvider({ children }) {
 
     window.addEventListener("sporthub:unauthorized", handleUnauthorized);
     return () => window.removeEventListener("sporthub:unauthorized", handleUnauthorized);
-  }, [navigate]);
+  }, [clearSession, navigate]);
 
   // Dọn timer nếu AuthProvider bị unmount giữa chừng
   useEffect(() => {
@@ -60,18 +65,16 @@ export function AuthProvider({ children }) {
     logoutTimerRef.current = setTimeout(() => {
       logoutTimerRef.current = null;
       pendingRedirectRef.current = null;
-      localStorage.removeItem("sporthub_token");
+      clearSession();
       navigate("/home", { replace: true });
-      setToken(null);
-      setUser(null);
       setAuthNotice("");
       setIsLoggingOut(false);
     }, 1000);
-  }, [navigate]);
+  }, [clearSession, navigate]);
 
   // Tự động khôi phục phiên đăng nhập 1 lần khi F5 hoặc mở lại trình duyệt
   useEffect(() => {
-    const savedToken = localStorage.getItem("sporthub_token");
+    const savedToken = localStorage.getItem(AUTH_TOKEN_KEY);
     if (!savedToken) return;
 
     let isCancelled = false;
@@ -82,16 +85,11 @@ export function AuthProvider({ children }) {
         if (userData) {
           setUser(userData);
         } else {
-          localStorage.removeItem("sporthub_token");
-          setToken(null);
-          setUser(null);
+          clearSession();
         }
       })
       .catch(() => {
-        if (isCancelled) return;
-        localStorage.removeItem("sporthub_token");
-        setToken(null);
-        setUser(null);
+        if (!isCancelled) clearSession();
       })
       .finally(() => {
         if (!isCancelled) setIsLoading(false);
@@ -100,11 +98,11 @@ export function AuthProvider({ children }) {
     return () => {
       isCancelled = true;
     };
-  }, []);
+  }, [clearSession]);
 
   const login = async (account, password) => {
     const result = await loginUser({ account, password });
-    localStorage.setItem("sporthub_token", result.token);
+    localStorage.setItem(AUTH_TOKEN_KEY, result.token);
     setToken(result.token);
     setUser(result.user);
     setAuthNotice("");

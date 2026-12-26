@@ -9,9 +9,7 @@ import { createSupportTicket } from "../../../services/support-api";
 // ===== SECTION 6: KẾT NỐI & HỢP TÁC =====
 export default function ContactSection() {
   const { user } = useAuth();
-  const [category, setCategory] = useState(() =>
-    user?.role === "FIELD_OWNER" ? "OWNER_PARTNER" : "GENERAL"
-  );
+  const [categoryDraft, setCategoryDraft] = useState(null);
   const [draft, setDraft] = useState({
     senderName: null,
     senderPhone: null,
@@ -22,6 +20,7 @@ export default function ContactSection() {
   const [submitError, setSubmitError] = useState("");
   const [toastMessage, setToastMessage] = useState("");
 
+  const category = categoryDraft ?? (user?.role === "FIELD_OWNER" ? "OWNER_PARTNER" : "GENERAL");
   const isPartner = category === "OWNER_PARTNER";
   const senderName = draft.senderName ?? user?.fullName ?? "";
   const senderPhone = draft.senderPhone ?? user?.phone ?? "";
@@ -33,7 +32,7 @@ export default function ContactSection() {
   };
 
   const selectCategory = (nextCategory) => {
-    setCategory(nextCategory);
+    setCategoryDraft(nextCategory);
     if (submitError) setSubmitError("");
   };
 

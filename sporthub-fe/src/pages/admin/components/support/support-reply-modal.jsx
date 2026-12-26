@@ -25,6 +25,19 @@ function getDeliveryHint(hasAccount, hasEmail) {
   return "Phản hồi sẽ được gửi tới hộp thư email người gửi đã để lại.";
 }
 
+function ActionButton({ loading = false, loadingLabel, icon: Icon, label, ...buttonProps }) {
+  return (
+    <Button size="sm" {...buttonProps}>
+      {loading ? (
+        <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
+      ) : (
+        <Icon className="size-3.5" aria-hidden="true" />
+      )}
+      <span>{loading ? loadingLabel : label}</span>
+    </Button>
+  );
+}
+
 // ===== HỘP THOẠI XEM CHI TIẾT, PHẢN HỒI & DUYỆT CẤP SÂN MỚI =====
 export default function SupportReplyModal({
   isOpen = false,
@@ -54,6 +67,138 @@ export default function SupportReplyModal({
     e.preventDefault();
     if (isSubmitting || !ticket) return;
     onSubmitReply(canSendDirectReply ? replyValue : "");
+  };
+
+  // ===== 1. KHỐI NHẬP PHẢN HỒI / LÝ DO TỪ CHỐI THEO 3 CHẾ ĐỘ (EARLY RETURN) =====
+  const renderReplySection = () => {
+    if (hasNewField) {
+      if (isOpenStatus) {
+        return (
+          <div className="space-y-1.5">
+            <FormInput
+              id="admin-support-reject-reason"
+              label="Lý do từ chối (chỉ nhập khi không duyệt cấp sân)"
+              rows={2}
+              showOptional={false}
+              disabled={isSubmitting}
+              value={replyValue}
+              onChange={(e) => setReplyDraft(e.target.value)}
+              placeholder="Nếu đồng ý mở sân, bấm trực tiếp nút Duyệt cấp sân bên dưới..."
+            />
+            <p className="font-body text-xs text-ink-muted">
+              Khi bấm Duyệt cấp sân, hệ thống tự tạo sân ở trạng thái Chờ duyệt để Chủ sân thiết lập sân con &amp; bảng giá.
+            </p>
+          </div>
+        );
+      }
+
+      if (!ticket.adminReply) return null;
+      return (
+        <div className="rounded-xl border border-light-green bg-white px-3.5 py-2.5">
+          <p className="font-body text-xs font-bold text-forest">Kết quả đã xử lý</p>
+          <p className="mt-1 font-body text-xs leading-relaxed text-ink whitespace-pre-line">
+            {ticket.adminReply}
+          </p>
+        </div>
+      );
+    }
+
+    if (canSendDirectReply) {
+      return (
+        <div className="space-y-1.5">
+          <FormInput
+            id="admin-support-reply-input"
+            label={isOpenStatus ? "Nội dung phản hồi" : "Nội dung đã phản hồi"}
+            rows={4}
+            showOptional={false}
+            disabled={isSubmitting}
+            value={replyValue}
+            onChange={(e) => setReplyDraft(e.target.value)}
+            placeholder="Nhập câu trả lời... (hoặc để trống và bấm Đã xử lý qua ĐT nếu bạn đã trao đổi trực tiếp qua điện thoại)."
+          />
+          <p className="font-body text-xs text-ink-muted">
+            {getDeliveryHint(hasAccount, hasEmail)}
+          </p>
+        </div>
+      );
+    }
+
+    return (
+      <div className="flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50/70 px-3.5 py-3 font-body text-xs leading-relaxed text-forest">
+        <PhoneCall className="mt-0.5 size-4 shrink-0 text-amber-700" aria-hidden="true" />
+        <span>
+          Người gửi chưa có tài khoản và không để lại email. Vui lòng trao đổi trực tiếp qua số{" "}
+          <strong className="tabular-nums">{ticket.senderPhone}</strong>, sau đó xác nhận đã xử lý.
+        </span>
+      </div>
+    );
+  };
+
+  // ===== 2. THANH NÚT HÀNH ĐỘNG THEO 3 CHẾ ĐỘ (EARLY RETURN) =====
+  const renderFooterActions = () => {
+    if (hasNewField) {
+      if (!isOpenStatus) return null;
+      return (
+        <>
+          <ActionButton
+            type="submit"
+            variant="dangerSoft"
+            disabled={isSubmitting || !replyValue.trim()}
+            loading={isReplying}
+            loadingLabel="Đang từ chối..."
+            icon={XCircle}
+            label="Từ chối yêu cầu"
+          />
+          <ActionButton
+            type="button"
+            variant="primary"
+            disabled={isSubmitting}
+            onClick={onApproveField}
+            loading={isApproving}
+            loadingLabel="Đang cấp sân..."
+            icon={CheckCircle2}
+            label="Duyệt cấp sân"
+          />
+        </>
+      );
+    }
+
+    if (canSendDirectReply) {
+      return (
+        <>
+          {isOpenStatus && (
+            <ActionButton
+              type="button"
+              variant="successOutline"
+              disabled={isSubmitting}
+              onClick={() => onSubmitReply("")}
+              icon={CheckCircle2}
+              label="Đã xử lý qua ĐT"
+            />
+          )}
+          <ActionButton
+            type="submit"
+            disabled={isSubmitting || !replyValue.trim()}
+            loading={isReplying}
+            loadingLabel="Đang gửi..."
+            icon={Send}
+            label={isOpenStatus ? "Gửi phản hồi" : "Cập nhật phản hồi"}
+          />
+        </>
+      );
+    }
+
+    if (!isOpenStatus) return null;
+    return (
+      <ActionButton
+        type="submit"
+        disabled={isSubmitting}
+        loading={isReplying}
+        loadingLabel="Đang lưu..."
+        icon={CheckCircle2}
+        label="Đánh dấu đã xử lý"
+      />
+    );
   };
 
   return (
@@ -141,58 +286,7 @@ export default function SupportReplyModal({
           )}
 
           {/* Khối 3: Ô phản hồi / kết quả xử lý */}
-          {hasNewField ? (
-            isOpenStatus ? (
-              <div className="space-y-1.5">
-                <FormInput
-                  id="admin-support-reject-reason"
-                  label="Lý do từ chối (chỉ nhập khi không duyệt cấp sân)"
-                  rows={2}
-                  showOptional={false}
-                  disabled={isSubmitting}
-                  value={replyValue}
-                  onChange={(e) => setReplyDraft(e.target.value)}
-                  placeholder="Nếu đồng ý mở sân, bấm trực tiếp nút Duyệt cấp sân bên dưới..."
-                />
-                <p className="font-body text-xs text-ink-muted">
-                  Khi bấm Duyệt cấp sân, hệ thống tự tạo sân ở trạng thái Chờ duyệt để Chủ sân thiết lập sân con & bảng giá.
-                </p>
-              </div>
-            ) : (
-              ticket.adminReply && (
-                <div className="rounded-xl border border-light-green bg-white px-3.5 py-2.5">
-                  <p className="font-body text-xs font-bold text-forest">Kết quả đã xử lý</p>
-                  <p className="mt-1 font-body text-xs leading-relaxed text-ink whitespace-pre-line">
-                    {ticket.adminReply}
-                  </p>
-                </div>
-              )
-            )
-          ) : canSendDirectReply ? (
-            <div className="space-y-1.5">
-              <FormInput
-                id="admin-support-reply-input"
-                label={isOpenStatus ? "Nội dung phản hồi" : "Nội dung đã phản hồi"}
-                rows={4}
-                showOptional={false}
-                disabled={isSubmitting}
-                value={replyValue}
-                onChange={(e) => setReplyDraft(e.target.value)}
-                placeholder="Nhập câu trả lời... (hoặc để trống và bấm Đã xử lý qua ĐT nếu bạn đã trao đổi trực tiếp qua điện thoại)."
-              />
-              <p className="font-body text-xs text-ink-muted">
-                {getDeliveryHint(hasAccount, hasEmail)}
-              </p>
-            </div>
-          ) : (
-            <div className="flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50/70 px-3.5 py-3 font-body text-xs leading-relaxed text-forest">
-              <PhoneCall className="mt-0.5 size-4 shrink-0 text-amber-700" aria-hidden="true" />
-              <span>
-                Người gửi chưa có tài khoản và không để lại email. Vui lòng trao đổi trực tiếp qua số{" "}
-                <strong className="tabular-nums">{ticket.senderPhone}</strong>, sau đó xác nhận đã xử lý.
-              </span>
-            </div>
-          )}
+          {renderReplySection()}
 
           {!isOpenStatus && ticket.resolvedAt && (
             <p className="font-body text-xs text-ink-muted tabular-nums">
@@ -219,95 +313,7 @@ export default function SupportReplyModal({
             >
               Đóng
             </Button>
-
-            {hasNewField ? (
-              isOpenStatus && (
-                <>
-                  <Button
-                    type="submit"
-                    variant="dangerSoft"
-                    size="sm"
-                    disabled={isSubmitting || !replyValue.trim()}
-                  >
-                    {isReplying ? (
-                      <>
-                        <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
-                        <span>Đang từ chối...</span>
-                      </>
-                    ) : (
-                      <>
-                        <XCircle className="size-3.5" aria-hidden="true" />
-                        <span>Từ chối yêu cầu</span>
-                      </>
-                    )}
-                  </Button>
-
-                  <Button
-                    type="button"
-                    variant="primary"
-                    size="sm"
-                    disabled={isSubmitting}
-                    onClick={onApproveField}
-                  >
-                    {isApproving ? (
-                      <>
-                        <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
-                        <span>Đang cấp sân...</span>
-                      </>
-                    ) : (
-                      <>
-                        <CheckCircle2 className="size-3.5" aria-hidden="true" />
-                        <span>Duyệt cấp sân</span>
-                      </>
-                    )}
-                  </Button>
-                </>
-              )
-            ) : canSendDirectReply ? (
-              <>
-                {isOpenStatus && (
-                  <Button
-                    type="button"
-                    variant="successOutline"
-                    size="sm"
-                    disabled={isSubmitting}
-                    onClick={() => onSubmitReply("")}
-                  >
-                    <CheckCircle2 className="size-3.5" aria-hidden="true" />
-                    <span>Đã xử lý qua ĐT</span>
-                  </Button>
-                )}
-                <Button type="submit" size="sm" disabled={isSubmitting || !replyValue.trim()}>
-                  {isReplying ? (
-                    <>
-                      <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
-                      <span>Đang gửi...</span>
-                    </>
-                  ) : (
-                    <>
-                      <Send className="size-3.5" aria-hidden="true" />
-                      <span>{isOpenStatus ? "Gửi phản hồi" : "Cập nhật phản hồi"}</span>
-                    </>
-                  )}
-                </Button>
-              </>
-            ) : (
-              isOpenStatus && (
-                <Button type="submit" size="sm" disabled={isSubmitting}>
-                  {isReplying ? (
-                    <>
-                      <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
-                      <span>Đang lưu...</span>
-                    </>
-                  ) : (
-                    <>
-                      <CheckCircle2 className="size-3.5" aria-hidden="true" />
-                      <span>Đánh dấu đã xử lý</span>
-                    </>
-                  )}
-                </Button>
-              )
-            )}
+            {renderFooterActions()}
           </div>
         </form>
       )}

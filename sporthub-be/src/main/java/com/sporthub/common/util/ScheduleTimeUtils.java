@@ -11,6 +11,7 @@ public final class ScheduleTimeUtils {
 
     public static final ZoneId VN_ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
     public static final DateTimeFormatter TIME_FORMATTER = DateTimeFormatter.ofPattern("HH:mm");
+    public static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
     private ScheduleTimeUtils() {}
 
@@ -33,6 +34,10 @@ public final class ScheduleTimeUtils {
 
     public static String formatTime(LocalTime time) {
         return time == null ? "" : time.format(TIME_FORMATTER);
+    }
+
+    public static String formatDate(LocalDate date) {
+        return date == null ? "" : date.format(DATE_FORMATTER);
     }
 
     public static LocalTime parseTime(String timeText) {

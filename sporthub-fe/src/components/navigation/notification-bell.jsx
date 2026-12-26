@@ -28,6 +28,28 @@ const SUPPORT_TYPES = new Set([
   "OWNER_FIELD_GRANTED",
 ]);
 
+const EMPTY_MESSAGE_BY_TAB = {
+  ALL: "Chưa có thông báo nào",
+  UNREAD: "Không có thông báo chưa đọc",
+  SUPPORT: "Chưa có thông báo hỗ trợ nào",
+};
+
+const DANGER_META = { Icon: XCircle, iconClass: "border-red-200 bg-red-50 text-red-600" };
+const PENDING_META = { Icon: Clock, iconClass: "border-amber-200 bg-amber-50 text-amber-700" };
+const POSITIVE_META = { Icon: CalendarCheck2, iconClass: "border-emerald/20 bg-pale-green text-emerald" };
+const DEFAULT_META = { Icon: Bell, iconClass: "border-light-green bg-page text-forest" };
+
+const NOTIFICATION_META = {
+  BOOKING_CANCELLED: DANGER_META,
+  OWNER_FIELD_HIDDEN: DANGER_META,
+  SUPPORT_FIELD_REJECTED: DANGER_META,
+  ADMIN_TX_ABNORMAL: { Icon: AlertTriangle, iconClass: "border-red-200 bg-red-50 text-red-600" },
+  ADMIN_OWNER_PENDING: PENDING_META,
+  ADMIN_FIELD_PENDING: PENDING_META,
+  ADMIN_SUPPORT_NEW: { Icon: MessageSquareText, iconClass: "border-amber-200 bg-amber-50 text-amber-700" },
+  SUPPORT_REPLIED: { Icon: MessageSquareText, iconClass: "border-emerald/20 bg-pale-green text-emerald" },
+};
+
 // ===== 1. ĐỊNH DẠNG GIỜ & ICON THEO LOẠI THÔNG BÁO =====
 function formatNotificationTime(isoString) {
   if (!isoString) return "";
@@ -38,29 +60,9 @@ function formatNotificationTime(isoString) {
 }
 
 function getNotificationMeta(type) {
-  if (
-    type === "BOOKING_CANCELLED" ||
-    type === "OWNER_FIELD_HIDDEN" ||
-    type === "SUPPORT_FIELD_REJECTED"
-  ) {
-    return { Icon: XCircle, iconClass: "border-red-200 bg-red-50 text-red-600" };
-  }
-  if (type === "ADMIN_TX_ABNORMAL") {
-    return { Icon: AlertTriangle, iconClass: "border-red-200 bg-red-50 text-red-600" };
-  }
-  if (type === "ADMIN_OWNER_PENDING" || type === "ADMIN_FIELD_PENDING") {
-    return { Icon: Clock, iconClass: "border-amber-200 bg-amber-50 text-amber-700" };
-  }
-  if (type === "ADMIN_SUPPORT_NEW") {
-    return { Icon: MessageSquareText, iconClass: "border-amber-200 bg-amber-50 text-amber-700" };
-  }
-  if (type === "SUPPORT_REPLIED") {
-    return { Icon: MessageSquareText, iconClass: "border-emerald/20 bg-pale-green text-emerald" };
-  }
-  if (type?.startsWith("BOOKING_") || type?.startsWith("OWNER_")) {
-    return { Icon: CalendarCheck2, iconClass: "border-emerald/20 bg-pale-green text-emerald" };
-  }
-  return { Icon: Bell, iconClass: "border-light-green bg-page text-forest" };
+  if (NOTIFICATION_META[type]) return NOTIFICATION_META[type];
+  if (type?.startsWith("BOOKING_") || type?.startsWith("OWNER_")) return POSITIVE_META;
+  return DEFAULT_META;
 }
 
 // ===== 2. COMPONENT CHUÔNG THÔNG BÁO DÙNG CHUNG (NAVBAR & DASHBOARD) =====
@@ -244,11 +246,7 @@ export default function NotificationBell({ placement = "bottom-right" }) {
                   <BellOff className="size-5" aria-hidden="true" />
                 </span>
                 <p className="font-body text-sm font-semibold text-forest">
-                  {activeTab === "UNREAD"
-                    ? "Không có thông báo chưa đọc"
-                    : activeTab === "SUPPORT"
-                      ? "Chưa có thông báo hỗ trợ nào"
-                      : "Chưa có thông báo nào"}
+                  {EMPTY_MESSAGE_BY_TAB[activeTab] || EMPTY_MESSAGE_BY_TAB.ALL}
                 </p>
               </div>
             ) : (

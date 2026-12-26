@@ -16,7 +16,7 @@ export default function FormInput({
   const [showPassword, setShowPassword] = useState(false);
   const isTextarea = typeof rows === "number" && rows > 0;
   const isPassword = !isTextarea && type === "password";
-  const inputType = isPassword ? (showPassword ? "text" : "password") : type;
+  const inputType = isPassword && showPassword ? "text" : type;
 
   const borderStateClass = error
     ? "border-red-500 focus:border-red-600 focus:ring-red-500/20"
