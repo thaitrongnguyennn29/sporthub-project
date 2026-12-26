@@ -1,5 +1,6 @@
 package com.sporthub.support.dto;
 
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
@@ -33,6 +34,9 @@ public record CreateSupportTicketRequest(
 
         @NotBlank(message = "Vui lòng nhập nội dung trao đổi.")
         @Size(min = 5, max = 2000, message = "Nội dung trao đổi cần từ 5 đến 2000 ký tự.")
-        String content
+        String content,
+
+        @Valid
+        NewFieldInfo newField
 ) {
 }

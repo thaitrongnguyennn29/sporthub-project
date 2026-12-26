@@ -1,5 +1,8 @@
 package com.sporthub.support.entity;
 
+import com.sporthub.support.dto.NewFieldInfo;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -54,6 +57,10 @@ public class SupportTicket {
 
     @Column(name = "resolved_at")
     private OffsetDateTime resolvedAt;
+
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(name = "new_field", columnDefinition = "jsonb")
+    private NewFieldInfo newField;
 
     // ===== 3. GETTER & SETTER =====
 
@@ -140,5 +147,12 @@ public class SupportTicket {
     }
     public void setResolvedAt(OffsetDateTime resolvedAt) {
         this.resolvedAt = resolvedAt;
+    }
+
+    public NewFieldInfo getNewField() {
+        return newField;
+    }
+    public void setNewField(NewFieldInfo newField) {
+        this.newField = newField;
     }
 }

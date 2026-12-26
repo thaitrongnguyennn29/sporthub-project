@@ -39,7 +39,7 @@ public class SupportReplyMailListener {
             String recipientEmail = ticket.getSenderEmail();
             if (recipientEmail == null || recipientEmail.isBlank()) return;
 
-            String subject = "[SPORTHUB] Phản hồi yêu cầu hỗ trợ: " + ticket.getSubject();
+            String subject = "[SPORTHUB] Kết quả xử lý — " + ticket.getSubject();
             mailService.sendHtmlEmail(recipientEmail, subject, buildReplyHtml(ticket));
         } catch (Exception e) {
             log.error("Lỗi gửi email phản hồi cho ticketId={}: {}", event.ticketId(), e.getMessage(), e);

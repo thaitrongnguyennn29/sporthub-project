@@ -8,6 +8,7 @@ import DashboardPageHeader from "../../components/ui/dashboard-page-header";
 import SelectOption from "../../components/ui/select-option";
 import Toast from "../../components/ui/toast";
 import {
+  approveAdminSupportNewField,
   getAdminSupportTickets,
   replyAdminSupportTicket,
 } from "../../services/support-api";
@@ -83,7 +84,7 @@ export default function AdminSupportPage() {
 
   const [selectedTicket, setSelectedTicket] = useState(null);
   const [isReplyOpen, setIsReplyOpen] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submittingAction, setSubmittingAction] = useState("");
   const [replyError, setReplyError] = useState("");
   const [toastMessage, setToastMessage] = useState("");
 
@@ -150,24 +151,46 @@ export default function AdminSupportPage() {
   };
   
   const handleReplySubmit = async (replyText) => {
-    if (!selectedTicket || isSubmitting) return;
+    if (!selectedTicket || submittingAction) return;
     const cleanReply = (replyText || "").trim();
+    const isRejectingNewField =
+      selectedTicket.category === "ADD_FIELD" && Boolean(selectedTicket.newField);
 
-    setIsSubmitting(true);
+    setSubmittingAction("reply");
     setReplyError("");
     try {
       await replyAdminSupportTicket(selectedTicket.id, cleanReply);
       setIsReplyOpen(false);
       setToastMessage(
-        cleanReply
-          ? `Đã gửi phản hồi tới ${selectedTicket.senderName}.`
-          : `Đã đánh dấu hoàn tất yêu cầu của ${selectedTicket.senderName}.`
+        isRejectingNewField
+          ? `Đã từ chối yêu cầu mở sân của ${selectedTicket.senderName}.`
+          : cleanReply
+            ? `Đã gửi phản hồi tới ${selectedTicket.senderName}.`
+            : `Đã đánh dấu hoàn tất yêu cầu của ${selectedTicket.senderName}.`
       );
       setReloadTick((prev) => prev + 1);
     } catch (err) {
       setReplyError(err.message || "Không thể xử lý yêu cầu lúc này.");
     } finally {
-      setIsSubmitting(false);
+      setSubmittingAction("");
+    }
+  };
+
+  const handleApproveField = async () => {
+    if (!selectedTicket || submittingAction) return;
+
+    setSubmittingAction("approve");
+    setReplyError("");
+    try {
+      await approveAdminSupportNewField(selectedTicket.id);
+      const grantedName = selectedTicket.newField?.name || "sân mới";
+      setIsReplyOpen(false);
+      setToastMessage(`Đã duyệt cấp sân "${grantedName}" cho ${selectedTicket.senderName}.`);
+      setReloadTick((prev) => prev + 1);
+    } catch (err) {
+      setReplyError(err.message || "Không thể duyệt cấp sân lúc này.");
+    } finally {
+      setSubmittingAction("");
     }
   };
 
@@ -259,11 +282,12 @@ export default function AdminSupportPage() {
       <SupportReplyModal
         isOpen={isReplyOpen}
         ticket={selectedTicket}
-        isSubmitting={isSubmitting}
+        submittingAction={submittingAction}
         error={replyError}
         onClose={() => setIsReplyOpen(false)}
         onAfterClose={() => setSelectedTicket(null)}
         onSubmitReply={handleReplySubmit}
+        onApproveField={handleApproveField}
       />
 
       <Toast message={toastMessage} onClose={() => setToastMessage("")} />

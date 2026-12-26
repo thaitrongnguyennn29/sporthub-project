@@ -61,4 +61,14 @@ public class SupportController {
         Long adminId = Long.valueOf(jwt.getSubject());
         return ResponseEntity.ok(supportService.replyTicket(adminId, id, request));
     }
+
+    // ===== 4. ADMIN DUYỆT CẤP SÂN MỚI TỪ PHIẾU YÊU CẦU MỞ THÊM SÂN =====
+    @PostMapping("/api/admin/support/{id}/approve-field")
+    public ResponseEntity<SupportTicketResponse> approveNewField(
+            @AuthenticationPrincipal Jwt jwt,
+            @PathVariable Long id
+    ) {
+        Long adminId = Long.valueOf(jwt.getSubject());
+        return ResponseEntity.ok(supportService.approveNewField(adminId, id));
+    }
 }

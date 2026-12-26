@@ -21,6 +21,13 @@ import {
 
 const POLL_INTERVAL_MS = 5_000;
 
+const SUPPORT_TYPES = new Set([
+  "ADMIN_SUPPORT_NEW",
+  "SUPPORT_REPLIED",
+  "SUPPORT_FIELD_REJECTED",
+  "OWNER_FIELD_GRANTED",
+]);
+
 // ===== 1. ĐỊNH DẠNG GIỜ & ICON THEO LOẠI THÔNG BÁO =====
 function formatNotificationTime(isoString) {
   if (!isoString) return "";
@@ -31,7 +38,11 @@ function formatNotificationTime(isoString) {
 }
 
 function getNotificationMeta(type) {
-  if (type === "BOOKING_CANCELLED" || type === "OWNER_FIELD_HIDDEN") {
+  if (
+    type === "BOOKING_CANCELLED" ||
+    type === "OWNER_FIELD_HIDDEN" ||
+    type === "SUPPORT_FIELD_REJECTED"
+  ) {
     return { Icon: XCircle, iconClass: "border-red-200 bg-red-50 text-red-600" };
   }
   if (type === "ADMIN_TX_ABNORMAL") {
@@ -138,9 +149,13 @@ export default function NotificationBell({ placement = "bottom-right" }) {
       .finally(() => setIsMarkingAll(false));
   };
 
-  const visibleItems = activeTab === "UNREAD" ? items.filter((item) => !item.isRead) : items;
+  const visibleItems = items.filter((item) => {
+    if (activeTab === "UNREAD") return !item.isRead;
+    if (activeTab === "SUPPORT") return SUPPORT_TYPES.has(item.type);
+    return true;
+  });
   const tabClass = (isActive) =>
-    `rounded-lg border px-2.5 py-1 font-body text-xs font-semibold transition-colors cursor-pointer ${
+    `rounded-lg border px-2.5 py-1 font-body text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
       isActive
         ? "border-forest bg-forest text-white"
         : "border-slate-300 bg-transparent text-ink-muted hover:border-emerald/30 hover:bg-pale-green hover:text-emerald"
@@ -179,8 +194,8 @@ export default function NotificationBell({ placement = "bottom-right" }) {
         }`}
       >
         <div className="flex h-[420px] max-h-[70vh] flex-col overflow-hidden rounded-2xl border border-light-green bg-white text-ink shadow-[0_18px_44px_rgba(14,36,31,0.24)]">
-          {/* Đầu hộp cố định: 2 nút lọc + Đọc tất cả */}
-          <div className="shrink-0 flex items-center justify-between gap-2 border-b border-light-green bg-pale-green/65 px-4 py-3">
+          {/* Đầu hộp cố định: 3 nút lọc + Đọc tất cả */}
+          <div className="shrink-0 flex items-center justify-between gap-2 border-b border-light-green bg-pale-green/65 px-3.5 sm:px-4 py-3">
             <div className="flex items-center gap-1.5">
               <button type="button" onClick={() => setActiveTab("ALL")} className={tabClass(activeTab === "ALL")}>
                 Tất cả
@@ -188,13 +203,16 @@ export default function NotificationBell({ placement = "bottom-right" }) {
               <button type="button" onClick={() => setActiveTab("UNREAD")} className={tabClass(activeTab === "UNREAD")}>
                 Chưa đọc
               </button>
+              <button type="button" onClick={() => setActiveTab("SUPPORT")} className={tabClass(activeTab === "SUPPORT")}>
+                Hỗ trợ
+              </button>
             </div>
             {unreadCount > 0 && (
               <button
                 type="button"
                 disabled={isMarkingAll}
                 onClick={handleMarkAllRead}
-                className="inline-flex items-center gap-1 rounded-lg px-2 py-1 font-body text-xs font-semibold text-emerald transition-colors hover:bg-pale-green hover:text-forest disabled:opacity-50 cursor-pointer"
+                className="inline-flex items-center gap-1 rounded-lg px-2 py-1 font-body text-xs font-semibold whitespace-nowrap text-emerald transition-colors hover:bg-pale-green hover:text-forest disabled:opacity-50 cursor-pointer"
               >
                 <CheckCheck className="size-3.5" aria-hidden="true" />
                 <span>Đọc tất cả</span>
@@ -226,7 +244,11 @@ export default function NotificationBell({ placement = "bottom-right" }) {
                   <BellOff className="size-5" aria-hidden="true" />
                 </span>
                 <p className="font-body text-sm font-semibold text-forest">
-                  {activeTab === "UNREAD" ? "Không có thông báo chưa đọc" : "Chưa có thông báo nào"}
+                  {activeTab === "UNREAD"
+                    ? "Không có thông báo chưa đọc"
+                    : activeTab === "SUPPORT"
+                      ? "Chưa có thông báo hỗ trợ nào"
+                      : "Chưa có thông báo nào"}
                 </p>
               </div>
             ) : (

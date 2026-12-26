@@ -8,6 +8,7 @@ export function createSupportTicket({
   senderEmail,
   subject,
   content,
+  newField = null,
 }) {
   return apiClient.post("/support", {
     category,
@@ -16,6 +17,7 @@ export function createSupportTicket({
     senderEmail: senderEmail?.trim() || null,
     subject: subject?.trim() || null,
     content: content?.trim() || "",
+    newField: newField || null,
   });
 }
 
@@ -35,4 +37,9 @@ export function replyAdminSupportTicket(ticketId, adminReply) {
   return apiClient.put(`/admin/support/${ticketId}/reply`, {
     adminReply: adminReply?.trim() || "",
   });
+}
+
+// ===== 4. ADMIN DUYỆT CẤP SÂN MỚI TỪ PHIẾU YÊU CẦU MỞ THÊM SÂN =====
+export function approveAdminSupportNewField(ticketId) {
+  return apiClient.post(`/admin/support/${ticketId}/approve-field`);
 }

@@ -2,8 +2,11 @@ package com.sporthub.support.service;
 
 import com.sporthub.common.util.ScheduleTimeUtils;
 import com.sporthub.common.util.TextNormalizer;
+import com.sporthub.field.entity.Field;
+import com.sporthub.field.repository.FieldRepository;
 import com.sporthub.notification.service.NotificationService;
 import com.sporthub.support.dto.CreateSupportTicketRequest;
+import com.sporthub.support.dto.NewFieldInfo;
 import com.sporthub.support.dto.ReplySupportTicketRequest;
 import com.sporthub.support.dto.SupportTicketResponse;
 import com.sporthub.support.entity.SupportTicket;
@@ -16,6 +19,7 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -30,17 +34,20 @@ public class SupportService {
 
     private final SupportTicketRepository supportTicketRepository;
     private final UserRepository userRepository;
+    private final FieldRepository fieldRepository;
     private final NotificationService notificationService;
     private final ApplicationEventPublisher eventPublisher;
 
     public SupportService(
             SupportTicketRepository supportTicketRepository,
             UserRepository userRepository,
+            FieldRepository fieldRepository,
             NotificationService notificationService,
             ApplicationEventPublisher eventPublisher
     ) {
         this.supportTicketRepository = supportTicketRepository;
         this.userRepository = userRepository;
+        this.fieldRepository = fieldRepository;
         this.notificationService = notificationService;
         this.eventPublisher = eventPublisher;
     }
@@ -61,8 +68,22 @@ public class SupportService {
         }
 
         String category = request.category().trim().toUpperCase(Locale.ROOT);
-        if ("ADD_FIELD".equals(category) && (sender == null || !"FIELD_OWNER".equals(sender.getRole()))) {
-            throw new AccessDeniedException("Chỉ tài khoản Chủ sân đang hoạt động mới được yêu cầu mở thêm sân.");
+        NewFieldInfo cleanNewField = null;
+
+        if ("ADD_FIELD".equals(category)) {
+            if (sender == null || !"FIELD_OWNER".equals(sender.getRole())) {
+                throw new AccessDeniedException("Chỉ tài khoản Chủ sân đang hoạt động mới được yêu cầu mở thêm sân.");
+            }
+            if (request.newField() == null) {
+                throw new IllegalArgumentException("Vui lòng nhập đầy đủ thông tin sân mới cần mở.");
+            }
+            cleanNewField = new NewFieldInfo(
+                    request.newField().name().trim(),
+                    request.newField().phone().trim(),
+                    request.newField().streetAddress().trim(),
+                    request.newField().ward().trim(),
+                    ScheduleTimeUtils.trimToNull(request.newField().legacyArea())
+            );
         }
 
         String cleanEmail = ScheduleTimeUtils.trimToNull(request.senderEmail());
@@ -72,7 +93,9 @@ public class SupportService {
 
         String subject = ScheduleTimeUtils.trimToNull(request.subject());
         if (subject == null) {
-            subject = resolveDefaultSubject(category, sender);
+            subject = (cleanNewField != null)
+                    ? "Yêu cầu mở thêm sân: " + cleanNewField.name()
+                    : resolveDefaultSubject(category, sender);
         }
 
         SupportTicket ticket = new SupportTicket();
@@ -83,15 +106,21 @@ public class SupportService {
         ticket.setSenderEmail(cleanEmail);
         ticket.setSubject(subject);
         ticket.setContent(request.content().trim());
+        ticket.setNewField(cleanNewField);
         ticket.setStatus("OPEN");
         ticket.setCreatedAt(ScheduleTimeUtils.nowVn().toOffsetDateTime());
 
         SupportTicket saved = supportTicketRepository.save(ticket);
 
+        String adminMessage = (cleanNewField != null)
+                ? saved.getSenderName() + " (SĐT " + saved.getSenderPhone()
+                  + ") đề nghị mở sân \"" + cleanNewField.name() + "\" tại " + cleanNewField.ward() + "."
+                : saved.getSenderName() + " (SĐT " + saved.getSenderPhone() + ") vừa gửi một yêu cầu mới.";
+
         notificationService.notifyAllAdmins(
                 "ADMIN_SUPPORT_NEW",
                 resolveAdminNotificationTitle(category, sender),
-                saved.getSenderName() + " (SĐT " + saved.getSenderPhone() + "): " + saved.getSubject(),
+                adminMessage,
                 "/admin/support?status=OPEN"
         );
 
@@ -172,13 +201,23 @@ public class SupportService {
 
         if (replyText != null) {
             if (sender != null) {
-                String targetUrl = ("FIELD_OWNER".equals(sender.getRole()) && "ADD_FIELD".equals(saved.getCategory()))
+                boolean isAddField = "ADD_FIELD".equals(saved.getCategory());
+                String notifType = (isAddField && saved.getNewField() != null)
+                        ? "SUPPORT_FIELD_REJECTED"
+                        : "SUPPORT_REPLIED";
+                String notifTitle = isAddField
+                        ? (saved.getNewField() != null
+                           ? "Từ chối mở thêm sân \"" + saved.getNewField().name() + "\""
+                           : "Phản hồi yêu cầu mở thêm sân")
+                        : "Phản hồi yêu cầu hỗ trợ";
+                String targetUrl = ("FIELD_OWNER".equals(sender.getRole()) && isAddField)
                         ? "/owner/field"
                         : null;
+
                 notificationService.notifyUser(
                         sender.getId(),
-                        "SUPPORT_REPLIED",
-                        "Phản hồi hỗ trợ: " + saved.getSubject(),
+                        notifType,
+                        notifTitle,
                         replyText,
                         targetUrl
                 );
@@ -192,7 +231,67 @@ public class SupportService {
         return toResponse(saved, sender);
     }
 
-    // ===== 4. CÁC HÀM PHỤ =====
+    // ===== 4. QUẢN TRỊ VIÊN DUYỆT CẤP SÂN MỚI TỪ PHIẾU YÊU CẦU MỞ THÊM SÂN =====
+    @Transactional
+    public SupportTicketResponse approveNewField(Long adminId, Long ticketId) {
+        verifyActiveAdmin(adminId);
+
+        SupportTicket ticket = supportTicketRepository.findById(ticketId)
+                .orElseThrow(() -> new NoSuchElementException("Không tìm thấy yêu cầu hỗ trợ."));
+
+        if (!"ADD_FIELD".equals(ticket.getCategory()) || ticket.getNewField() == null) {
+            throw new IllegalArgumentException("Phiếu hỗ trợ này không phải yêu cầu mở thêm sân hợp lệ.");
+        }
+        if (!"OPEN".equals(ticket.getStatus())) {
+            throw new IllegalStateException("Yêu cầu mở thêm sân này đã được xử lý trước đó.");
+        }
+        if (ticket.getUserId() == null) {
+            throw new IllegalStateException("Không xác định được tài khoản Chủ sân gửi yêu cầu.");
+        }
+
+        User owner = userRepository.findById(ticket.getUserId())
+                .orElseThrow(() -> new IllegalStateException("Tài khoản Chủ sân gửi yêu cầu không còn tồn tại."));
+        if (!"FIELD_OWNER".equals(owner.getRole()) || !"ACTIVE".equals(owner.getStatus())) {
+            throw new IllegalStateException("Tài khoản Chủ sân hiện không ở trạng thái hoạt động để cấp sân.");
+        }
+
+        NewFieldInfo info = ticket.getNewField();
+        Field field = new Field();
+        field.setOwnerId(owner.getId());
+        field.setName(info.name().trim());
+        field.setPhone(info.phone().trim());
+        field.setStreetAddress(info.streetAddress().trim());
+        field.setWard(info.ward().trim());
+        field.setCity("TP.HCM");
+        field.setLegacyArea(ScheduleTimeUtils.trimToNull(info.legacyArea()));
+        field.setRating(new BigDecimal("5.0"));
+        field.setReviewsCount(0);
+        field.setStatus("PENDING_APPROVAL");
+        Field savedField = fieldRepository.save(field);
+
+        String approvalNote = "Đã duyệt cấp sân \"" + savedField.getName()
+                + "\". Vui lòng thiết lập sân con và bảng giá tại mục Quản lý sân để chờ duyệt hiển thị công khai.";
+        ticket.setAdminReply(approvalNote);
+        ticket.setStatus("RESOLVED");
+        ticket.setResolvedAt(ScheduleTimeUtils.nowVn().toOffsetDateTime());
+        SupportTicket savedTicket = supportTicketRepository.save(ticket);
+
+        notificationService.notifyUser(
+                owner.getId(),
+                "OWNER_FIELD_GRANTED",
+                "Đã duyệt mở thêm sân \"" + savedField.getName() + "\"",
+                approvalNote,
+                "/owner/field"
+        );
+
+        if (savedTicket.getSenderEmail() != null && !savedTicket.getSenderEmail().isBlank()) {
+            eventPublisher.publishEvent(new SupportRepliedEvent(savedTicket.getId()));
+        }
+
+        return toResponse(savedTicket, owner);
+    }
+
+    // ===== 5. CÁC HÀM PHỤ =====
     private void verifyActiveAdmin(Long adminId) {
         User admin = userRepository.findById(adminId)
                 .orElseThrow(() -> new SecurityException("Tài khoản quản trị không còn tồn tại."));
@@ -223,13 +322,19 @@ public class SupportService {
 
     private boolean matchesKeyword(SupportTicket ticket, User sender, String normalizedKeyword) {
         String username = sender != null ? sender.getUsername() : "";
+        NewFieldInfo nf = ticket.getNewField();
+        String newFieldText = nf != null
+                ? (nf.name() + " " + nf.streetAddress() + " " + nf.ward() + " "
+                   + (nf.legacyArea() != null ? nf.legacyArea() : "") + " " + nf.phone())
+                : "";
         String combined = TextNormalizer.normalize(
                 ticket.getSenderName() + " "
                         + ticket.getSenderPhone() + " "
                         + (ticket.getSenderEmail() != null ? ticket.getSenderEmail() : "") + " "
                         + ticket.getSubject() + " "
                         + ticket.getContent() + " "
-                        + username
+                        + username + " "
+                        + newFieldText
         );
         return combined.contains(normalizedKeyword);
     }
@@ -248,6 +353,7 @@ public class SupportService {
                 ticket.getSenderEmail(),
                 ticket.getSubject(),
                 ticket.getContent(),
+                ticket.getNewField(),
                 ticket.getStatus(),
                 ticket.getAdminReply(),
                 ticket.getCreatedAt(),

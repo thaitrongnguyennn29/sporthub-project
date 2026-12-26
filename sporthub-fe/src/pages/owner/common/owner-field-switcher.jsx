@@ -14,7 +14,7 @@ const STATUS_META = {
 
 // ===== 2. BỘ CHUYỂN CƠ SỞ ĐƠN GIẢN TRÊN ĐẦU SIDEBAR =====
 export default function OwnerFieldSwitcher() {
-  const { fields, selectedField, selectField } = useOwnerField();
+  const { fields, selectedField, selectField, reloadFields } = useOwnerField();
   const [isOpen, setIsOpen] = useState(false);
   const [isRequestModalOpen, setIsRequestModalOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState("");
@@ -42,7 +42,11 @@ export default function OwnerFieldSwitcher() {
           type="button"
           aria-haspopup="listbox"
           aria-expanded={isOpen}
-          onClick={() => setIsOpen((prev) => !prev)}
+          onClick={() => {
+            const nextOpen = !isOpen;
+            setIsOpen(nextOpen);
+            if (nextOpen) reloadFields();
+          }}
           className={`flex w-full items-center gap-2.5 rounded-xl border px-2.5 py-2.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-champagne/70 cursor-pointer ${
             isOpen
               ? "border-champagne/50 bg-white/12"

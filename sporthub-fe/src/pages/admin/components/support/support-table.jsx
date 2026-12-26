@@ -67,6 +67,12 @@ export default function SupportTable({ tickets, onSelectTicket }) {
             {/* Cột 3: Tiêu đề & nội dung tóm tắt */}
             <td className="px-4 py-3.5">
               <p className="font-semibold text-forest line-clamp-1">{ticket.subject}</p>
+              {ticket.newField && (
+                <p className="mt-0.5 text-xs font-medium text-emerald line-clamp-1">
+                  {ticket.newField.streetAddress}, {ticket.newField.ward}
+                  {ticket.newField.legacyArea ? ` (${ticket.newField.legacyArea})` : ""}
+                </p>
+              )}
               <p className="mt-1 text-xs text-ink-muted line-clamp-2 whitespace-pre-line">
                 {ticket.content}
               </p>

@@ -13,6 +13,7 @@ public record SupportTicketResponse(
         String senderEmail,
         String subject,
         String content,
+        NewFieldInfo newField,
         String status,
         String adminReply,
         OffsetDateTime createdAt,
