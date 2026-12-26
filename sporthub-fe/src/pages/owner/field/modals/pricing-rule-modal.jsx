@@ -213,20 +213,24 @@ function PricingRuleFormBody({
 
       {/* 4. Chính sách giờ vàng (checkbox) & trả sau (toggle switch) */}
       <div className="divide-y divide-light-green/75 rounded-xl border border-light-green bg-page/60">
-        <label className="flex items-start gap-3 p-3.5 cursor-pointer">
+        <div className="flex items-start gap-3 p-3.5">
           <input
+            id="pricing-rule-peak-hour"
             type="checkbox"
             checked={isPeakHour}
             onChange={(e) => handleTogglePeakHour(e.target.checked)}
             className="mt-0.5 size-4 shrink-0 rounded border-light-green accent-emerald cursor-pointer"
           />
-          <span className="font-body text-xs text-forest leading-snug">
-            <strong className="font-bold">Đánh dấu là khung giờ vàng</strong>
+          <label
+            htmlFor="pricing-rule-peak-hour"
+            className="flex-1 font-body text-xs text-forest leading-snug cursor-pointer"
+          >
+            <strong className="block font-bold">Đánh dấu là khung giờ vàng</strong>
             <span className="mt-0.5 block text-ink-muted">
               Bắt buộc đặt cọc hoặc chuyển khoản trước (tự động tắt thanh toán sau).
             </span>
-          </span>
-        </label>
+          </label>
+        </div>
 
         <div
           className={`flex items-center justify-between gap-4 p-3.5 ${

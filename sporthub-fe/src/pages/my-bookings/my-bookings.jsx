@@ -59,7 +59,7 @@ function MyBookingsContent() {
       }
     }
 
-    fetchMyBookings();
+    void fetchMyBookings();
     return () => {
       isCancelled = true;
     };

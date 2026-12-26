@@ -1,6 +1,14 @@
 // ===== LỚP GỌI API DÙNG CHUNG (DỰA TRÊN FETCH BẢN ĐỊA) =====
+function trimTrailingSlashes(value = "") {
+  let end = value.length;
+  while (end > 0 && value[end - 1] === "/") {
+    end -= 1;
+  }
+  return value.slice(0, end);
+}
+
 // Đọc Base URL từ biến môi trường Vite, mặc định là "/api" để đi qua Vite dev proxy
-const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || "/api").replace(/\/+$/, "");
+const API_BASE_URL = trimTrailingSlashes(import.meta.env.VITE_API_BASE_URL || "/api");
 export const AUTH_TOKEN_KEY = "sporthub_token";
 
 /**

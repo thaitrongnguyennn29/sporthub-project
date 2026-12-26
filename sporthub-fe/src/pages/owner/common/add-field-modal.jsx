@@ -222,10 +222,14 @@ export default function AddFieldModal({ isOpen, onClose, onSuccess }) {
           </div>
 
           <div className="sm:col-span-6">
-            <label className="mb-1.5 block font-body text-xs font-bold text-forest">
+            <label
+              htmlFor="owner-request-field-ward"
+              className="mb-1.5 block font-body text-xs font-bold text-forest"
+            >
               Phường/Xã (TP.HCM) <span className="text-red-500">*</span>
             </label>
             <SelectOption
+              id="owner-request-field-ward"
               ariaLabel="Chọn Phường hoặc Xã của sân mới"
               variant="bordered"
               searchable

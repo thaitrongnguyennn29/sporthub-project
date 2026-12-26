@@ -285,7 +285,9 @@ export default function DashboardLayout({
       {/* Drawer trên Mobile */}
       {isMobileOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden">
-          <div
+          <button
+            type="button"
+            aria-label="Đóng thanh điều hướng"
             className="fixed inset-0 bg-dark-emerald/60 backdrop-blur-xs"
             onClick={closeAllMenus}
           />
