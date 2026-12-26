@@ -4,6 +4,7 @@ import AuthInput from "../../../components/auth/auth-input";
 import Button from "../../../components/ui/button";
 import Modal from "../../../components/ui/modal";
 import { changeMyPassword } from "../../../services/user-api";
+import { isStrongPassword, STRONG_PASSWORD_MESSAGE } from "../../../utils/text-utils";
 
 const EMPTY_FORM = {
   currentPassword: "",
@@ -48,8 +49,8 @@ export default function ChangePasswordModal({ isOpen, onClose, onSuccess }) {
     if (!form.currentPassword) {
       errors.currentPassword = "Vui lòng nhập mật khẩu hiện tại.";
     }
-    if (form.newPassword.length < 6) {
-      errors.newPassword = "Mật khẩu mới phải có ít nhất 6 ký tự.";
+    if (!isStrongPassword(form.newPassword)) {
+      errors.newPassword = STRONG_PASSWORD_MESSAGE;
     } else if (form.newPassword === form.currentPassword) {
       errors.newPassword = "Mật khẩu mới phải khác mật khẩu hiện tại.";
     }
@@ -98,7 +99,7 @@ export default function ChangePasswordModal({ isOpen, onClose, onSuccess }) {
             Đổi mật khẩu
           </h2>
           <p className="mt-1 font-body text-xs text-pale-green/90">
-            Mật khẩu mới tối thiểu 6 ký tự và khác mật khẩu hiện tại.
+            Mật khẩu mới tối thiểu 8 ký tự, gồm chữ hoa, chữ thường, chữ số và khác mật khẩu hiện tại.
           </p>
         </div>
 

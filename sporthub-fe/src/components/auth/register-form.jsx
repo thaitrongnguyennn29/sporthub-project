@@ -3,6 +3,7 @@ import { Users, Building2, ArrowRight, Loader2 } from "lucide-react";
 import AuthInput from "./auth-input";
 import Button from "../ui/button";
 import { registerUser } from "../../services/auth-api";
+import { isStrongPassword, STRONG_PASSWORD_MESSAGE } from "../../utils/text-utils";
 
 const ROLE_OPTIONS = [
   { key: "player", label: "Người chơi", Icon: Users, backendRole: "PLAYER" },
@@ -38,9 +39,9 @@ export default function RegisterForm({ onSwitchToLogin }) {
       errors.phone = "Số điện thoại không hợp lệ (gồm 10 số, ví dụ: 0833644646).";
     }
 
-    // 4. Kiểm tra Mật khẩu
-    if (!data.password || data.password.length < 6) {
-      errors.password = "Mật khẩu phải có ít nhất 6 ký tự.";
+    // 4. Kiểm tra Mật khẩu mạnh (>= 8 ký tự, chữ hoa, chữ thường, chữ số)
+    if (!isStrongPassword(data.password)) {
+      errors.password = STRONG_PASSWORD_MESSAGE;
     }
 
     // 5. Kiểm tra Xác nhận mật khẩu

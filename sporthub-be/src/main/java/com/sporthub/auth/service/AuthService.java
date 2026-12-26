@@ -24,17 +24,20 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
     private final NotificationService notificationService;
+    private final LoginRateLimitService loginRateLimitService;
 
     public AuthService(
             UserRepository userRepository,
             PasswordEncoder passwordEncoder,
             JwtService jwtService,
-            NotificationService notificationService
+            NotificationService notificationService,
+            LoginRateLimitService loginRateLimitService
     ) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
         this.notificationService = notificationService;
+        this.loginRateLimitService = loginRateLimitService;
     }
 
     // ===== 1. XỬ LÝ ĐĂNG KÝ TÀI KHOẢN =====
@@ -94,14 +97,18 @@ public class AuthService {
     @Transactional(readOnly = true)
     public LoginResponse login(LoginRequest request) {
         String account = request.getAccount().trim();
+        loginRateLimitService.checkNotBlocked(account);
 
         User user = userRepository
                 .findByUsernameOrPhone(account, account)
-                .orElseThrow(() -> new SecurityException("Tài khoản hoặc mật khẩu không đúng."));
+                .orElse(null);
 
-        if (!passwordEncoder.matches(request.getPassword(), user.getPasswordHash())) {
+        if (user == null || !passwordEncoder.matches(request.getPassword(), user.getPasswordHash())) {
+            loginRateLimitService.recordFailedAttempt(account);
             throw new SecurityException("Tài khoản hoặc mật khẩu không đúng.");
         }
+
+        loginRateLimitService.clearFailedAttempts(account);
 
         // Kiểm tra tài khoản Chủ sân có đang chờ phê duyệt hay không
         if ("PENDING_APPROVAL".equals(user.getStatus())) {
