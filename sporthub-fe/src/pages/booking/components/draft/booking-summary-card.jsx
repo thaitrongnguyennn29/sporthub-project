@@ -77,17 +77,29 @@ export default function BookingSummaryCard({
         {/* Chính sách khung giờ */}
         <div className="pt-1">
           {!allowPayLater ? (
-            <div className="flex flex-wrap items-center gap-2 rounded-xl border border-champagne bg-cream px-3 py-2 text-xs font-semibold text-gold-dark">
-              <Zap size={13} className="shrink-0 fill-gold text-gold" />
-              <span>{slot.isPeakHour ? "Giờ vàng" : "Yêu cầu cọc"}</span>
-              <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-gold" />
-              <span>Yêu cầu cọc tối thiểu {depositPercent}% qua QR</span>
+            <div className="flex flex-col items-start gap-0.5 rounded-xl border border-champagne bg-cream px-3 py-2 text-xs font-semibold text-gold-dark sm:flex-row sm:flex-wrap sm:items-center sm:gap-2">
+              <span className="inline-flex items-center gap-1.5">
+                <Zap size={13} className="shrink-0 fill-gold text-gold" />
+                <span>{slot.isPeakHour ? "Giờ vàng" : "Yêu cầu cọc"}</span>
+              </span>
+              <span
+                aria-hidden="true"
+                className="hidden sm:inline-block size-1.5 shrink-0 rounded-full bg-gold"
+              />
+              <span className="font-medium sm:font-semibold">
+                Yêu cầu cọc tối thiểu {depositPercent}% qua QR
+              </span>
             </div>
           ) : (
-            <div className="flex flex-wrap items-center gap-2 rounded-xl border border-emerald/20 bg-pale-green/75 px-3 py-2 text-xs font-semibold text-emerald">
+            <div className="flex flex-col items-start gap-0.5 rounded-xl border border-emerald/20 bg-pale-green/75 px-3 py-2 text-xs font-semibold text-emerald sm:flex-row sm:flex-wrap sm:items-center sm:gap-2">
               <span>Giờ thường</span>
-              <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-emerald/75" />
-              <span>Hỗ trợ trả sau 0đ hoặc chuyển khoản QR</span>
+              <span
+                aria-hidden="true"
+                className="hidden sm:inline-block size-1.5 shrink-0 rounded-full bg-emerald/75"
+              />
+              <span className="font-medium sm:font-semibold">
+                Hỗ trợ trả sau 0đ hoặc chuyển khoản QR
+              </span>
             </div>
           )}
         </div>

@@ -218,7 +218,7 @@ export default function StepPaymentCheckout({
           </p>
         </div>
 
-        <div className="flex flex-col items-start gap-1.5 sm:items-end">
+        <div className="flex w-full flex-row items-center justify-between gap-2 sm:w-auto sm:flex-col sm:items-end sm:gap-1.5">
           <div
             aria-live="polite"
             className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl border px-3 py-1.5 ${
@@ -240,7 +240,7 @@ export default function StepPaymentCheckout({
             type="button"
             aria-expanded={isDetailOpen}
             onClick={() => setIsDetailOpen((prev) => !prev)}
-            className="group inline-flex items-center gap-1 font-body text-xs font-bold text-emerald transition-colors hover:text-forest cursor-pointer"
+            className="group inline-flex shrink-0 items-center gap-1 whitespace-nowrap py-1 sm:py-0 font-body text-xs font-bold text-emerald transition-colors hover:text-forest cursor-pointer"
           >
             <span className="group-hover:underline underline-offset-2">
               {isDetailOpen ? "Ẩn chi tiết" : "Chi tiết"}
@@ -327,20 +327,21 @@ export default function StepPaymentCheckout({
       </div>
 
       {/* 3.4. Thanh nút hành động chính */}
-      <div className="flex flex-col-reverse gap-2.5 border-t border-light-green/70 bg-page/60 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+      <div className="flex items-center justify-between gap-2.5 border-t border-light-green/70 bg-page/60 px-5 py-4 sm:px-6">
         <Button
           variant="dangerOutline"
           onClick={() => setIsCancelModalOpen(true)}
           disabled={isVerifying}
+          className="shrink-0"
         >
           Hủy thanh toán
         </Button>
 
-        <Button onClick={handleConfirmPayment} disabled={isVerifying}>
+        <Button onClick={handleConfirmPayment} disabled={isVerifying} className="flex-1 sm:flex-none">
           {isVerifying ? (
             <>
               <Loader2 size={16} className="animate-spin text-champagne" />
-              <span>Đang kiểm tra giao dịch...</span>
+              <span>Đang kiểm tra...</span>
             </>
           ) : (
             <>

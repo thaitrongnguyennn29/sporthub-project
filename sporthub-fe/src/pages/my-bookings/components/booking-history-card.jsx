@@ -16,8 +16,8 @@ export default function BookingHistoryCard({ booking }) {
   return (
     <article className="overflow-hidden rounded-2xl border border-light-green bg-white shadow-xs transition-shadow hover:shadow-md">
       {/* 1. Thanh tiêu đề mã đơn & trạng thái */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-light-green/70 bg-pale-green/60 px-4 py-2.5 sm:px-5">
-        <div className="flex flex-wrap items-center gap-2 font-body text-xs text-ink-muted">
+      <div className="flex flex-col gap-2 border-b border-light-green/70 bg-pale-green/60 px-4 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 font-body text-xs text-ink-muted sm:justify-start">
           <span>
             Mã đơn:{" "}
             <strong className="font-semibold tracking-wide text-forest">
@@ -26,7 +26,10 @@ export default function BookingHistoryCard({ booking }) {
           </span>
           {booking.createdAt && (
             <>
-              <span aria-hidden="true" className="size-1 rounded-full bg-emerald/50" />
+              <span
+                aria-hidden="true"
+                className="hidden sm:inline-block size-1 rounded-full bg-emerald/50"
+              />
               <span className="tabular-nums">
                 Đặt lúc {formatDateTimeVi(booking.createdAt, { fallback: "" })}
               </span>
@@ -34,7 +37,7 @@ export default function BookingHistoryCard({ booking }) {
           )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex shrink-0 flex-wrap items-center justify-end gap-1.5 sm:gap-2">
           <Badge tone={statusMeta.tone} shape="rounded">
             {statusMeta.label}
           </Badge>
@@ -48,9 +51,9 @@ export default function BookingHistoryCard({ booking }) {
 
       {/* 2. Nội dung chính: Ảnh sân + Thông tin trận | Ngăn dọc | Tiền & Hành động */}
       <div className="flex flex-col gap-4 p-4 sm:flex-row sm:items-stretch sm:justify-between sm:gap-5 sm:p-5">
-        {/* 2.1. Cột trái & giữa: Ảnh tự căng khớp chiều cao 4 dòng chữ */}
-        <div className="flex min-w-0 flex-1 items-stretch gap-3.5 sm:gap-4">
-          <div className="h-24 w-28 shrink-0 overflow-hidden rounded-xl border border-light-green/80 sm:h-auto sm:min-h-[104px] sm:w-36">
+        {/* 2.1. Cột trái & giữa: Xếp dọc trên Mobile để đọc trọn tên sân, ngang khớp chiều cao trên sm+ */}
+        <div className="flex min-w-0 flex-1 flex-col gap-3 sm:flex-row sm:items-stretch sm:gap-4">
+          <div className="aspect-16/9 max-h-40 w-full shrink-0 overflow-hidden rounded-xl border border-light-green/80 sm:aspect-auto sm:max-h-none sm:h-auto sm:min-h-[104px] sm:w-36">
             <FieldImage
               src={booking.fieldCoverImage}
               alt={booking.fieldName}
@@ -61,7 +64,7 @@ export default function BookingHistoryCard({ booking }) {
 
           <div className="flex min-w-0 flex-1 flex-col justify-between gap-2 py-0.5">
             <div className="space-y-1">
-              <h2 className="font-heading text-lg font-bold uppercase leading-tight tracking-wide text-forest truncate sm:text-xl">
+              <h2 className="font-heading text-lg font-bold uppercase leading-tight tracking-wide text-forest line-clamp-2 sm:truncate sm:text-xl">
                 {booking.fieldName}
               </h2>
 
@@ -105,11 +108,14 @@ export default function BookingHistoryCard({ booking }) {
               {formatCurrencyVnd(booking.totalAmount)}
             </p>
             {booking.status === "CONFIRMED" && booking.paidAmount > 0 && (
-              <p className="mt-1 flex flex-wrap items-center gap-1.5 font-body text-xs text-ink-muted tabular-nums sm:justify-end">
+              <p className="mt-1 flex flex-col gap-0.5 font-body text-xs text-ink-muted tabular-nums sm:flex-row sm:flex-wrap sm:items-center sm:justify-end sm:gap-1.5">
                 <span>Đã trả {formatCurrencyVnd(booking.paidAmount)}</span>
                 {remainingAmount > 0 && (
                   <>
-                    <span aria-hidden="true" className="size-1 shrink-0 rounded-full bg-emerald/50" />
+                    <span
+                      aria-hidden="true"
+                      className="hidden sm:inline-block size-1 shrink-0 rounded-full bg-emerald/50"
+                    />
                     <span>Còn {formatCurrencyVnd(remainingAmount)}</span>
                   </>
                 )}

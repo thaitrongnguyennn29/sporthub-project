@@ -55,7 +55,6 @@ export default function FieldConfigPanel({
 
   const activeSubCount = subFields.filter((sf) => sf.status === "ACTIVE").length;
   const activeRuleCount = pricingRules.filter((r) => r.isActive).length;
-  const canCreatePreset = pricingRules.length === 0;
 
   // ===== 1. XỬ LÝ SÂN CON (THÊM / BẢO TRÌ / MỞ LẠI) =====
   const handleAddSubField = async (payload) => {
@@ -241,7 +240,7 @@ export default function FieldConfigPanel({
                 role="tab"
                 aria-selected={isSelected}
                 onClick={() => onSelectType?.(tab.value)}
-                className={`h-7 rounded-lg px-3 font-body text-xs font-semibold transition-all cursor-pointer ${
+                className={`h-9 sm:h-7 rounded-lg px-3 font-body text-xs font-semibold transition-all cursor-pointer ${
                   isSelected
                     ? "bg-forest text-white shadow-2xs"
                     : "text-ink-muted hover:bg-mint/65 hover:text-forest"
@@ -253,7 +252,7 @@ export default function FieldConfigPanel({
           })}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex w-full flex-wrap items-center justify-end gap-2 sm:w-auto">
           <Badge tone="forest" size="md" className="tabular-nums">
             {activeSubCount}/{subFields.length} sân con mở
           </Badge>
@@ -292,7 +291,6 @@ export default function FieldConfigPanel({
         <PricingRuleTable
           selectedType={selectedType}
           pricingRules={pricingRules}
-          canCreatePreset={canCreatePreset}
           busyRuleId={busyRuleId}
           onOpenPreset={() => {
             setPresetModalError("");

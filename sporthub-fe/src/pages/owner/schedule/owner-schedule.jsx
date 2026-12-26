@@ -109,7 +109,7 @@ export default function OwnerSchedulePage() {
                   role="tab"
                   aria-selected={activeView === "grid"}
                   onClick={() => setActiveView("grid")}
-                  className={`inline-flex h-7 items-center gap-1.5 rounded-lg px-3 font-body text-xs font-semibold transition-all cursor-pointer ${
+                  className={`inline-flex h-9 sm:h-7 items-center gap-1.5 rounded-lg px-3 font-body text-xs font-semibold transition-all cursor-pointer ${
                     activeView === "grid"
                       ? "bg-forest text-white shadow-2xs"
                       : "text-ink-muted hover:bg-mint/65 hover:text-forest"
@@ -123,7 +123,7 @@ export default function OwnerSchedulePage() {
                   role="tab"
                   aria-selected={activeView === "bookings"}
                   onClick={() => setActiveView("bookings")}
-                  className={`inline-flex h-7 items-center gap-1.5 rounded-lg px-3 font-body text-xs font-semibold transition-all cursor-pointer ${
+                  className={`inline-flex h-9 sm:h-7 items-center gap-1.5 rounded-lg px-3 font-body text-xs font-semibold transition-all cursor-pointer ${
                     activeView === "bookings"
                       ? "bg-forest text-white shadow-2xs"
                       : "text-ink-muted hover:bg-mint/65 hover:text-forest"

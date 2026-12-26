@@ -93,7 +93,7 @@ function FilterContent({
             onChange={(e) => onChangeWardKeyword(e.target.value)}
             placeholder="Tìm phường hoặc quận cũ..."
             aria-label="Tìm nhanh phường hoặc quận cũ"
-            className="h-9 w-full rounded-xl border border-light-green bg-white pl-8 pr-8 font-body text-xs text-ink placeholder:text-ink-muted outline-none transition-colors focus:border-emerald"
+            className="h-10 sm:h-9 w-full rounded-xl border border-light-green bg-white pl-8 pr-8 font-body text-sm sm:text-xs text-ink placeholder:text-ink-muted outline-none transition-colors focus:border-emerald"
           />
           {wardKeyword && (
             <button

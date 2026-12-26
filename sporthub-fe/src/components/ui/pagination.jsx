@@ -44,7 +44,7 @@ export default function Pagination({
           aria-label="Trang trước"
           disabled={safePage === 1}
           onClick={() => onPageChange?.(safePage - 1)}
-          className="flex h-8 w-8 items-center justify-center rounded-full text-forest transition-colors hover:bg-pale-green disabled:opacity-35 disabled:pointer-events-none cursor-pointer"
+          className="flex h-9 w-9 sm:h-8 sm:w-8 items-center justify-center rounded-full text-forest transition-colors hover:bg-pale-green disabled:opacity-35 disabled:pointer-events-none cursor-pointer"
         >
           <ChevronLeft size={15} />
         </button>
@@ -63,7 +63,7 @@ export default function Pagination({
               type="button"
               aria-current={item === safePage ? "page" : undefined}
               onClick={() => onPageChange?.(item)}
-              className={`flex h-8 min-w-8 items-center justify-center rounded-full border px-2.5 font-body text-xs transition-all cursor-pointer ${
+              className={`flex h-9 min-w-9 sm:h-8 sm:min-w-8 items-center justify-center rounded-full border px-2.5 font-body text-xs transition-all cursor-pointer ${
                 item === safePage
                   ? "border-emerald/45 bg-pale-green font-bold text-forest"
                   : "border-transparent font-semibold text-ink-muted hover:bg-pale-green/60 hover:text-forest"
@@ -79,7 +79,7 @@ export default function Pagination({
           aria-label="Trang sau"
           disabled={safePage === totalPages}
           onClick={() => onPageChange?.(safePage + 1)}
-          className="flex h-8 w-8 items-center justify-center rounded-full text-forest transition-colors hover:bg-pale-green disabled:opacity-35 disabled:pointer-events-none cursor-pointer"
+          className="flex h-9 w-9 sm:h-8 sm:w-8 items-center justify-center rounded-full text-forest transition-colors hover:bg-pale-green disabled:opacity-35 disabled:pointer-events-none cursor-pointer"
         >
           <ChevronRight size={15} />
         </button>

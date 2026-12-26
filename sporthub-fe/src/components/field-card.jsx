@@ -49,15 +49,15 @@ export default function FieldCard({ field, onBooking }) {
           </div>
 
           {/* Hàng hiển thị Loại sân */}
-          <div className="mt-2 sm:mt-4 flex items-center justify-between gap-1.5 rounded-lg sm:rounded-xl border border-light-green/70 bg-pale-green/70 px-2.5 py-1.5 sm:px-3.5 sm:py-2.5">
-            <span className="font-body text-xs font-medium text-ink-muted shrink-0">
+          <div className="mt-2 sm:mt-4 flex w-fit self-end sm:w-full sm:self-auto items-center justify-end sm:justify-between gap-1.5 rounded-lg sm:rounded-xl border border-light-green/70 bg-pale-green/70 px-1.5 py-1 sm:px-3.5 sm:py-2.5">
+            <span className="hidden sm:inline font-body text-xs font-medium text-ink-muted shrink-0">
               Loại sân:
             </span>
-            <div className="flex flex-wrap items-center justify-end gap-1 sm:gap-1.5">
+            <div className="flex flex-nowrap sm:flex-wrap items-center sm:justify-end gap-1 sm:gap-1.5">
               {field.fieldTypes?.map((type) => (
                 <span
                   key={type}
-                  className="rounded-md sm:rounded-lg border border-light-green bg-white px-2 py-0.5 sm:px-2.5 sm:py-1 font-body text-xs font-bold text-forest"
+                  className="rounded-md sm:rounded-lg border border-light-green bg-white px-2 py-0.5 sm:px-2.5 sm:py-1 font-body text-[11px] sm:text-xs font-bold text-forest whitespace-nowrap"
                 >
                   {type}
                 </span>
@@ -124,8 +124,8 @@ export function FieldCardSkeleton() {
             <div className="mt-2 sm:mt-2.5 h-3.5 sm:h-4 w-11/12 rounded-md bg-light-green/65" />
           </div>
 
-          <div className="mt-2 sm:mt-4 flex items-center justify-between gap-2 rounded-lg sm:rounded-xl border border-light-green/60 bg-pale-green/60 px-2.5 py-1.5 sm:px-3.5 sm:py-2.5">
-            <div className="h-3.5 w-14 rounded bg-light-green/75" />
+          <div className="mt-2 sm:mt-4 flex w-fit self-end sm:w-full sm:self-auto items-center justify-end sm:justify-between gap-2 rounded-lg sm:rounded-xl border border-light-green/60 bg-pale-green/60 px-1.5 py-1 sm:px-3.5 sm:py-2.5">
+            <div className="hidden sm:block h-3.5 w-14 rounded bg-light-green/75" />
             <div className="flex items-center gap-1.5">
               <div className="h-5 sm:h-6 w-12 rounded-md bg-light-green/80" />
               <div className="h-5 sm:h-6 w-12 rounded-md bg-light-green/80" />

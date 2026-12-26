@@ -184,24 +184,31 @@ function FieldDetailContent({ id }) {
         >
           <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
             <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 font-body text-xs font-semibold text-ink-muted">
-                <strong className="text-forest">
-                  {selectedBooking.subField.name} ({selectedBooking.subField.type})
-                </strong>
-                <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-emerald/75" />
-                <span>{formatWeekdayAndDate(selectedDate)}</span>
-                <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-emerald/75" />
+              <div className="flex flex-col items-start gap-0.5 font-body text-xs font-semibold text-ink-muted sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-2">
+                <span className="inline-flex items-center gap-2 whitespace-nowrap">
+                  <strong className="text-forest">
+                    {selectedBooking.subField.name} ({selectedBooking.subField.type})
+                  </strong>
+                  <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-emerald/75" />
+                  <span>{formatWeekdayAndDate(selectedDate)}</span>
+                </span>
+                <span
+                  aria-hidden="true"
+                  className="hidden sm:inline-block size-1.5 shrink-0 rounded-full bg-emerald/75"
+                />
                 <strong className="text-emerald">
                   {formatSlotTimeRange(selectedBooking.slot.startTime, selectedBooking.slot.endTime)}
                 </strong>
               </div>
 
-              <div className="mt-0.5 flex flex-wrap items-baseline gap-2.5">
+              <div className="mt-1 flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5 sm:mt-0.5">
                 <span className="font-heading text-2xl font-bold leading-none text-forest">
                   {formatCurrencyVnd(selectedBooking.price)}
                 </span>
-                <span className="inline-flex flex-wrap items-center gap-2 font-body text-xs font-semibold text-muted-emerald">
-                  <span>{selectedBooking.slot.isPeakHour ? "Giờ vàng" : "Giờ thường"}</span>
+                <span className="inline-flex items-center gap-1.5 font-body text-xs font-semibold text-muted-emerald sm:gap-2">
+                  <span className="whitespace-nowrap">
+                    {selectedBooking.slot.isPeakHour ? "Giờ vàng" : "Giờ thường"}
+                  </span>
                   <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-emerald/75" />
                   <span>
                     {selectedBooking.slot.isPeakHour || !selectedBooking.slot.allowPayLater

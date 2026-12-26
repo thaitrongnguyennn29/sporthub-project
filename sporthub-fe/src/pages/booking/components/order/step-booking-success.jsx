@@ -122,13 +122,13 @@ export default function StepBookingSuccess({
           <InfoRow
             label="Người đặt"
             value={
-              <span className="inline-flex items-center gap-2">
+              <span className="inline-flex flex-wrap items-center justify-end gap-x-2 gap-y-0.5">
                 <span>{contactInfo.fullName}</span>
                 <span
                   aria-hidden="true"
-                  className="size-1.5 shrink-0 rounded-full bg-emerald/75"
+                  className="hidden sm:inline-block size-1.5 shrink-0 rounded-full bg-emerald/75"
                 />
-                <span>{contactInfo.phone}</span>
+                <span className="tabular-nums">{contactInfo.phone}</span>
               </span>
             }
           />
@@ -146,11 +146,11 @@ export default function StepBookingSuccess({
             label="Đã thanh toán"
             value={formatCurrencyVnd(paidAmount)}
           />
-          <div className="flex flex-col gap-0.5 py-2.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
+          <div className="flex items-baseline justify-between gap-4 py-2.5">
             <span className="shrink-0 font-body text-sm font-bold text-forest">
               Còn lại thanh toán tại sân
             </span>
-            <span className="font-heading text-2xl font-bold leading-none sm:text-right text-forest">
+            <span className="shrink-0 text-right font-heading text-2xl font-bold leading-none text-forest tabular-nums">
               {formatCurrencyVnd(remainingAmount)}
             </span>
           </div>
@@ -174,7 +174,7 @@ export default function StepBookingSuccess({
           <span />
         )}
 
-        <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
+        <div className="grid grid-cols-2 gap-2.5 sm:flex sm:items-center">
           <Button variant="secondary" to="/fields">
             <Search size={15} />
             <span>Đặt thêm sân</span>

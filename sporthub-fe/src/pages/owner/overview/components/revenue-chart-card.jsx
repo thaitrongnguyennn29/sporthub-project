@@ -107,7 +107,7 @@ export default function RevenueChartCard({ points = [] }) {
                 type="button"
                 onClick={() => setSelectedDate(point.date)}
                 aria-pressed={isSelected}
-                className="group relative z-10 flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1.5 px-1 py-1.5 cursor-pointer"
+                className="group relative z-10 flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1.5 px-0.5 sm:px-1 py-1.5 cursor-pointer"
               >
                 <span className="h-4 font-body text-[11px] font-semibold text-ink-muted tabular-nums group-hover:text-forest">
                   {formatCompactMoney(totalVal)}
@@ -133,8 +133,15 @@ export default function RevenueChartCard({ points = [] }) {
                   )}
                 </div>
 
-                <span className={`rounded-md px-2 py-0.5 font-body text-[11px] tabular-nums transition-colors ${dateLabelClass}`}>
-                  {isToday ? "Hôm nay" : formatShortDay(point.date)}
+                <span className={`rounded-md px-1 sm:px-2 py-0.5 font-body text-[10px] sm:text-[11px] whitespace-nowrap tabular-nums transition-colors ${dateLabelClass}`}>
+                  {isToday ? (
+                    <>
+                      <span className="sm:hidden">{formatShortDay(point.date)}</span>
+                      <span className="hidden sm:inline">Hôm nay</span>
+                    </>
+                  ) : (
+                    formatShortDay(point.date)
+                  )}
                 </span>
               </button>
             );

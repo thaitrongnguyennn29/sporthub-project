@@ -46,7 +46,7 @@ export default function SubFieldList({
             return (
               <div
                 key={sf.id}
-                className={`flex h-10 items-center justify-between gap-2 rounded-xl border px-3 transition-colors ${
+                className={`flex min-h-11 lg:h-10 items-center justify-between gap-2 rounded-xl border px-3 py-1 lg:py-0 transition-colors ${
                   isActive
                     ? "border-light-green/90 bg-white hover:border-emerald/45"
                     : "border-amber-200 bg-amber-50/70"
@@ -72,14 +72,14 @@ export default function SubFieldList({
                   )}
                 </div>
 
-                <div className="flex shrink-0 items-center gap-1">
+                <div className="flex shrink-0 items-center gap-1.5 lg:gap-1">
                   <button
                     type="button"
                     disabled={isBusy}
                     onClick={() => onToggleStatus?.(sf)}
                     aria-label={isActive ? `Bảo trì ${sf.name}` : `Mở lại ${sf.name}`}
                     title={isActive ? "Chuyển sang bảo trì" : "Mở hoạt động lại"}
-                    className={`flex size-7 items-center justify-center rounded-lg transition-colors cursor-pointer disabled:opacity-50 ${
+                    className={`flex size-9 lg:size-7 items-center justify-center rounded-lg transition-colors cursor-pointer disabled:opacity-50 ${
                       isActive
                         ? "text-amber-700 hover:bg-amber-100"
                         : "text-emerald hover:bg-pale-green"
@@ -100,7 +100,7 @@ export default function SubFieldList({
                     onClick={() => onRequestDelete?.(sf)}
                     aria-label={`Xóa ${sf.name}`}
                     title="Xóa sân con"
-                    className="flex size-7 items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-red-50 hover:text-red-600 cursor-pointer disabled:opacity-50"
+                    className="flex size-9 lg:size-7 items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-red-50 hover:text-red-600 cursor-pointer disabled:opacity-50"
                   >
                     <Trash2 className="size-3.5" aria-hidden="true" />
                   </button>

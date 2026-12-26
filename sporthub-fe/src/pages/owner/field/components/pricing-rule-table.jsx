@@ -19,7 +19,6 @@ const PRICING_TABLE_COLUMNS = [
 export default function PricingRuleTable({
   selectedType,
   pricingRules = [],
-  canCreatePreset = false,
   busyRuleId = null,
   onOpenPreset,
   onAddRule,
@@ -30,13 +29,13 @@ export default function PricingRuleTable({
   return (
     <div className="flex min-w-0 min-h-0 flex-1 flex-col">
       {/* Đầu cột phải đồng trục 52px */}
-      <div className="flex h-[52px] shrink-0 flex-wrap items-center justify-between gap-2 border-b border-light-green/70 px-4">
+      <div className="flex h-[52px] shrink-0 items-center justify-between gap-2 border-b border-light-green/70 px-4">
         <div className="flex min-w-0 items-center gap-2">
           <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-pale-green text-emerald">
             <Clock className="size-3.5" aria-hidden="true" />
           </span>
-          <div className="flex min-w-0 flex-wrap items-baseline gap-x-2">
-            <h2 className="font-heading text-sm font-bold uppercase tracking-wide text-forest">
+          <div className="flex min-w-0 items-baseline gap-x-2">
+            <h2 className="truncate font-heading text-sm font-bold uppercase tracking-wide text-forest">
               Khung giờ & Bảng giá — {selectedType}
             </h2>
             <span className="hidden font-body text-xs text-ink-muted xl:inline">
@@ -45,24 +44,12 @@ export default function PricingRuleTable({
           </div>
         </div>
 
-        <div className="flex shrink-0 items-center gap-2">
-          {canCreatePreset && (
-            <Button
-              variant="gold"
-              size="xs"
-              onClick={onOpenPreset}
-              className="shrink-0 whitespace-nowrap"
-            >
-              <Sparkles className="size-3.5" aria-hidden="true" />
-              <span>Tạo nhanh 11 ca 90 phút</span>
-            </Button>
-          )}
-
-          <Button size="xs" onClick={onAddRule} className="shrink-0 whitespace-nowrap">
-            <Plus className="size-3.5" aria-hidden="true" />
-            <span>Thêm khung giờ</span>
-          </Button>
-        </div>
+        <Button size="xs" onClick={onAddRule} className="shrink-0 whitespace-nowrap">
+          <Plus className="size-3.5" aria-hidden="true" />
+          <span>
+            Thêm<span className="hidden sm:inline"> khung giờ</span>
+          </span>
+        </Button>
       </div>
 
       {/* Thân bảng */}

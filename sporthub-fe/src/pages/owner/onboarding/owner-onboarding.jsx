@@ -33,7 +33,7 @@ export default function OwnerOnboardingPage() {
     <div className="min-h-screen bg-page">
       {/* ===== 1. TOPBAR TỐI GIẢN DÙNG CHUNG USERMENU ===== */}
       <header className="sticky top-0 z-30 border-b border-white/10 bg-dark-emerald text-white">
-        <div className="mx-auto flex h-16 max-w-4xl items-center justify-between gap-4 px-4 sm:px-6">
+        <div className="mx-auto flex h-16 max-w-4xl items-center justify-between gap-2 px-4 sm:gap-4 sm:px-6">
           <Link to="/home" className="flex items-center gap-3">
             <span className="font-logo text-2xl leading-none tracking-wide bg-linear-to-r from-gold to-champagne text-transparent bg-clip-text">
               SPORTHUB
@@ -43,13 +43,14 @@ export default function OwnerOnboardingPage() {
             </span>
           </Link>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
             <Link
               to="/home"
-              className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-white/15 bg-white/8 px-3 font-body text-xs font-semibold text-white transition-colors hover:bg-white/15"
+              aria-label="Về trang chủ"
+              className="inline-flex h-9 w-9 items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/8 font-body text-xs font-semibold text-white transition-colors hover:bg-white/15 sm:w-auto sm:px-3"
             >
               <Home className="size-3.5" aria-hidden="true" />
-              <span>Trang chủ</span>
+              <span className="hidden sm:inline">Trang chủ</span>
             </Link>
 
             {user && (

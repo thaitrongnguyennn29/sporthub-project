@@ -51,7 +51,7 @@ export default function OverviewRevenueHero({ overview, fieldName }) {
             {formatCurrencyVnd(overview.monthCollectedRevenue)}
           </p>
 
-          <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 font-body text-xs text-white/80 sm:text-sm">
+          <p className="mt-1 flex flex-col gap-0.5 font-body text-xs text-white/80 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-2 sm:text-sm">
             <span>
               Tổng giá trị{" "}
               <strong className="font-semibold text-champagne tabular-nums">
@@ -63,7 +63,7 @@ export default function OverviewRevenueHero({ overview, fieldName }) {
               </strong>{" "}
               đơn tại {fieldName || "cơ sở này"}
             </span>
-            <span aria-hidden="true" className="size-1 rounded-full bg-white/40" />
+            <span aria-hidden="true" className="hidden sm:inline-block size-1 rounded-full bg-white/40" />
             <span>
               Còn thu:{" "}
               <strong className="font-semibold text-amber-200 tabular-nums">

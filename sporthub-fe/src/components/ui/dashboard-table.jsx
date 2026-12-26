@@ -1,3 +1,5 @@
+import { ArrowLeftRight } from "lucide-react";
+
 // ===== VỎ BẢNG DỮ LIỆU DÙNG CHUNG (CUỘN NỘI BỘ + STICKY HEADER + TRẠNG THÁI RỖNG) =====
 export default function DashboardTable({
   columns = [],
@@ -53,6 +55,11 @@ export default function DashboardTable({
 
           <tbody className="divide-y divide-pale-green font-body text-sm">{children}</tbody>
         </table>
+      </div>
+
+      <div className="flex shrink-0 items-center justify-center gap-1.5 border-t border-light-green/80 bg-page/75 px-3 py-1.5 font-body text-[11px] font-medium text-ink-muted lg:hidden">
+        <ArrowLeftRight className="size-3 shrink-0 text-emerald" aria-hidden="true" />
+        <span>Vuốt ngang bảng để xem đầy đủ cột và thao tác</span>
       </div>
     </div>
   );

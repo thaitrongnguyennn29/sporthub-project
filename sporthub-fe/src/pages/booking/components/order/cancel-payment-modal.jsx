@@ -36,11 +36,11 @@ export default function CancelPaymentModal({
           </div>
         </div>
 
-        <div className="mt-6 flex flex-col-reverse gap-2.5 sm:flex-row sm:justify-end">
-          <Button variant="secondary" onClick={onClose} disabled={isCancelling}>
+        <div className="mt-6 flex items-center justify-end gap-2">
+          <Button variant="secondary" size="sm" onClick={onClose} disabled={isCancelling}>
             Tiếp tục thanh toán
           </Button>
-          <Button variant="danger" onClick={onConfirm} disabled={isCancelling}>
+          <Button variant="danger" size="sm" onClick={onConfirm} disabled={isCancelling}>
             {isCancelling ? "Đang hủy..." : "Xác nhận hủy"}
           </Button>
         </div>

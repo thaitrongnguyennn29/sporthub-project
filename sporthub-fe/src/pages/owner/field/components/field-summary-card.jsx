@@ -135,7 +135,7 @@ export default function FieldSummaryCard({
               </div>
             </div>
 
-            <Button size="sm" onClick={onOpenEdit} className="shrink-0 self-start md:self-center">
+            <Button size="sm" onClick={onOpenEdit} className="w-full shrink-0 sm:w-auto md:self-center">
               <Pencil className="size-4" aria-hidden="true" />
               <span>Sửa thông tin sân</span>
             </Button>
@@ -160,7 +160,7 @@ export default function FieldSummaryCard({
 
             {!needsSetup &&
               (hasRequestedApproval ? (
-                <Badge tone="success" size="sm" className="shrink-0">
+                <Badge tone="success" size="sm" className="ml-auto shrink-0">
                   Đã gửi duyệt
                 </Badge>
               ) : (
@@ -170,7 +170,7 @@ export default function FieldSummaryCard({
                     variant="primary"
                     disabled={isRequestingApproval}
                     onClick={onRequestApproval}
-                    className="shrink-0"
+                    className="ml-auto shrink-0"
                   >
                     {isRequestingApproval ? (
                       <>

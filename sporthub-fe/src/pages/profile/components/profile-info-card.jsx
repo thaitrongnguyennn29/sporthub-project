@@ -105,7 +105,7 @@ export default function ProfileInfoCard({ user, onUpdated, onOpenChangePassword,
           </p>
         </div>
 
-        <Button variant="secondary" size="sm" onClick={onOpenChangePassword}>
+        <Button variant="secondary" size="sm" onClick={onOpenChangePassword} className="w-full sm:w-auto">
           <KeyRound className="size-4 text-emerald" />
           <span>Đổi mật khẩu</span>
         </Button>

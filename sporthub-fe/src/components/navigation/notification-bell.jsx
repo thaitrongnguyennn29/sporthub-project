@@ -157,17 +157,17 @@ export default function NotificationBell({ placement = "bottom-right" }) {
     return true;
   });
   const tabClass = (isActive) =>
-    `rounded-lg border px-2.5 py-1 font-body text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+    `rounded-lg border px-2.5 py-2 sm:py-1 font-body text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
       isActive
         ? "border-forest bg-forest text-white"
         : "border-slate-300 bg-transparent text-ink-muted hover:border-emerald/30 hover:bg-pale-green hover:text-emerald"
     }`;
 
-  // Navbar: mở xuống bên phải | Sidebar Dashboard: mở sang phải trên Desktop, căn gọn trên Mobile
+  // Navbar: căn gọn toàn chiều rộng trên Mobile, mở xuống bên phải trên sm+ | Sidebar Dashboard: mở sang phải trên Desktop
   const panelPositionClass =
     placement === "sidebar-right"
       ? "fixed left-3 right-3 bottom-20 origin-bottom lg:absolute lg:inset-x-auto lg:bottom-0 lg:left-full lg:ml-6 lg:w-[475px] lg:origin-bottom-left"
-      : "absolute right-0 top-full mt-2 w-[360px] sm:w-[475px] max-w-[calc(100vw-24px)] origin-top-right";
+      : "fixed inset-x-2 top-[66px] origin-top sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-[475px] sm:max-w-[calc(100vw-24px)] sm:origin-top-right";
 
   return (
     <div ref={containerRef} className="relative shrink-0">
@@ -214,7 +214,7 @@ export default function NotificationBell({ placement = "bottom-right" }) {
                 type="button"
                 disabled={isMarkingAll}
                 onClick={handleMarkAllRead}
-                className="inline-flex items-center gap-1 rounded-lg px-2 py-1 font-body text-xs font-semibold whitespace-nowrap text-emerald transition-colors hover:bg-pale-green hover:text-forest disabled:opacity-50 cursor-pointer"
+                className="inline-flex items-center gap-1 rounded-lg px-2 py-2 sm:py-1 font-body text-xs font-semibold whitespace-nowrap text-emerald transition-colors hover:bg-pale-green hover:text-forest disabled:opacity-50 cursor-pointer"
               >
                 <CheckCheck className="size-3.5" aria-hidden="true" />
                 <span>Đọc tất cả</span>

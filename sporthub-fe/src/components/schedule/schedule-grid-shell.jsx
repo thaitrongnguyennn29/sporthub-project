@@ -87,7 +87,7 @@ export default function ScheduleGridShell({
         <div
           role="tablist"
           aria-label="Chọn loại sân"
-          className="-mb-px flex gap-6 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="-mb-px flex gap-4 sm:gap-6 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           {scheduleGroups.map((group) => {
             const isActive = group.type === activeGroup.type;
@@ -97,7 +97,14 @@ export default function ScheduleGridShell({
                 type="button"
                 role="tab"
                 aria-selected={isActive}
-                onClick={() => onChangeType?.(group.type)}
+                onClick={(e) => {
+                  onChangeType?.(group.type);
+                  e.currentTarget.scrollIntoView({
+                    behavior: "smooth",
+                    block: "nearest",
+                    inline: "center",
+                  });
+                }}
                 className={`inline-flex shrink-0 items-baseline gap-2 border-b-2 py-2.5 transition-colors cursor-pointer ${
                   isActive
                     ? "border-emerald text-forest"
@@ -120,15 +127,15 @@ export default function ScheduleGridShell({
 
       {/* 2.2. Hàng chú thích trạng thái */}
       {legendItems.length > 0 && (
-        <div className="flex shrink-0 flex-wrap items-center gap-x-5 gap-y-1.5 border-b border-light-green/70 px-5 py-2.5 font-body text-xs font-semibold text-ink-muted">
+        <div className="grid shrink-0 grid-cols-2 gap-x-3 gap-y-2 border-b border-light-green/70 px-4 py-2.5 font-body text-xs font-semibold text-ink-muted sm:flex sm:flex-wrap sm:items-center sm:gap-x-5 sm:gap-y-1.5 sm:px-5">
           {legendItems.map((item) => (
-            <span key={item.label} className="inline-flex items-center gap-1.5">
+            <span key={item.label} className="inline-flex min-w-0 items-center gap-1.5">
               {item.symbol ? (
-                <span className="w-3.5 text-center font-bold text-slate-400">{item.symbol}</span>
+                <span className="w-3.5 shrink-0 text-center font-bold text-slate-400">{item.symbol}</span>
               ) : (
-                <span className={`h-3.5 w-3.5 rounded border ${item.swatchClass}`} />
+                <span className={`h-3.5 w-3.5 shrink-0 rounded border ${item.swatchClass}`} />
               )}
-              {item.label}
+              <span className="truncate sm:overflow-visible">{item.label}</span>
             </span>
           ))}
         </div>

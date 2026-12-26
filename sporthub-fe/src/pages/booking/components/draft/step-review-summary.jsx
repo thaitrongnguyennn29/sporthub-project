@@ -47,7 +47,7 @@ export default function StepReviewSummary({
             <button
               type="button"
               onClick={onEditField}
-              className="group inline-flex items-center gap-1 font-body text-xs font-bold text-emerald transition-colors hover:text-forest cursor-pointer"
+              className="group inline-flex shrink-0 items-center gap-1 whitespace-nowrap font-body text-xs font-bold text-emerald transition-colors hover:text-forest cursor-pointer"
             >
               <Pencil size={12} />
               <span className="group-hover:underline underline-offset-2">Đổi ca</span>
@@ -66,18 +66,20 @@ export default function StepReviewSummary({
             <InfoRow
               label="Tổng tiền dự tính"
               value={
-                <span className="inline-flex flex-wrap items-center gap-2 sm:justify-end">
-                  <span>{formatCurrencyVnd(price)}</span>
+                <span className="inline-flex flex-col items-end gap-0.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-end sm:gap-2">
+                  <span className="inline-flex items-center gap-2 whitespace-nowrap">
+                    <span>{formatCurrencyVnd(price)}</span>
+                    <span
+                      aria-hidden="true"
+                      className="size-1.5 shrink-0 rounded-full bg-emerald/75"
+                    />
+                    <span>{slot.isPeakHour ? "Giờ vàng" : "Giờ thường"}</span>
+                  </span>
                   <span
                     aria-hidden="true"
-                    className="size-1.5 shrink-0 rounded-full bg-emerald/75"
+                    className="hidden sm:inline-block size-1.5 shrink-0 rounded-full bg-emerald/75"
                   />
-                  <span>{slot.isPeakHour ? "Giờ vàng" : "Giờ thường"}</span>
-                  <span
-                    aria-hidden="true"
-                    className="size-1.5 shrink-0 rounded-full bg-emerald/75"
-                  />
-                  <span>
+                  <span className="text-xs font-medium text-ink-muted sm:text-sm sm:font-semibold sm:text-forest">
                     {!allowPayLater
                       ? `cọc tối thiểu ${formatCurrencyVnd(depositEstimate)}`
                       : "hỗ trợ trả sau 0đ"}
@@ -100,7 +102,7 @@ export default function StepReviewSummary({
             <button
               type="button"
               onClick={onEditContact}
-              className="group inline-flex items-center gap-1 font-body text-xs font-bold text-emerald transition-colors hover:text-forest cursor-pointer"
+              className="group inline-flex shrink-0 items-center gap-1 whitespace-nowrap font-body text-xs font-bold text-emerald transition-colors hover:text-forest cursor-pointer"
             >
               <Pencil size={12} />
               <span className="group-hover:underline underline-offset-2">Chỉnh sửa</span>
@@ -133,17 +135,17 @@ export default function StepReviewSummary({
       )}
 
       {/* 2.3. Thanh nút điều hướng */}
-      <div className="flex flex-col-reverse gap-2.5 border-t border-light-green/70 bg-page/60 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-        <Button variant="secondary" onClick={onEditContact} disabled={isSubmitting}>
+      <div className="flex items-center justify-between gap-2.5 border-t border-light-green/70 bg-page/60 px-5 py-4 sm:px-6">
+        <Button variant="secondary" onClick={onEditContact} disabled={isSubmitting} className="shrink-0">
           <ArrowLeft size={15} />
           <span>Quay lại</span>
         </Button>
 
-        <Button onClick={onConfirm} disabled={isSubmitting}>
+        <Button onClick={onConfirm} disabled={isSubmitting} className="flex-1 sm:flex-none">
           {isSubmitting ? (
             <>
               <Loader2 size={15} className="animate-spin text-champagne" />
-              <span>Tiến hành thanh toán...</span>
+              <span>Đang xử lý...</span>
             </>
           ) : (
             <>

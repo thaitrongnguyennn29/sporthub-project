@@ -155,14 +155,14 @@ export default function OwnerFieldPage() {
           description="Thiết lập thông tin chung, danh sách sân con và bảng giá khung giờ theo từng loại sân."
           actions={
             currentField && (
-              <>
+              <div className="flex w-full flex-wrap items-center justify-end gap-2 sm:w-auto">
                 <Badge tone="forest" size="md" className="tabular-nums">
                   {currentField.activeSubFields}/{currentField.totalSubFields} sân con đang mở
                 </Badge>
                 <Badge tone="forest" size="md" className="tabular-nums">
                   {currentField.activePricingRules} khung giá đang bật
                 </Badge>
-              </>
+              </div>
             )
           }
         />

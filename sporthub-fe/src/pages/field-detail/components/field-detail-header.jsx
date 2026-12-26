@@ -117,33 +117,35 @@ export default function FieldDetailHeader({ field, subFieldGroups = [] }) {
                 <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-white/10 text-champagne">
                   <LayoutGrid className="h-4 w-4" />
                 </span>
-                <div className="flex min-w-0 flex-1 flex-wrap lg:flex-nowrap items-center gap-2 overflow-hidden">
-                  <span className="shrink-0 font-body text-xs text-light-green/80 mr-0.5">
+                <div className="flex min-w-0 flex-1 items-center justify-between gap-2 lg:justify-start">
+                  <span className="shrink-0 font-body text-xs text-light-green/80 lg:mr-0.5">
                     Loại sân:
                   </span>
+                  <div className="flex min-w-0 flex-1 flex-wrap items-center justify-end gap-1.5 lg:flex-nowrap lg:justify-start lg:gap-2">
                     {subFieldGroups.length > 0
-                    ? subFieldGroups.map((group) => (
-                        <span
-                          key={group.type}
-                          className="shrink-0 rounded-lg border border-champagne/40 bg-dark-emerald/60 px-2.5 py-1 font-body text-xs font-bold text-champagne"
-                        >
-                          {group.type} ({group.subFields.length} sân)
-                        </span>
-                      ))
-                    : (field.fieldTypes || []).map((type) => (
-                        <span
-                          key={type}
-                          className="shrink-0 rounded-lg border border-champagne/40 bg-dark-emerald/60 px-2.5 py-1 font-body text-xs font-bold text-champagne"
-                        >
-                          {type}
-                        </span>
-                      ))}
+                      ? subFieldGroups.map((group) => (
+                          <span
+                            key={group.type}
+                            className="shrink-0 rounded-lg border border-champagne/40 bg-dark-emerald/60 px-2.5 py-1 font-body text-xs font-bold text-champagne"
+                          >
+                            {group.type} ({group.subFields.length} sân)
+                          </span>
+                        ))
+                      : (field.fieldTypes || []).map((type) => (
+                          <span
+                            key={type}
+                            className="shrink-0 rounded-lg border border-champagne/40 bg-dark-emerald/60 px-2.5 py-1 font-body text-xs font-bold text-champagne"
+                          >
+                            {type}
+                          </span>
+                        ))}
+                  </div>
                 </div>
               </div>
             </div>
 
             {/* 3: Hàng nút liên hệ & bản đồ */}
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="flex flex-wrap items-center justify-center gap-3 lg:justify-start">
               <Button variant="gold" size="lg" href={`tel:${field.phone}`}>
                 <Phone className="h-4 w-4" />
                 <span>Gọi {field.phone}</span>

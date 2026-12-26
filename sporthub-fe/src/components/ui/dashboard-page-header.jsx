@@ -14,7 +14,11 @@ export default function DashboardPageHeader({ title, description, actions = null
           )}
         </div>
 
-        {actions && <div className="flex flex-wrap items-center gap-3">{actions}</div>}
+        {actions && (
+          <div className="flex w-full flex-wrap items-center justify-between gap-2.5 sm:w-auto sm:justify-end sm:gap-3">
+            {actions}
+          </div>
+        )}
       </div>
     </div>
   );

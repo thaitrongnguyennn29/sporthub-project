@@ -45,13 +45,14 @@ export default function BookingStepper({
                 type="button"
                 disabled={!isClickable}
                 onClick={() => handleClickStep(step.number)}
+                aria-label={`Bước ${step.number}: ${step.label}`}
                 aria-current={isCurrent ? "step" : undefined}
-                className={`group flex items-center gap-2.5 text-left transition-opacity ${
+                className={`group flex items-center gap-2.5 py-1 text-left transition-opacity ${
                   isClickable ? "cursor-pointer hover:opacity-90" : "cursor-default"
                 }`}
               >
                 <span
-                  className={`flex size-7 sm:size-8 shrink-0 items-center justify-center rounded-full font-heading text-sm sm:text-base font-bold transition-all ${
+                  className={`flex size-8 shrink-0 items-center justify-center rounded-full font-heading text-sm sm:text-base font-bold transition-all ${
                     isFinalSuccess
                       ? "bg-champagne text-forest ring-4 ring-champagne/25"
                       : isCompleted

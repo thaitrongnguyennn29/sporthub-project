@@ -69,7 +69,14 @@ export default function ScheduleDateBar({
                 <button
                   key={dateStr}
                   type="button"
-                  onClick={() => handleChooseDate(dateStr)}
+                  onClick={(e) => {
+                    handleChooseDate(dateStr);
+                    e.currentTarget.scrollIntoView({
+                      behavior: "smooth",
+                      block: "nearest",
+                      inline: "center",
+                    });
+                  }}
                   className={`flex min-w-[68px] sm:min-w-[72px] shrink-0 flex-col items-center justify-center rounded-lg px-2 py-1.5 transition-all cursor-pointer ${
                     isActive
                       ? "bg-emerald text-white shadow-xs"
@@ -95,7 +102,14 @@ export default function ScheduleDateBar({
             <button
               type="button"
               aria-expanded={isCalendarOpen}
-              onClick={() => setIsCalendarOpen((prev) => !prev)}
+              onClick={(e) => {
+                setIsCalendarOpen((prev) => !prev);
+                e.currentTarget.scrollIntoView({
+                  behavior: "smooth",
+                  block: "nearest",
+                  inline: "end",
+                });
+              }}
               className={`flex min-w-[66px] shrink-0 flex-col items-center justify-center gap-0.5 rounded-lg px-2 py-1.5 transition-all cursor-pointer ${
                 isCustomDateSelected
                   ? "bg-emerald text-white shadow-xs"

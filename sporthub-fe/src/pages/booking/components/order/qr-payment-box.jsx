@@ -37,7 +37,7 @@ function TransferRow({ label, value, copyValue, copiedKey, onCopy }) {
         <button
           type="button"
           onClick={() => onCopy(label, copyValue)}
-          className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-light-green bg-white px-2.5 py-1 font-body text-xs font-semibold text-ink-muted transition-colors hover:border-emerald hover:text-forest cursor-pointer"
+          className="inline-flex h-9 sm:h-auto shrink-0 items-center gap-1 rounded-lg border border-light-green bg-white px-3 sm:px-2.5 sm:py-1 font-body text-xs font-semibold text-ink-muted transition-colors hover:border-emerald hover:text-forest cursor-pointer"
         >
           {isCopied ? (
             <>

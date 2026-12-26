@@ -104,7 +104,11 @@ function MyBookingsContent() {
 
       {/* 2.2. Thân trang: Tab lọc + danh sách đơn */}
       <section className="mx-auto max-w-5xl px-4 pt-6 sm:px-6 sm:pt-8">
-        <div className="mb-5 flex flex-wrap gap-2">
+        <div
+          role="tablist"
+          aria-label="Lọc đơn đặt sân theo trạng thái"
+          className="mb-5 flex items-center gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        >
           {STATUS_TABS.map((tab) => {
             const count = bookings.filter((item) => matchesTab(item, tab.key)).length;
             const isActive = activeTab === tab.key;
@@ -112,8 +116,17 @@ function MyBookingsContent() {
               <button
                 key={tab.key}
                 type="button"
-                onClick={() => setActiveTab(tab.key)}
-                className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 font-body text-xs font-semibold transition-colors cursor-pointer sm:text-sm ${
+                role="tab"
+                aria-selected={isActive}
+                onClick={(e) => {
+                  setActiveTab(tab.key);
+                  e.currentTarget.scrollIntoView({
+                    behavior: "smooth",
+                    block: "nearest",
+                    inline: "center",
+                  });
+                }}
+                className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border px-3.5 py-2 font-body text-xs font-semibold transition-colors cursor-pointer sm:text-sm ${
                   isActive
                     ? "border-emerald bg-emerald text-white"
                     : "border-light-green bg-white text-ink-muted hover:border-emerald hover:text-forest"

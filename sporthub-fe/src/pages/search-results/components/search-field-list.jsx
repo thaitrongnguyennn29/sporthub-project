@@ -80,9 +80,9 @@ export default function SearchFieldList({
   return (
     <div className="lg:col-span-9 flex flex-col lg:min-h-[580px]">
       {/* Thanh tiêu đề kết quả & Chip tiêu chí lọc + Sắp xếp */}
-      <div className="flex flex-col gap-3 rounded-2xl border border-light-green bg-page px-4 py-3.5 sm:px-5 sm:py-4 shadow-[0_2px_8px_rgba(24,56,45,0.04)] sm:flex-row sm:items-start sm:justify-between sm:gap-4">
-        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2 sm:min-h-[30px]">
-          <p className="font-body text-sm text-ink-muted">
+      <div className="flex flex-col gap-2.5 rounded-2xl border border-light-green bg-page px-4 py-3 sm:px-5 sm:py-3.5 shadow-[0_2px_8px_rgba(24,56,45,0.04)]">
+        <div className="flex items-center justify-between gap-2.5 sm:gap-4">
+          <p className="min-w-0 font-body text-sm text-ink-muted">
             {isLoading ? (
               <span className="font-semibold text-emerald">
                 Đang tải...
@@ -102,75 +102,76 @@ export default function SearchFieldList({
             )}
           </p>
 
-          {filterChips.map((chip) => (
+          <div ref={sortRef} className="relative shrink-0 whitespace-nowrap">
             <button
-              key={`${chip.type}-${chip.value}`}
               type="button"
-              title="Bấm để bỏ lọc"
-              onClick={() => onRemoveFilter && onRemoveFilter(chip.type, chip.value)}
-              className="inline-flex items-center rounded-lg border border-light-green bg-pale-green px-2.5 py-1 font-body text-xs font-semibold text-forest hover:border-red-300 hover:bg-red-50 hover:text-red-700 transition-colors cursor-pointer"
-            >
-              {chip.label}
-            </button>
-          ))}
-        </div>
-
-        <div
-          ref={sortRef}
-          className="relative shrink-0 border-t border-light-green/60 pt-2.5 sm:border-0 sm:pt-0 whitespace-nowrap"
-        >
-          <button
-            type="button"
-            aria-expanded={isSortOpen}
-            onClick={() => setIsSortOpen((prev) => !prev)}
-            className={`inline-flex w-full sm:w-auto items-center justify-between sm:justify-start gap-2 rounded-xl border px-3 py-1.5 font-body text-xs transition-colors cursor-pointer ${
-              selectedSortOption
-                ? "font-semibold text-forest"
-                : "font-medium text-ink-muted"
-            } ${
-              isSortOpen
-                ? "border-emerald bg-white ring-2 ring-emerald/15"
-                : "border-light-green bg-white hover:border-emerald"
-            }`}
-          >
-            <span className="inline-flex items-center gap-1.5">
-              <ArrowUpDown size={14} className="text-emerald shrink-0" />
-              <span>{selectedSortOption ? selectedSortOption.label : "Sắp xếp"}</span>
-            </span>
-            <ChevronDown
-              size={14}
-              className={`text-ink-muted transition-transform duration-150 ${
-                isSortOpen ? "rotate-180 text-emerald" : ""
+              aria-expanded={isSortOpen}
+              onClick={() => setIsSortOpen((prev) => !prev)}
+              className={`inline-flex h-9 items-center gap-1.5 rounded-xl border px-2.5 font-body text-xs transition-colors cursor-pointer sm:h-auto sm:gap-2 sm:px-3 sm:py-1.5 ${
+                selectedSortOption
+                  ? "font-semibold text-forest"
+                  : "font-medium text-ink-muted"
+              } ${
+                isSortOpen
+                  ? "border-emerald bg-white ring-2 ring-emerald/15"
+                  : "border-light-green bg-white hover:border-emerald"
               }`}
-            />
-          </button>
+            >
+              <span className="inline-flex items-center gap-1.5">
+                <ArrowUpDown size={14} className="text-emerald shrink-0" />
+                <span>{selectedSortOption ? selectedSortOption.label : "Sắp xếp"}</span>
+              </span>
+              <ChevronDown
+                size={14}
+                className={`text-ink-muted transition-transform duration-150 ${
+                  isSortOpen ? "rotate-180 text-emerald" : ""
+                }`}
+              />
+            </button>
 
-          {isSortOpen && (
-            <div className="absolute right-0 top-[calc(100%+6px)] z-30 min-w-[170px] rounded-xl border border-light-green bg-white p-1.5 shadow-xl">
-              {SORT_OPTIONS.map((option) => {
-                const isSelected = option.value === sortBy;
-                return (
-                  <button
-                    key={option.value}
-                    type="button"
-                    onClick={() => {
-                      onSortChange?.(isSelected ? "" : option.value);
-                      setIsSortOpen(false);
-                    }}
-                    className={`flex w-full items-center justify-between gap-3 rounded-lg px-2.5 py-1.5 text-left font-body text-xs transition-colors cursor-pointer ${
-                      isSelected
-                        ? "bg-emerald text-white font-semibold"
-                        : "text-ink hover:bg-pale-green hover:text-forest font-medium"
-                    }`}
-                  >
-                    <span>{option.label}</span>
-                    {isSelected && <Check size={13} strokeWidth={2.5} />}
-                  </button>
-                );
-              })}
-            </div>
-          )}
+            {isSortOpen && (
+              <div className="absolute right-0 top-[calc(100%+6px)] z-30 min-w-[170px] rounded-xl border border-light-green bg-white p-1.5 shadow-xl">
+                {SORT_OPTIONS.map((option) => {
+                  const isSelected = option.value === sortBy;
+                  return (
+                    <button
+                      key={option.value}
+                      type="button"
+                      onClick={() => {
+                        onSortChange?.(isSelected ? "" : option.value);
+                        setIsSortOpen(false);
+                      }}
+                      className={`flex w-full items-center justify-between gap-3 rounded-lg px-2.5 py-1.5 text-left font-body text-xs transition-colors cursor-pointer ${
+                        isSelected
+                          ? "bg-emerald text-white font-semibold"
+                          : "text-ink hover:bg-pale-green hover:text-forest font-medium"
+                      }`}
+                    >
+                      <span>{option.label}</span>
+                      {isSelected && <Check size={13} strokeWidth={2.5} />}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
         </div>
+
+        {filterChips.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2">
+            {filterChips.map((chip) => (
+              <button
+                key={`${chip.type}-${chip.value}`}
+                type="button"
+                title="Bấm để bỏ lọc"
+                onClick={() => onRemoveFilter && onRemoveFilter(chip.type, chip.value)}
+                className="inline-flex items-center rounded-lg border border-light-green bg-pale-green px-2.5 py-1 font-body text-xs font-semibold text-forest hover:border-red-300 hover:bg-red-50 hover:text-red-700 transition-colors cursor-pointer"
+              >
+                {chip.label}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Trạng thái đang tải  */}

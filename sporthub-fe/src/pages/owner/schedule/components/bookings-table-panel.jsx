@@ -32,14 +32,16 @@ function DateFilterButton({ value, onChange }) {
         type="button"
         aria-expanded={isOpen}
         onClick={() => setIsOpen((prev) => !prev)}
-        className={`inline-flex h-9 items-center gap-1.5 rounded-xl border px-3 font-body text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+        className={`inline-flex h-10 w-full items-center justify-between gap-1.5 rounded-xl border px-3 font-body text-sm font-semibold transition-colors whitespace-nowrap cursor-pointer sm:h-9 sm:w-auto sm:justify-start sm:text-xs ${
           value
-            ? "border-emerald/45 bg-pale-green text-forest pr-2"
+            ? "border-emerald/45 bg-pale-green text-forest sm:pr-2"
             : "border-light-green bg-white text-ink-muted hover:border-soft-green hover:text-forest"
         }`}
       >
-        <Calendar className="size-3.5 shrink-0 text-emerald" aria-hidden="true" />
-        <span className="tabular-nums">{value ? formatShortDate(value) : "Lọc ngày"}</span>
+        <span className="inline-flex items-center gap-1.5">
+          <Calendar className="size-3.5 shrink-0 text-emerald" aria-hidden="true" />
+          <span className="tabular-nums">{value ? formatShortDate(value) : "Lọc ngày"}</span>
+        </span>
         {value && (
           <span
             role="button"
@@ -56,7 +58,7 @@ function DateFilterButton({ value, onChange }) {
                 onChange?.("");
               }
             }}
-            className="ml-0.5 flex size-4 items-center justify-center rounded-full text-emerald hover:bg-emerald/15 hover:text-forest"
+            className="ml-0.5 flex size-5 sm:size-4 items-center justify-center rounded-full text-emerald hover:bg-emerald/15 hover:text-forest"
           >
             <X className="size-3" aria-hidden="true" />
           </span>
@@ -64,7 +66,7 @@ function DateFilterButton({ value, onChange }) {
       </button>
 
       {isOpen && (
-        <div className="absolute right-0 top-[calc(100%+8px)] z-40 w-72 rounded-xl border border-light-green bg-white p-3.5 shadow-2xl font-body">
+        <div className="absolute left-0 top-[calc(100%+8px)] z-40 w-72 rounded-xl border border-light-green bg-white p-3.5 shadow-2xl font-body sm:left-auto sm:right-0">
           <CalendarPicker value={value} onChange={handleSelect} allowPast />
         </div>
       )}

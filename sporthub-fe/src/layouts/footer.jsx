@@ -68,9 +68,9 @@ export default function Footer() {
   return (
     <footer className="w-full overflow-hidden bg-dark-emerald border-t border-white/10">
       {/* 3.1. Khối trên: Các cột menu & Đăng ký nhận tin */}
-      <div className="max-w-7xl mx-auto px-6 pt-24 pb-16">
-        <div className="flex flex-col xl:flex-row justify-between gap-16">
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-12 md:gap-20">
+      <div className="max-w-7xl mx-auto px-6 pt-12 pb-12 sm:pt-24 sm:pb-16">
+        <div className="flex flex-col xl:flex-row justify-between gap-10 sm:gap-16">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-8 sm:gap-12 md:gap-20">
             <FooterLinkColumn title="Điều hướng" items={NAV_LINKS} />
             <FooterLinkColumn title="Tính năng" items={FEATURE_LINKS} />
             <FooterLinkColumn title="Mạng xã hội" items={SOCIAL_LINKS} isExternal />
@@ -96,16 +96,17 @@ export default function Footer() {
                 type="email"
                 id="newsletter-email"
                 name="email"
+                aria-label="Email nhận tin từ SPORTHUB"
                 autoComplete="email"
                 required
                 placeholder="Nhập email của bạn"
-                className="flex-1 min-w-0 bg-transparent px-3 py-1.5 font-body text-sm text-white placeholder:text-light-green/60 outline-none"
+                className="flex-1 min-w-0 h-10 sm:h-9 bg-transparent px-3 font-body text-base sm:text-sm text-white placeholder:text-light-green/60 outline-none"
               />
               <Button
                 variant="gold"
                 size="xs"
                 type="submit"
-                className="px-4"
+                className="h-10 px-4 sm:h-8"
               >
                 Đăng ký
               </Button>

@@ -25,11 +25,11 @@ export default function AuthInput({
           placeholder=" "
           required={required}
           autoComplete={autoComplete}
-          className={`peer h-13 w-full rounded-xl border bg-pale-green font-body font-semibold text-sm text-ink transition-all focus:outline-none ${
+          className={`peer h-13 w-full rounded-xl border bg-pale-green font-body font-semibold text-base sm:text-sm text-ink transition-all focus:outline-none ${
             error
               ? "border-red-500 focus:border-2 focus:border-red-600"
               : "border-emerald/45 focus:border-2 focus:border-forest"
-          } ${isPassword ? "pl-4 pr-11" : "px-4"}`}
+          } ${isPassword ? "pl-4 pr-12" : "px-4"}`}
           {...props}
         />
         <label
@@ -48,7 +48,7 @@ export default function AuthInput({
             type="button"
             aria-label={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
             onClick={() => setShowPassword((prev) => !prev)}
-            className="absolute right-3.5 top-1/2 -translate-y-1/2 text-ink-muted hover:text-forest transition-colors cursor-pointer"
+            className="absolute right-1.5 top-1/2 -translate-y-1/2 flex size-9 items-center justify-center rounded-lg text-ink-muted hover:text-forest transition-colors cursor-pointer"
           >
             {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
           </button>

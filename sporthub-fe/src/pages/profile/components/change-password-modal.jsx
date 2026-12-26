@@ -106,7 +106,7 @@ export default function ChangePasswordModal({ isOpen, onClose, onSuccess }) {
           type="button"
           aria-label="Đóng cửa sổ"
           onClick={handleClose}
-          className="flex size-8 shrink-0 items-center justify-center rounded-full border border-white/20 bg-white/10 text-light-green transition-colors hover:bg-white/20 hover:text-champagne cursor-pointer"
+          className="flex size-9 sm:size-8 shrink-0 items-center justify-center rounded-full border border-white/20 bg-white/10 text-light-green transition-colors hover:bg-white/20 hover:text-champagne cursor-pointer"
         >
           <X size={16} />
         </button>
@@ -160,11 +160,11 @@ export default function ChangePasswordModal({ isOpen, onClose, onSuccess }) {
           </div>
         )}
 
-        <div className="flex flex-col-reverse gap-2.5 pt-2 sm:flex-row sm:justify-end">
-          <Button variant="secondary" onClick={handleClose} disabled={isSubmitting}>
+        <div className="flex items-center justify-end gap-2.5 pt-2">
+          <Button variant="secondary" onClick={handleClose} disabled={isSubmitting} className="shrink-0">
             Đóng
           </Button>
-          <Button type="submit" disabled={isSubmitting}>
+          <Button type="submit" disabled={isSubmitting} className="flex-1 sm:flex-none">
             {isSubmitting ? (
               <>
                 <Loader2 className="size-4 animate-spin" />

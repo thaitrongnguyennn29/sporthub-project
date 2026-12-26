@@ -37,7 +37,7 @@ export default function CalendarPicker({ value, onChange, allowPast = false }) {
           type="button"
           aria-label="Tháng trước"
           onClick={() => handleShiftMonth(-1)}
-          className="flex size-7 items-center justify-center rounded-lg text-forest transition-colors hover:bg-pale-green cursor-pointer"
+          className="flex size-9 sm:size-7 items-center justify-center rounded-lg text-forest transition-colors hover:bg-pale-green cursor-pointer"
         >
           <ChevronLeft size={16} />
         </button>
@@ -50,7 +50,7 @@ export default function CalendarPicker({ value, onChange, allowPast = false }) {
           type="button"
           aria-label="Tháng sau"
           onClick={() => handleShiftMonth(1)}
-          className="flex size-7 items-center justify-center rounded-lg text-forest transition-colors hover:bg-pale-green cursor-pointer"
+          className="flex size-9 sm:size-7 items-center justify-center rounded-lg text-forest transition-colors hover:bg-pale-green cursor-pointer"
         >
           <ChevronRight size={16} />
         </button>
@@ -103,7 +103,7 @@ export default function CalendarPicker({ value, onChange, allowPast = false }) {
         <button
           type="button"
           onClick={() => onChange?.(TODAY_DATE)}
-          className="font-heading text-xs font-semibold uppercase tracking-wider text-emerald transition-colors hover:text-forest cursor-pointer"
+          className="rounded-lg px-2 py-1.5 sm:px-0 sm:py-0 font-heading text-xs font-semibold uppercase tracking-wider text-emerald transition-colors hover:text-forest cursor-pointer"
         >
           Hôm nay
         </button>

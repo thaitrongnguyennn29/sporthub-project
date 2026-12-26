@@ -115,12 +115,14 @@ export default function StepContactInfo({
             </span>
           </div>
         ) : (
-          <div className="flex flex-wrap items-center justify-between gap-2 font-body text-xs text-ink-muted">
-            <span>Đã có tài khoản SPORTHUB? Đăng nhập để tự điền nhanh thông tin.</span>
+          <div className="flex items-center justify-between gap-3 font-body text-xs text-ink-muted">
+            <span className="min-w-0 flex-1 leading-relaxed">
+              Đã có tài khoản SPORTHUB? Đăng nhập để tự điền nhanh thông tin.
+            </span>
             <button
               type="button"
               onClick={openAuthModal}
-              className="group inline-flex items-center gap-1.5 font-bold text-emerald transition-colors hover:text-forest cursor-pointer"
+              className="group inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap py-1 font-bold text-emerald transition-colors hover:text-forest cursor-pointer sm:py-0"
             >
               <LogIn size={14} />
               <span className="group-hover:underline underline-offset-2">Đăng nhập</span>
@@ -229,13 +231,13 @@ export default function StepContactInfo({
       </div>
 
       {/* 3.4. Thanh nút điều hướng */}
-      <div className="flex flex-col-reverse gap-2.5 border-t border-light-green/70 bg-page/60 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-        <Button variant="secondary" onClick={onBack}>
+      <div className="flex items-center justify-between gap-2.5 border-t border-light-green/70 bg-page/60 px-5 py-4 sm:px-6">
+        <Button variant="secondary" onClick={onBack} className="shrink-0">
           <ArrowLeft size={15} />
           <span>Quay lại</span>
         </Button>
 
-        <Button type="submit">
+        <Button type="submit" className="flex-1 sm:flex-none">
           <span>Tiếp tục</span>
           <ArrowRight className="h-4 w-4 text-champagne transition-transform group-hover:translate-x-1" />
         </Button>
