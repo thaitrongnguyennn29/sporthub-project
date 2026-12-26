@@ -1,0 +1,79 @@
+name: SPORTHUB CI & Quality
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  # ===== 1. QUÉT SECRET TRÊN TOÀN LỊCH SỬ GIT (GITLEAKS) =====
+  gitleaks:
+    name: Gitleaks Secret Scan
+    runs-on: ubuntu-latest
+    steps:
+      - name: Tải toàn bộ lịch sử mã nguồn
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Quét lộ secret / API key
+        uses: gitleaks/gitleaks-action@v3
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # ===== 2. KIỂM TRA LINT & BUILD FRONTEND (REACT + VITE) =====
+  frontend:
+    name: Frontend Lint & Build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: sporthub-fe
+    steps:
+      - name: Tải mã nguồn
+        uses: actions/checkout@v4
+
+      - name: Cài đặt Node.js 22 & cache npm
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: sporthub-fe/package-lock.json
+
+      - name: Cài đặt thư viện (npm ci)
+        run: npm ci
+
+      - name: Kiểm tra lint (oxlint)
+        run: npm run lint
+
+      - name: Biên dịch Frontend (vite build)
+        run: npm run build
+
+  # ===== 3. BIÊN DỊCH BACKEND (JAVA 25) & QUÉT SONARCLOUD =====
+  backend-and-sonar:
+    name: Backend Compile & SonarCloud
+    runs-on: ubuntu-latest
+    steps:
+      - name: Tải toàn bộ lịch sử mã nguồn
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Cài đặt JDK 25 & cache Maven
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "25"
+          cache: "maven"
+          cache-dependency-path: sporthub-be/pom.xml
+
+      - name: Biên dịch Backend để tạo bytecode (.class)
+        working-directory: sporthub-be
+        run: |
+          chmod +x mvnw
+          ./mvnw -B clean test-compile
+
+      - name: Quét chất lượng mã nguồn (BE + FE) lên SonarCloud
+        uses: SonarSource/sonarqube-scan-action@v5
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
