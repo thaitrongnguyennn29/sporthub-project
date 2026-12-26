@@ -28,6 +28,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/owner")
@@ -90,6 +91,18 @@ public class OwnerController {
     ) {
         Long ownerId = Long.valueOf(jwt.getSubject());
         return ResponseEntity.ok(ownerFieldService.updateField(ownerId, fieldId, request));
+    }
+
+    @PostMapping("/fields/{fieldId}/request-approval")
+    public ResponseEntity<Map<String, String>> requestFieldApproval(
+            @AuthenticationPrincipal Jwt jwt,
+            @PathVariable Long fieldId
+    ) {
+        Long ownerId = Long.valueOf(jwt.getSubject());
+        ownerFieldService.requestPublicApproval(ownerId, fieldId);
+        return ResponseEntity.ok(Map.of(
+                "message", "Đã gửi yêu cầu duyệt hiển thị tới Quản trị viên SPORTHUB."
+        ));
     }
 
     // ===== 1B. LẤY SỐ LIỆU TỔNG QUAN CỦA 1 CƠ SỞ =====

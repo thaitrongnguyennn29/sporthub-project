@@ -3,10 +3,12 @@ import {
   Clock,
   ExternalLink,
   EyeOff,
+  Loader2,
   Map,
   MapPin,
   Pencil,
   Phone,
+  Send,
   Star,
 } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -26,7 +28,14 @@ const INLINE_LINK_CLASS =
   "inline-flex items-center gap-1 text-emerald transition-colors hover:text-forest hover:underline underline-offset-2";
 
 // ===== 2. THẺ TÓM TẮT SÂN GỌN 1 TẦNG Ở ĐẦU TRANG QUẢN LÝ SÂN =====
-export default function FieldSummaryCard({ field, onOpenEdit }) {
+export default function FieldSummaryCard({
+  field,
+  onOpenEdit,
+  onRequestApproval,
+  isRequestingApproval = false,
+  hasRequestedApproval = false,
+  approvalError = "",
+}) {
   if (!field) return null;
 
   const statusMeta = STATUS_CONFIG[field.status] || STATUS_CONFIG.PENDING_APPROVAL;
@@ -136,13 +145,54 @@ export default function FieldSummaryCard({ field, onOpenEdit }) {
 
       {/* ===== DẢI CẢNH BÁO TRẠNG THÁI (CHỈ HIỆN KHI CẦN CHÚ Ý) ===== */}
       {field.status === "PENDING_APPROVAL" && (
-        <div className="flex items-center gap-2 border-t border-amber-200 bg-amber-50/90 px-4 py-2 font-body text-xs font-medium text-amber-900 sm:px-5">
-          <Clock className="size-4 shrink-0 text-amber-600" aria-hidden="true" />
-          <span>
-            {needsSetup
-              ? "Sân đang chờ duyệt. Hãy hoàn tất tối thiểu 1 sân con đang hoạt động và 1 khung giá để Quản trị viên duyệt mở hiển thị."
-              : "Sân đã đủ sân con và bảng giá, đang chờ Quản trị viên SPORTHUB duyệt hiển thị công khai."}
-          </span>
+        <div className="border-t border-amber-200 bg-amber-50/90 px-4 py-2.5 sm:px-5">
+          <div className="flex flex-wrap items-center justify-between gap-2.5">
+            <div className="flex min-w-0 flex-1 items-center gap-2 font-body text-xs font-medium text-amber-900">
+              <Clock className="size-4 shrink-0 text-amber-600" aria-hidden="true" />
+              <span>
+                {needsSetup
+                  ? "Sân đang chờ duyệt. Hãy hoàn tất tối thiểu 1 sân con đang mở và 1 khung giá để gửi duyệt hiển thị."
+                  : hasRequestedApproval
+                    ? "Đã gửi yêu cầu duyệt hiển thị tới Quản trị viên SPORTHUB. Sân sẽ mở đặt công khai ngay sau khi được duyệt."
+                    : "Sân đã đủ sân con và bảng giá. Bấm gửi duyệt để Quản trị viên kiểm tra và mở hiển thị công khai."}
+              </span>
+            </div>
+
+            {!needsSetup &&
+              (hasRequestedApproval ? (
+                <Badge tone="success" size="sm" className="shrink-0">
+                  Đã gửi duyệt
+                </Badge>
+              ) : (
+                onRequestApproval && (
+                  <Button
+                    size="xs"
+                    variant="primary"
+                    disabled={isRequestingApproval}
+                    onClick={onRequestApproval}
+                    className="shrink-0"
+                  >
+                    {isRequestingApproval ? (
+                      <>
+                        <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
+                        <span>Đang gửi...</span>
+                      </>
+                    ) : (
+                      <>
+                        <Send className="size-3.5" aria-hidden="true" />
+                        <span>Gửi duyệt hiển thị</span>
+                      </>
+                    )}
+                  </Button>
+                )
+              ))}
+          </div>
+
+          {approvalError && (
+            <p role="alert" className="mt-1.5 font-body text-xs font-semibold text-red-600">
+              {approvalError}
+            </p>
+          )}
         </div>
       )}
 

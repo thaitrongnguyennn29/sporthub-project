@@ -38,7 +38,12 @@ function getRoleInfo(role) {
 }
 
 // ===== 2. COMPONENT MENU NGƯỜI DÙNG & THÔNG BÁO =====
-export default function UserMenu({ user, onLogout, isLoggingOut = false }) {
+export default function UserMenu({
+  user,
+  onLogout,
+  isLoggingOut = false,
+  hideRoleLink = false,
+}) {
   const [isOpen, setIsOpen] = useState(false);
   const menuContainerRef = useRef(null);
 
@@ -124,14 +129,16 @@ export default function UserMenu({ user, onLogout, isLoggingOut = false }) {
                 <span>Thông tin tài khoản</span>
               </Link>
 
-              <Link
-                to={roleInfo.href}
-                onClick={closeMenu}
-                className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-mint/60 hover:text-forest transition-colors"
-              >
-                <RoleIcon className="size-4 text-emerald shrink-0" />
-                <span>{roleInfo.menuLabel}</span>
-              </Link>
+              {!hideRoleLink && (
+                <Link
+                  to={roleInfo.href}
+                  onClick={closeMenu}
+                  className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-mint/60 hover:text-forest transition-colors"
+                >
+                  <RoleIcon className="size-4 text-emerald shrink-0" />
+                  <span>{roleInfo.menuLabel}</span>
+                </Link>
+              )}
 
               <Link
                 to="/home#lien-he"

@@ -98,7 +98,7 @@ public class OwnerFieldService {
     // ===== 3. TẠO CƠ SỞ ĐẦU TIÊN (CHỈ MỞ KHI CHỦ SÂN ĐANG CÓ 0 CƠ SỞ; CƠ SỞ 2+ DO ADMIN CẤP) =====
     @Transactional
     public OwnerFieldConfigResponse createFirstField(Long ownerId, SaveFieldRequest request) {
-        User owner = ownerAccessService.verifyActiveOwner(ownerId);
+        ownerAccessService.verifyActiveOwner(ownerId);
 
         if (fieldRepository.countByOwnerId(ownerId) > 0) {
             throw new IllegalStateException(
@@ -114,14 +114,6 @@ public class OwnerFieldService {
         field.setStatus("PENDING_APPROVAL");
 
         Field saved = fieldRepository.save(field);
-        notificationService.notifyAllAdmins(
-                "ADMIN_FIELD_PENDING",
-                "Cụm sân mới chờ duyệt hiển thị",
-                "Chủ sân " + owner.getFullName() + " vừa tạo cụm sân \"" + saved.getName()
-                        + "\" (" + saved.getWard() + ") đang chờ phê duyệt.",
-                "/admin/fields?status=PENDING_APPROVAL"
-        );
-
         return buildFieldConfig(saved);
     }
 
@@ -135,6 +127,37 @@ public class OwnerFieldService {
         Field saved = fieldRepository.save(field);
         fieldCacheService.evictAll();
         return buildFieldConfig(saved);
+    }
+
+    // ===== 4B. GỬI YÊU CẦU DUYỆT HIỂN THỊ CÔNG KHAI KHI ĐÃ ĐỦ SÂN CON & BẢNG GIÁ =====
+    @Transactional
+    public void requestPublicApproval(Long ownerId, Long fieldId) {
+        User owner = ownerAccessService.verifyActiveOwner(ownerId);
+        Field field = ownerAccessService.getOwnedFieldOrThrow(ownerId, fieldId);
+
+        if (!"PENDING_APPROVAL".equals(field.getStatus())) {
+            throw new IllegalStateException(
+                    "Chỉ sân đang ở trạng thái chờ duyệt mới có thể gửi yêu cầu duyệt hiển thị."
+            );
+        }
+        if (!subFieldRepository.existsByFieldIdAndStatus(fieldId, "ACTIVE")) {
+            throw new IllegalStateException(
+                    "Vui lòng thiết lập tối thiểu 1 sân con đang mở trước khi gửi duyệt hiển thị."
+            );
+        }
+        if (!pricingRuleRepository.existsByFieldIdAndIsActiveTrue(fieldId)) {
+            throw new IllegalStateException(
+                    "Vui lòng thiết lập tối thiểu 1 khung giá đang bật trước khi gửi duyệt hiển thị."
+            );
+        }
+
+        notificationService.notifyAllAdmins(
+                "ADMIN_FIELD_PENDING",
+                "Sân mới sẵn sàng duyệt hiển thị",
+                "Chủ sân " + owner.getFullName() + " đã hoàn tất sân con & bảng giá cho sân \""
+                        + field.getName() + "\" (" + field.getWard() + ") và đề nghị duyệt hiển thị công khai.",
+                "/admin/fields?status=PENDING_APPROVAL"
+        );
     }
 
     // ===== 5. CÁC HÀM PHỤ TRỢ =====

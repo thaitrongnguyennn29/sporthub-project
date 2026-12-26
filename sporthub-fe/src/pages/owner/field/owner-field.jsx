@@ -5,7 +5,11 @@ import Button from "../../../components/ui/button";
 import DashboardPageHeader from "../../../components/ui/dashboard-page-header";
 import Toast from "../../../components/ui/toast";
 import { useOwnerField } from "../../../hooks/use-owner-field";
-import { getOwnerFieldConfig, updateOwnerField } from "../../../services/owner-api";
+import {
+  getOwnerFieldConfig,
+  requestOwnerFieldApproval,
+  updateOwnerField,
+} from "../../../services/owner-api";
 import FieldConfigPanel from "./components/field-config-panel";
 import FieldSummaryCard from "./components/field-summary-card";
 import FieldEditModal from "./modals/field-edit-modal";
@@ -28,6 +32,9 @@ export default function OwnerFieldPage() {
   const [isSavingField, setIsSavingField] = useState(false);
   const [saveFieldError, setSaveFieldError] = useState("");
   const [toastMessage, setToastMessage] = useState("");
+  const [isRequestingApproval, setIsRequestingApproval] = useState(false);
+  const [requestedApprovalMap, setRequestedApprovalMap] = useState({});
+  const [approvalErrorState, setApprovalErrorState] = useState({ fieldId: null, message: "" });
 
   // Tải trọn bộ cấu hình (field + subFields + pricingRules) mỗi khi đổi sân trên Sidebar
   useEffect(() => {
@@ -122,6 +129,24 @@ export default function OwnerFieldPage() {
     if (message) setToastMessage(message);
   };
 
+  const handleRequestApproval = async () => {
+    if (!selectedFieldId || isRequestingApproval) return;
+    setIsRequestingApproval(true);
+    setApprovalErrorState({ fieldId: null, message: "" });
+    try {
+      const res = await requestOwnerFieldApproval(selectedFieldId);
+      setRequestedApprovalMap((prev) => ({ ...prev, [selectedFieldId]: true }));
+      setToastMessage(res?.message || "Đã gửi yêu cầu duyệt hiển thị tới Quản trị viên.");
+    } catch (err) {
+      setApprovalErrorState({
+        fieldId: selectedFieldId,
+        message: err.message || "Không thể gửi yêu cầu duyệt hiển thị lúc này.",
+      });
+    } finally {
+      setIsRequestingApproval(false);
+    }
+  };
+
   return (
     <div className="flex flex-col lg:h-screen lg:overflow-hidden">
       <div className="shrink-0">
@@ -146,7 +171,16 @@ export default function OwnerFieldPage() {
       <div className="mx-auto flex min-h-0 w-full max-w-[1600px] flex-1 flex-col gap-3.5 px-4 py-3.5 sm:px-6 lg:px-8">
         {/* 1. Thẻ tóm tắt sân gọn 1 tầng */}
         <div className="shrink-0">
-          <FieldSummaryCard field={currentField} onOpenEdit={handleOpenEditModal} />
+          <FieldSummaryCard
+            field={currentField}
+            onOpenEdit={handleOpenEditModal}
+            onRequestApproval={handleRequestApproval}
+            isRequestingApproval={isRequestingApproval}
+            hasRequestedApproval={Boolean(selectedFieldId && requestedApprovalMap[selectedFieldId])}
+            approvalError={
+              approvalErrorState.fieldId === selectedFieldId ? approvalErrorState.message : ""
+            }
+          />
         </div>
 
         {/* 2. Khung gộp duy nhất: Thanh tab loại sân + Sân con + Khung giờ & Bảng giá */}

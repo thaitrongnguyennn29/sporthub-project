@@ -29,6 +29,10 @@ export function updateOwnerField(fieldId, payload) {
   return apiClient.put(`/owner/fields/${fieldId}`, payload);
 }
 
+export function requestOwnerFieldApproval(fieldId) {
+  return apiClient.post(`/owner/fields/${fieldId}/request-approval`);
+}
+
 export function getOwnerOverview(fieldId) {
   return apiClient.get(`/owner/fields/${fieldId}/overview`);
 }
