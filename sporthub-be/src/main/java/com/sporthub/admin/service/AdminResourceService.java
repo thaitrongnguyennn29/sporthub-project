@@ -8,17 +8,17 @@ import com.sporthub.common.util.TextNormalizer;
 import com.sporthub.field.entity.Field;
 import com.sporthub.field.entity.SubField;
 import com.sporthub.field.repository.FieldRepository;
+import com.sporthub.field.repository.PricingRuleRepository;
 import com.sporthub.field.repository.SubFieldRepository;
 import com.sporthub.field.service.FieldCacheService;
+import com.sporthub.field.service.FieldService;
+import com.sporthub.notification.service.NotificationService;
 import com.sporthub.payment.entity.PaymentTransaction;
 import com.sporthub.payment.repository.PaymentTransactionRepository;
 import com.sporthub.user.entity.User;
 import com.sporthub.user.repository.UserRepository;
-import com.sporthub.field.repository.PricingRuleRepository;
-import com.sporthub.field.service.FieldService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import com.sporthub.notification.service.NotificationService;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -167,49 +167,13 @@ public class AdminResourceService {
 
         // Xóa cache sân nổi bật & danh sách phường trên Redis để trang công khai cập nhật ngay
         fieldCacheService.evictAll();
-
-        if (!previousStatus.equals(cleanStatus)) {
-            if ("ACTIVE".equals(cleanStatus) && "PENDING_APPROVAL".equals(previousStatus)) {
-                notificationService.notifyUser(
-                        saved.getOwnerId(),
-                        "OWNER_FIELD_APPROVED",
-                        "Cụm sân đã được duyệt hiển thị",
-                        "Cụm sân \"" + saved.getName() + "\" đã được Quản trị viên duyệt và mở đặt lịch công khai.",
-                        "/owner/field"
-                );
-            } else if ("ACTIVE".equals(cleanStatus)) {
-                notificationService.notifyUser(
-                        saved.getOwnerId(),
-                        "OWNER_FIELD_REOPENED",
-                        "Cụm sân đã được mở hiển thị lại",
-                        "Cụm sân \"" + saved.getName() + "\" đã được Quản trị viên mở hiển thị lại trên SPORTHUB.",
-                        "/owner/field"
-                );
-            } else {
-                notificationService.notifyUser(
-                        saved.getOwnerId(),
-                        "OWNER_FIELD_HIDDEN",
-                        "Cụm sân đang tạm ẩn",
-                        "Cụm sân \"" + saved.getName() + "\" đã bị Quản trị viên tạm ẩn khỏi trang tìm kiếm.",
-                        "/owner/field"
-                );
-            }
-        }
+        notifyFieldStatusChanged(saved, previousStatus, cleanStatus);
 
         User owner = userRepository.findById(saved.getOwnerId()).orElse(null);
-        int totalSub = 0;
-        int activeSub = 0;
-        for (SubField sf : subFieldRepository.findAll()) {
-            if ("DELETED".equals(sf.getStatus())) {
-                continue;
-            }
-            if (saved.getId().equals(sf.getFieldId())) {
-                totalSub++;
-                if ("ACTIVE".equals(sf.getStatus())) {
-                    activeSub++;
-                }
-            }
-        }
+        List<SubField> fieldSubFields = subFieldRepository
+                .findByFieldIdAndStatusNotOrderByNameAsc(saved.getId(), "DELETED");
+        int totalSub = fieldSubFields.size();
+        int activeSub = (int) fieldSubFields.stream().filter(sf -> "ACTIVE".equals(sf.getStatus())).count();
 
         long confirmedCount = 0;
         for (BookingRepository.FieldBookingCountRow row : bookingRepository.countConfirmedBookingsByField()) {
@@ -283,6 +247,39 @@ public class AdminResourceService {
     }
 
     // ===== 4. HÀM PHỤ =====
+    private void notifyFieldStatusChanged(Field saved, String previousStatus, String nextStatus) {
+        if (previousStatus.equals(nextStatus)) {
+            return;
+        }
+        if ("ACTIVE".equals(nextStatus) && "PENDING_APPROVAL".equals(previousStatus)) {
+            notificationService.notifyUser(
+                    saved.getOwnerId(),
+                    "OWNER_FIELD_APPROVED",
+                    "Cụm sân đã được duyệt hiển thị",
+                    "Cụm sân \"" + saved.getName() + "\" đã được Quản trị viên duyệt và mở đặt lịch công khai.",
+                    "/owner/field"
+            );
+            return;
+        }
+        if ("ACTIVE".equals(nextStatus)) {
+            notificationService.notifyUser(
+                    saved.getOwnerId(),
+                    "OWNER_FIELD_REOPENED",
+                    "Cụm sân đã được mở hiển thị lại",
+                    "Cụm sân \"" + saved.getName() + "\" đã được Quản trị viên mở hiển thị lại trên SPORTHUB.",
+                    "/owner/field"
+            );
+            return;
+        }
+        notificationService.notifyUser(
+                saved.getOwnerId(),
+                "OWNER_FIELD_HIDDEN",
+                "Cụm sân đang tạm ẩn",
+                "Cụm sân \"" + saved.getName() + "\" đã bị Quản trị viên tạm ẩn khỏi trang tìm kiếm.",
+                "/owner/field"
+        );
+    }
+
     private boolean matchesFieldKeyword(Field field, User owner, String normalizedKeyword) {
         String ownerText = owner != null ? owner.getFullName() + " " + owner.getUsername() : "";
         String combined = TextNormalizer.normalize(

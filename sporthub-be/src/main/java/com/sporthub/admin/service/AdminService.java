@@ -5,10 +5,10 @@ import com.sporthub.admin.dto.response.AdminUserResponse;
 import com.sporthub.booking.repository.BookingRepository;
 import com.sporthub.common.util.TextNormalizer;
 import com.sporthub.field.repository.FieldRepository;
+import com.sporthub.notification.service.NotificationService;
 import com.sporthub.payment.repository.PaymentTransactionRepository;
 import com.sporthub.user.entity.User;
 import com.sporthub.user.repository.UserRepository;
-import com.sporthub.notification.service.NotificationService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -155,8 +155,8 @@ public class AdminService {
         userRepository.delete(target);
     }
 
-    // ===== 4. HÀM PHỤ =====
-    void verifyActiveAdmin(Long adminId) {
+    // ===== 4. HÀM PHỤ (DÙNG CHUNG CHO CÁC SERVICE KHU VỰC ADMIN) =====
+    public void verifyActiveAdmin(Long adminId) {
         User admin = userRepository.findById(adminId)
                 .orElseThrow(() -> new SecurityException("Tài khoản quản trị không còn tồn tại."));
         if (!"ADMIN".equals(admin.getRole()) || !"ACTIVE".equals(admin.getStatus())) {

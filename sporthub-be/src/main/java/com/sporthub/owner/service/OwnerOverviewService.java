@@ -60,49 +60,27 @@ public class OwnerOverviewService {
         LocalDate lastDayOfMonth = today.withDayOfMonth(today.lengthOfMonth());
         LocalDate sevenDaysAgo = today.minusDays(6);
 
-        // Lấy danh sách sân con và khung giá đang bật để tính sức khỏe cơ sở & tổng ca mở bán hôm nay
         List<SubField> subFields = subFieldRepository.findByFieldIdOrderByNameAsc(fieldId);
         List<PricingRule> activeRules = pricingRuleRepository
                 .findByFieldIdAndIsActiveTrueOrderByStartTimeAsc(fieldId);
-
-        Map<String, Integer> activeRulesByType = new HashMap<>();
-        for (PricingRule rule : activeRules) {
-            activeRulesByType.merge(rule.getFieldType(), 1, Integer::sum);
-        }
-
-        int visibleSubFieldsCount = 0;
-        int activeSubFieldsCount = 0;
-        int todayTotalSlots = 0;
-        List<Long> subFieldIds = new ArrayList<>();
-        Map<Long, SubField> subFieldMap = new HashMap<>();
-        for (SubField sf : subFields) {
-            subFieldIds.add(sf.getId());
-            subFieldMap.put(sf.getId(), sf);
-            if (!"DELETED".equals(sf.getStatus())) {
-                visibleSubFieldsCount++;
-            }
-            if ("ACTIVE".equals(sf.getStatus())) {
-                activeSubFieldsCount++;
-                todayTotalSlots += activeRulesByType.getOrDefault(sf.getFieldType(), 0);
-            }
-        }
+        SubFieldSummary summary = summarizeSubFields(subFields, activeRules);
 
         // Trường hợp cơ sở mới tạo chưa có sân con -> trả bộ số 0 gọn gàng (tránh lỗi SQL IN rỗng)
-        if (subFieldIds.isEmpty()) {
+        if (summary.subFieldIds().isEmpty()) {
             return new OwnerOverviewResponse(
                     fieldId, field.getStatus(), 0, 0, activeRules.size(),
                     0, 0, 0L, 0L, 0,
                     0, 0L, 0L, 0L, 0L,
                     List.of(),
-                    buildEmpty7Days(sevenDaysAgo, today)
+                    buildDailyRevenueSeries(sevenDaysAgo, today, Map.of(), Map.of(), Map.of())
             );
         }
 
         // Gộp 1 lần truy vấn dải ngày phủ cả "tháng này" lẫn "7 ngày gần nhất"
         LocalDate fromDate = firstDayOfMonth.isBefore(sevenDaysAgo) ? firstDayOfMonth : sevenDaysAgo;
         List<Booking> confirmedBookings = bookingRepository
-                .findConfirmedBySubFieldIdsAndDateRange(subFieldIds, fromDate, lastDayOfMonth);
-        long unpaidBookingsCountAll = bookingRepository.countUnpaidConfirmedBySubFieldIds(subFieldIds);
+                .findConfirmedBySubFieldIdsAndDateRange(summary.subFieldIds(), fromDate, lastDayOfMonth);
+        long unpaidBookingsCountAll = bookingRepository.countUnpaidConfirmedBySubFieldIds(summary.subFieldIds());
 
         int todayBookingsCount = 0;
         long todayCollectedRevenue = 0L;
@@ -125,7 +103,6 @@ public class OwnerOverviewService {
             int paid = b.getPaidAmount() == null ? 0 : b.getPaidAmount();
             int pending = Math.max(0, total - paid);
 
-            // 1. Thống kê hôm nay + 5 ca sắp/đang đá tiếp theo
             if (today.equals(date)) {
                 todayBookingsCount++;
                 todayCollectedRevenue += paid;
@@ -137,12 +114,11 @@ public class OwnerOverviewService {
                         && b.getEndTime().isAfter(currentTime)
                         && upcomingTodayBookings.size() < UPCOMING_TODAY_LIMIT) {
                     upcomingTodayBookings.add(
-                            OwnerBookingService.toResponse(b, fieldId, subFieldMap.get(b.getSubFieldId()), nowOffset)
+                            OwnerBookingService.toResponse(b, fieldId, summary.subFieldMap().get(b.getSubFieldId()), nowOffset)
                     );
                 }
             }
 
-            // 2. Thống kê tháng hiện tại
             if (!date.isBefore(firstDayOfMonth) && !date.isAfter(lastDayOfMonth)) {
                 monthBookingsCount++;
                 monthCollectedRevenue += paid;
@@ -150,7 +126,6 @@ public class OwnerOverviewService {
                 monthTotalBookingValue += total;
             }
 
-            // 3. Gom xu hướng 7 ngày gần nhất
             if (!date.isBefore(sevenDaysAgo) && !date.isAfter(today)) {
                 dayCountMap.merge(date, 1, Integer::sum);
                 dayCollectedMap.merge(date, (long) paid, Long::sum);
@@ -158,23 +133,16 @@ public class OwnerOverviewService {
             }
         }
 
-        List<DailyRevenuePoint> revenueLast7Days = new ArrayList<>();
-        for (LocalDate d = sevenDaysAgo; !d.isAfter(today); d = d.plusDays(1)) {
-            revenueLast7Days.add(new DailyRevenuePoint(
-                    d.toString(),
-                    dayCountMap.getOrDefault(d, 0),
-                    dayCollectedMap.getOrDefault(d, 0L),
-                    dayTotalMap.getOrDefault(d, 0L)
-            ));
-        }
-
-        int effectiveTodayTotalSlots = Math.max(todayTotalSlots, todayBookingsCount);
+        List<DailyRevenuePoint> revenueLast7Days = buildDailyRevenueSeries(
+                sevenDaysAgo, today, dayCountMap, dayCollectedMap, dayTotalMap
+        );
+        int effectiveTodayTotalSlots = Math.max(summary.todayTotalSlots(), todayBookingsCount);
 
         return new OwnerOverviewResponse(
                 fieldId,
                 field.getStatus(),
-                activeSubFieldsCount,
-                visibleSubFieldsCount,
+                summary.activeSubFieldsCount(),
+                summary.visibleSubFieldsCount(),
                 activeRules.size(),
                 todayBookingsCount,
                 effectiveTodayTotalSlots,
@@ -191,11 +159,56 @@ public class OwnerOverviewService {
         );
     }
 
-    // ===== 2. TẠO CHUỖI 7 NGÀY RỖNG KHI CƠ SỞ CHƯA CÓ SÂN CON =====
-    private List<DailyRevenuePoint> buildEmpty7Days(LocalDate from, LocalDate to) {
+    // ===== 2. HÀM PHỤ GOM THÔNG SỐ SÂN CON & CHUỖI DOANH THU 7 NGÀY =====
+    private record SubFieldSummary(
+            List<Long> subFieldIds,
+            Map<Long, SubField> subFieldMap,
+            int visibleSubFieldsCount,
+            int activeSubFieldsCount,
+            int todayTotalSlots
+    ) {}
+
+    private SubFieldSummary summarizeSubFields(List<SubField> subFields, List<PricingRule> activeRules) {
+        Map<String, Integer> activeRulesByType = new HashMap<>();
+        for (PricingRule rule : activeRules) {
+            activeRulesByType.merge(rule.getFieldType(), 1, Integer::sum);
+        }
+
+        int visibleCount = 0;
+        int activeCount = 0;
+        int todayTotalSlots = 0;
+        List<Long> subFieldIds = new ArrayList<>();
+        Map<Long, SubField> subFieldMap = new HashMap<>();
+
+        for (SubField sf : subFields) {
+            subFieldIds.add(sf.getId());
+            subFieldMap.put(sf.getId(), sf);
+            if (!"DELETED".equals(sf.getStatus())) {
+                visibleCount++;
+            }
+            if ("ACTIVE".equals(sf.getStatus())) {
+                activeCount++;
+                todayTotalSlots += activeRulesByType.getOrDefault(sf.getFieldType(), 0);
+            }
+        }
+        return new SubFieldSummary(subFieldIds, subFieldMap, visibleCount, activeCount, todayTotalSlots);
+    }
+
+    private List<DailyRevenuePoint> buildDailyRevenueSeries(
+            LocalDate from,
+            LocalDate to,
+            Map<LocalDate, Integer> countMap,
+            Map<LocalDate, Long> collectedMap,
+            Map<LocalDate, Long> totalMap
+    ) {
         List<DailyRevenuePoint> points = new ArrayList<>();
         for (LocalDate d = from; !d.isAfter(to); d = d.plusDays(1)) {
-            points.add(new DailyRevenuePoint(d.toString(), 0, 0L, 0L));
+            points.add(new DailyRevenuePoint(
+                    d.toString(),
+                    countMap.getOrDefault(d, 0),
+                    collectedMap.getOrDefault(d, 0L),
+                    totalMap.getOrDefault(d, 0L)
+            ));
         }
         return points;
     }

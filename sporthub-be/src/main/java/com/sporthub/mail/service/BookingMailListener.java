@@ -17,17 +17,14 @@ import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
 import org.springframework.web.util.HtmlUtils;
 
-import java.text.NumberFormat;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
-import java.util.Locale;
 
 @Component
 public class BookingMailListener {
 
     private static final Logger log = LoggerFactory.getLogger(BookingMailListener.class);
     private static final DateTimeFormatter VN_DATE_FORMAT = DateTimeFormatter.ofPattern("dd/MM/yyyy");
-    private static final Locale VN_LOCALE = Locale.forLanguageTag("vi-VN");
 
     private final BookingRepository bookingRepository;
     private final SubFieldRepository subFieldRepository;
@@ -169,13 +166,13 @@ public class BookingMailListener {
                 .replace("{{paymentBadgeStyle}}", paymentBadge.style())
                 .replace("{{paymentLabel}}", escape(paymentBadge.label()))
                 .replace("{{detailsRows}}", rows.toString())
-                .replace("{{totalAmount}}", formatVnd(totalAmount))
-                .replace("{{paidAmount}}", formatVnd(paidAmount))
-                .replace("{{remainingAmount}}", formatVnd(remainingAmount))
+                .replace("{{totalAmount}}", ScheduleTimeUtils.formatVnd(totalAmount))
+                .replace("{{paidAmount}}", ScheduleTimeUtils.formatVnd(paidAmount))
+                .replace("{{remainingAmount}}", ScheduleTimeUtils.formatVnd(remainingAmount))
                 .replace("{{mapsButton}}", mapsButton);
     }
 
-    // ===== 3. HÀM PHỤ=====
+    // ===== 3. HÀM PHỤ =====
     private String detailRow(String label, String value, boolean bold, boolean hasBorder) {
         String border = hasBorder ? "border-bottom:1px solid #EAF4EE;" : "";
         String valueWeight = bold ? "font-weight:700;color:#18382D;" : "color:#252C29;";
@@ -211,10 +208,6 @@ public class BookingMailListener {
             case SUNDAY -> "Chủ nhật";
         };
         return weekday + ", " + date.format(VN_DATE_FORMAT);
-    }
-
-    private String formatVnd(int amount) {
-        return NumberFormat.getInstance(VN_LOCALE).format(amount) + "đ";
     }
 
     private String escape(String value) {

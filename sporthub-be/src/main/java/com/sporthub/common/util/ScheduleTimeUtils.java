@@ -53,4 +53,9 @@ public final class ScheduleTimeUtils {
         }
         return value.trim();
     }
+
+    // Định dạng tiền VNĐ có dấu chấm phân cách hàng nghìn (vd: 320.000đ)
+    public static String formatVnd(int amount) {
+        return String.format("%,dđ", amount).replace(',', '.');
+    }
 }

@@ -125,32 +125,21 @@ public class OwnerScheduleService {
         List<OwnerSubFieldRow> rows = new ArrayList<>();
 
         for (SubField sf : subFields) {
-            boolean isActive = "ACTIVE".equals(sf.getStatus());
             List<OwnerScheduleCell> cells = new ArrayList<>();
             for (PricingRule rule : rules) {
                 String key = sf.getId() + "|" + ScheduleTimeUtils.formatTime(rule.getStartTime());
-                Booking booking = occupiedMap.get(key);
+                OwnerScheduleCell cell = resolveScheduleCell(
+                        fieldId, sf, rule, occupiedMap.get(key), targetDate, nowVn, now
+                );
+                cells.add(cell);
 
-                if (booking != null) {
-                    OwnerBookingResponse dto = OwnerBookingService.toResponse(booking, fieldId, sf, now);
-                    if ("CONFIRMED".equals(booking.getStatus())) {
-                        bookedCount++;
-                        if ("PAID".equals(booking.getPaymentStatus())) {
-                            cells.add(new OwnerScheduleCell("BOOKED_PAID", dto));
-                        } else {
-                            unpaidCount++;
-                            cells.add(new OwnerScheduleCell("BOOKED_UNPAID", dto));
-                        }
-                    } else {
-                        cells.add(new OwnerScheduleCell("HOLDING", dto));
-                    }
-                } else if (!isActive) {
-                    cells.add(new OwnerScheduleCell("MAINTENANCE", null));
-                } else if (ScheduleTimeUtils.isSlotPast(targetDate, rule.getStartTime(), nowVn)) {
-                    cells.add(new OwnerScheduleCell("PAST", null));
-                } else {
+                if ("AVAILABLE".equals(cell.state())) {
                     availableCount++;
-                    cells.add(new OwnerScheduleCell("AVAILABLE", null));
+                } else if ("BOOKED_PAID".equals(cell.state())) {
+                    bookedCount++;
+                } else if ("BOOKED_UNPAID".equals(cell.state())) {
+                    bookedCount++;
+                    unpaidCount++;
                 }
             }
             rows.add(new OwnerSubFieldRow(sf.getId(), sf.getName(), sf.getFieldType(), sf.getStatus(), cells));
@@ -160,5 +149,32 @@ public class OwnerScheduleService {
                 type, availableCount, bookedCount, unpaidCount,
                 minPrice == Integer.MAX_VALUE ? 0 : minPrice, maxPrice, slots, rows
         );
+    }
+
+    // ===== 3. XÁC ĐỊNH TRẠNG THÁI 1 Ô LỊCH THEO THỨ TỰ ƯU TIÊN =====
+    private OwnerScheduleCell resolveScheduleCell(
+            Long fieldId,
+            SubField sf,
+            PricingRule rule,
+            Booking booking,
+            LocalDate targetDate,
+            ZonedDateTime nowVn,
+            OffsetDateTime now
+    ) {
+        if (booking != null) {
+            OwnerBookingResponse dto = OwnerBookingService.toResponse(booking, fieldId, sf, now);
+            if (!"CONFIRMED".equals(booking.getStatus())) {
+                return new OwnerScheduleCell("HOLDING", dto);
+            }
+            String paidState = "PAID".equals(booking.getPaymentStatus()) ? "BOOKED_PAID" : "BOOKED_UNPAID";
+            return new OwnerScheduleCell(paidState, dto);
+        }
+        if (!"ACTIVE".equals(sf.getStatus())) {
+            return new OwnerScheduleCell("MAINTENANCE", null);
+        }
+        if (ScheduleTimeUtils.isSlotPast(targetDate, rule.getStartTime(), nowVn)) {
+            return new OwnerScheduleCell("PAST", null);
+        }
+        return new OwnerScheduleCell("AVAILABLE", null);
     }
 }

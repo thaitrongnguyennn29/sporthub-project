@@ -1,5 +1,6 @@
 package com.sporthub.support.service;
 
+import com.sporthub.admin.service.AdminService;
 import com.sporthub.common.util.ScheduleTimeUtils;
 import com.sporthub.common.util.TextNormalizer;
 import com.sporthub.field.entity.Field;
@@ -32,6 +33,7 @@ import java.util.Set;
 @Service
 public class SupportService {
 
+    private final AdminService adminService;
     private final SupportTicketRepository supportTicketRepository;
     private final UserRepository userRepository;
     private final FieldRepository fieldRepository;
@@ -39,12 +41,14 @@ public class SupportService {
     private final ApplicationEventPublisher eventPublisher;
 
     public SupportService(
+            AdminService adminService,
             SupportTicketRepository supportTicketRepository,
             UserRepository userRepository,
             FieldRepository fieldRepository,
             NotificationService notificationService,
             ApplicationEventPublisher eventPublisher
     ) {
+        this.adminService = adminService;
         this.supportTicketRepository = supportTicketRepository;
         this.userRepository = userRepository;
         this.fieldRepository = fieldRepository;
@@ -130,7 +134,7 @@ public class SupportService {
     // ===== 2. QUẢN TRỊ VIÊN LẤY DANH SÁCH YÊU CẦU (ƯU TIÊN CHỜ XỬ LÝ LÊN ĐẦU) =====
     @Transactional(readOnly = true)
     public List<SupportTicketResponse> getAdminTickets(Long adminId, String statusFilter, String categoryFilter, String q) {
-        verifyActiveAdmin(adminId);
+        adminService.verifyActiveAdmin(adminId);
 
         List<SupportTicket> tickets = supportTicketRepository.findAllByOrderByCreatedAtDesc();
         if (tickets.isEmpty()) {
@@ -184,7 +188,7 @@ public class SupportService {
     // ===== 3. QUẢN TRỊ VIÊN GỬI PHẢN HỒI HOẶC ĐÁNH DẤU ĐÃ XỬ LÝ =====
     @Transactional
     public SupportTicketResponse replyTicket(Long adminId, Long ticketId, ReplySupportTicketRequest request) {
-        verifyActiveAdmin(adminId);
+        adminService.verifyActiveAdmin(adminId);
 
         SupportTicket ticket = supportTicketRepository.findById(ticketId)
                 .orElseThrow(() -> new NoSuchElementException("Không tìm thấy yêu cầu hỗ trợ."));
@@ -205,11 +209,6 @@ public class SupportService {
                 String notifType = (isAddField && saved.getNewField() != null)
                         ? "SUPPORT_FIELD_REJECTED"
                         : "SUPPORT_REPLIED";
-                String notifTitle = isAddField
-                        ? (saved.getNewField() != null
-                           ? "Từ chối mở thêm sân \"" + saved.getNewField().name() + "\""
-                           : "Phản hồi yêu cầu mở thêm sân")
-                        : "Phản hồi yêu cầu hỗ trợ";
                 String targetUrl = ("FIELD_OWNER".equals(sender.getRole()) && isAddField)
                         ? "/owner/field"
                         : null;
@@ -217,7 +216,7 @@ public class SupportService {
                 notificationService.notifyUser(
                         sender.getId(),
                         notifType,
-                        notifTitle,
+                        resolveReplyTitle(saved),
                         replyText,
                         targetUrl
                 );
@@ -234,7 +233,7 @@ public class SupportService {
     // ===== 4. QUẢN TRỊ VIÊN DUYỆT CẤP SÂN MỚI TỪ PHIẾU YÊU CẦU MỞ THÊM SÂN =====
     @Transactional
     public SupportTicketResponse approveNewField(Long adminId, Long ticketId) {
-        verifyActiveAdmin(adminId);
+        adminService.verifyActiveAdmin(adminId);
 
         SupportTicket ticket = supportTicketRepository.findById(ticketId)
                 .orElseThrow(() -> new NoSuchElementException("Không tìm thấy yêu cầu hỗ trợ."));
@@ -292,12 +291,14 @@ public class SupportService {
     }
 
     // ===== 5. CÁC HÀM PHỤ =====
-    private void verifyActiveAdmin(Long adminId) {
-        User admin = userRepository.findById(adminId)
-                .orElseThrow(() -> new SecurityException("Tài khoản quản trị không còn tồn tại."));
-        if (!"ADMIN".equals(admin.getRole()) || !"ACTIVE".equals(admin.getStatus())) {
-            throw new SecurityException("Tài khoản quản trị không còn hiệu lực.");
+    private String resolveReplyTitle(SupportTicket saved) {
+        if (!"ADD_FIELD".equals(saved.getCategory())) {
+            return "Phản hồi yêu cầu hỗ trợ";
         }
+        if (saved.getNewField() != null) {
+            return "Từ chối mở thêm sân \"" + saved.getNewField().name() + "\"";
+        }
+        return "Phản hồi yêu cầu mở thêm sân";
     }
 
     private String resolveDefaultSubject(String category, User sender) {
