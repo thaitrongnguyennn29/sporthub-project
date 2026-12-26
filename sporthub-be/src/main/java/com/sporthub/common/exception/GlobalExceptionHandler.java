@@ -51,6 +51,14 @@ public class GlobalExceptionHandler {
                 .body(Map.of("message", e.getMessage()));
     }
 
+    // ===== 2C. BẮT LỖI TẠM KHÓA ĐĂNG NHẬP DO NHẬP SAI QUÁ SỐ LẦN CHO PHÉP (429) =====
+    @ExceptionHandler(LoginBlockedException.class)
+    public ResponseEntity<Map<String, String>> handleLoginBlocked(LoginBlockedException e) {
+        return ResponseEntity
+                .status(HttpStatus.TOO_MANY_REQUESTS)
+                .body(Map.of("message", e.getMessage()));
+    }
+
     // ===== 3. BẮT LỖI RÀNG BUỘC DỮ LIỆU ĐẦU VÀO (@Valid DTO BỊ TRỐNG HOẶC SAI FORMAT) =====
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<Map<String, String>> handleValidation(MethodArgumentNotValidException e) {
@@ -107,7 +115,7 @@ public class GlobalExceptionHandler {
     // ===== 4F. BẮT LỖI TRÙNG RÀNG BUỘC DB (VD: TRÙNG CA ĐẶT SÂN uq_bookings_active_slot -> 409) =====
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<Map<String, String>> handleDataIntegrity(DataIntegrityViolationException e) {
-        String raw = e.getMostSpecificCause() != null ? e.getMostSpecificCause().getMessage() : "";
+        String raw = e.getMostSpecificCause().getMessage();
         String message = raw != null && raw.contains("uq_bookings_active_slot")
                 ? "Khung giờ này vừa có người khác giữ chỗ hoặc đặt. Vui lòng chọn ca khác."
                 : "Dữ liệu bị trùng lặp hoặc không hợp lệ.";
