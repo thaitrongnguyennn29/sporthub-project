@@ -11,6 +11,7 @@ import {
 import Badge from "../../../../components/ui/badge";
 import Button from "../../../../components/ui/button";
 import DashboardTable from "../../../../components/ui/dashboard-table";
+import { formatNumberVi } from "../../../../utils/format-utils";
 import { buildFieldPath } from "../../../../utils/text-utils";
 
 const FIELD_COLUMNS = [
@@ -134,7 +135,7 @@ export default function FieldTable({ fields, onSelectStatus }) {
             {/* Cột 4: Tổng đơn CONFIRMED */}
             <td className="px-4 py-3.5 text-center whitespace-nowrap">
               <span className="font-semibold text-forest tabular-nums">
-                {Number(field.confirmedBookingsCount || 0).toLocaleString("vi-VN")}
+                {formatNumberVi(field.confirmedBookingsCount)}
               </span>
             </td>
 

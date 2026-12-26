@@ -22,7 +22,10 @@
 
   /* 1.4. Accents and text */
   --color-gold: #c9a227;
+  --color-gold-dark: #9a7414;
   --color-champagne: #d8b866;
+  --color-cream: #fef9ec;
+  --color-cream-deep: #fcf2d6;
   --color-ink: #252c29;
   --color-ink-muted: #52645b;
 }

@@ -6,7 +6,7 @@ import ScheduleGridShell from "../../../components/schedule/schedule-grid-shell"
 // ===== 1. CHÚ THÍCH TRẠNG THÁI & MÀU Ô LỊCH NGƯỜI CHƠI =====
 const SLOT_LEGEND_ITEMS = [
   { label: "Trống (trả sau 0đ)", swatchClass: "border-soft-green bg-white" },
-  { label: "Giờ vàng (cần cọc QR)", swatchClass: "border-champagne bg-[#FEF9EC]" },
+  { label: "Giờ vàng (cần cọc QR)", swatchClass: "border-champagne bg-cream" },
   { label: "Đang chọn", swatchClass: "border-forest bg-emerald" },
   { label: "Đã đặt", swatchClass: "border-slate-200 bg-slate-100" },
   { label: "Qua giờ", symbol: "—" },
@@ -14,7 +14,7 @@ const SLOT_LEGEND_ITEMS = [
 
 const SLOT_TONE = {
   selected: "border-forest bg-emerald text-white shadow-sm ring-2 ring-emerald/20",
-  peak: "border-champagne bg-[#FEF9EC] text-forest hover:border-gold hover:bg-[#FCF2D6]",
+  peak: "border-champagne bg-cream text-forest hover:border-gold hover:bg-cream-deep",
   regular: "border-soft-green/75 bg-white text-forest hover:border-emerald hover:bg-pale-green/60",
 };
 
@@ -57,7 +57,7 @@ function SlotCell({ status, price, isPeakHour, isSelected, onSelect }) {
       {isPeakHour && (
         <span
           className={`mt-1 inline-flex items-center gap-0.5 font-body text-xs font-semibold leading-none ${
-            isSelected ? "text-champagne" : "text-[#9A7414]"
+            isSelected ? "text-champagne" : "text-gold-dark"
           }`}
         >
           <Zap

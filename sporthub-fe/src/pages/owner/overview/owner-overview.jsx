@@ -13,18 +13,11 @@ import DashboardPageHeader from "../../../components/ui/dashboard-page-header";
 import KpiCard from "../../../components/ui/kpi-card";
 import { useOwnerField } from "../../../hooks/use-owner-field";
 import { getOwnerOverview } from "../../../services/owner-api";
-import { formatCurrencyVnd } from "../../../utils/format-utils";
+import { formatClockTimeVi } from "../../../utils/date-utils";
+import { formatCurrencyVnd, formatNumberVi } from "../../../utils/format-utils";
 import OverviewRevenueHero from "./components/overview-revenue-hero";
 import RevenueChartCard from "./components/revenue-chart-card";
 import UpcomingBookingsCard from "./components/upcoming-bookings-card";
-
-function formatCurrentTime() {
-  return new Intl.DateTimeFormat("vi-VN", {
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-  }).format(new Date());
-}
 
 // ===== 1. KHUNG SKELETON CHỐNG NHẢY BỐ CỤC =====
 function OwnerOverviewSkeleton() {
@@ -68,7 +61,7 @@ export default function OwnerOverviewPage() {
           fieldId: selectedFieldId,
           data,
           error: "",
-          lastUpdated: formatCurrentTime(),
+          lastUpdated: formatClockTimeVi(),
         });
       })
       .catch((err) => {
@@ -98,7 +91,7 @@ export default function OwnerOverviewPage() {
         fieldId: selectedFieldId,
         data,
         error: "",
-        lastUpdated: formatCurrentTime(),
+        lastUpdated: formatClockTimeVi(),
       });
     } catch (err) {
       setOverviewState((prev) => ({
@@ -203,7 +196,7 @@ export default function OwnerOverviewPage() {
 
                 <KpiCard
                   title="Đơn chờ thu hôm nay"
-                  value={overview.todayUnpaidBookingsCount.toLocaleString("vi-VN")}
+                  value={formatNumberVi(overview.todayUnpaidBookingsCount)}
                   subtitle={`Tổng mọi ngày: ${overview.unpaidBookingsCountAll} đơn cần thu`}
                   icon={Banknote}
                   accentClass="border-amber-200 bg-amber-50 text-amber-700"
@@ -212,7 +205,7 @@ export default function OwnerOverviewPage() {
 
                 <KpiCard
                   title="Đơn chốt tháng này"
-                  value={overview.monthBookingsCount.toLocaleString("vi-VN")}
+                  value={formatNumberVi(overview.monthBookingsCount)}
                   subtitle={`Giá trị: ${formatCurrencyVnd(overview.monthTotalBookingValue)}`}
                   icon={TrendingUp}
                   accentClass="border-sky-200 bg-sky-50 text-sky-700"

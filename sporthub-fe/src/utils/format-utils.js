@@ -1,6 +1,10 @@
-// ===== ĐỊNH DẠNG TIỀN TỆ VND DÙNG CHUNG CHO LUỒNG ĐẶT SÂN =====
+// ===== ĐỊNH DẠNG SỐ & TIỀN TỆ VND DÙNG CHUNG TOÀN ỨNG DỤNG =====
+export function formatNumberVi(value) {
+  return Number(value || 0).toLocaleString("vi-VN");
+}
+
 export function formatCurrencyVnd(amount) {
-  return `${Number(amount || 0).toLocaleString("vi-VN")}đ`;
+  return `${formatNumberVi(amount)}đ`;
 }
 
 export function formatShortPrice(amount) {

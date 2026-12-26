@@ -13,7 +13,7 @@ export default function LoginForm({
   const { login } = useAuth();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [feedback, setFeedback] = useState({ type: "", content: "" });
-  
+
   const activeFeedback = feedback.content
     ? feedback
     : defaultMessage
@@ -48,7 +48,7 @@ export default function LoginForm({
   return (
     <form onSubmit={handleSubmit} className="space-y-5">
       {/* 1. Ô nhập Tài khoản */}
-      <AuthInput 
+      <AuthInput
         key={defaultAccount}
         id="tai-khoan-dang-nhap"
         name="account"
@@ -59,7 +59,7 @@ export default function LoginForm({
 
       {/* 2. Ô nhập Mật khẩu */}
       <div>
-        <AuthInput 
+        <AuthInput
           id="mat-khau-dang-nhap"
           name="password"
           type="password"
@@ -105,7 +105,7 @@ export default function LoginForm({
             activeFeedback.type === "error"
               ? "border border-red-500/30 bg-red-50 text-red-700"
               : activeFeedback.type === "info"
-                ? "border border-champagne bg-[#FEF9EC] text-[#9A7414]"
+                ? "border border-champagne bg-cream text-gold-dark"
                 : "border border-emerald/35 bg-mint/50 text-forest"
           }`}
         >

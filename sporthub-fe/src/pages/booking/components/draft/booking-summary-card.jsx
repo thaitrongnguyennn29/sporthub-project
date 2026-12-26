@@ -77,7 +77,7 @@ export default function BookingSummaryCard({
         {/* Chính sách khung giờ */}
         <div className="pt-1">
           {!allowPayLater ? (
-            <div className="flex flex-wrap items-center gap-2 rounded-xl border border-champagne bg-[#FEF9EC] px-3 py-2 text-xs font-semibold text-[#9A7414]">
+            <div className="flex flex-wrap items-center gap-2 rounded-xl border border-champagne bg-cream px-3 py-2 text-xs font-semibold text-gold-dark">
               <Zap size={13} className="shrink-0 fill-gold text-gold" />
               <span>{slot.isPeakHour ? "Giờ vàng" : "Yêu cầu cọc"}</span>
               <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-gold" />
@@ -107,7 +107,7 @@ export default function BookingSummaryCard({
         {!allowPayLater && (
           <div className="mt-1.5 flex items-center justify-between gap-2 font-body text-xs text-ink-muted">
             <span>Cọc tối thiểu ({depositPercent}%)</span>
-            <strong className="font-semibold text-[#9A7414]">
+            <strong className="font-semibold text-gold-dark">
               {formatCurrencyVnd(depositEstimate)}
             </strong>
           </div>

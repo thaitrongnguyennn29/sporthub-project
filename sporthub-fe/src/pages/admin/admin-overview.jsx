@@ -14,7 +14,8 @@ import KpiCard from "../../components/ui/kpi-card";
 import OverviewHealthSection from "./components/overview/overview-health-section";
 import OverviewRevenueHero from "./components/overview/overview-revenue-hero";
 import { getAdminOverview } from "../../services/admin-api";
-import { formatCurrencyVnd } from "../../utils/format-utils";
+import { formatClockTimeVi } from "../../utils/date-utils";
+import { formatCurrencyVnd, formatNumberVi } from "../../utils/format-utils";
 
 const PAGE_TITLE = "Tổng quan hệ thống";
 const PAGE_DESCRIPTION =
@@ -49,13 +50,6 @@ export default function AdminOverviewPage() {
   const [error, setError] = useState("");
   const [lastUpdated, setLastUpdated] = useState("");
 
-    const formatCurrentTime = () =>
-    new Intl.DateTimeFormat("vi-VN", {
-      hour: "2-digit",
-      minute: "2-digit",
-      second: "2-digit",
-    }).format(new Date());
-
   // Tải lần đầu khi mở trang (không gọi setState đồng bộ trong useEffect)
   useEffect(() => {
     let isCancelled = false;
@@ -64,7 +58,7 @@ export default function AdminOverviewPage() {
       .then((data) => {
         if (isCancelled) return;
         setOverview(data);
-        setLastUpdated(formatCurrentTime());
+        setLastUpdated(formatClockTimeVi());
       })
       .catch((err) => {
         if (isCancelled) return;
@@ -96,7 +90,7 @@ export default function AdminOverviewPage() {
           : Promise.resolve(),
       ]);
       setOverview(data);
-      setLastUpdated(formatCurrentTime());
+      setLastUpdated(formatClockTimeVi());
     } catch (err) {
       setError(err.message || "Không thể tải số liệu tổng quan hệ thống.");
     } finally {
@@ -196,7 +190,7 @@ export default function AdminOverviewPage() {
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <KpiCard
               title="Người chơi"
-              value={overview.totalPlayers.toLocaleString("vi-VN")}
+              value={formatNumberVi(overview.totalPlayers)}
               subtitle={`Chiếm ${playerPercent}% tổng tài khoản`}
               icon={Users}
               accentClass="border-emerald/20 bg-pale-green text-emerald"
@@ -205,7 +199,7 @@ export default function AdminOverviewPage() {
 
             <KpiCard
               title="Chủ sân bóng"
-              value={overview.totalOwners.toLocaleString("vi-VN")}
+              value={formatNumberVi(overview.totalOwners)}
               subtitle={
                 overview.pendingOwnersCount > 0
                   ? `Có ${overview.pendingOwnersCount} tài khoản đang chờ duyệt`
@@ -233,7 +227,7 @@ export default function AdminOverviewPage() {
 
             <KpiCard
               title="Đơn đã xác nhận"
-              value={overview.confirmedBookingsCount.toLocaleString("vi-VN")}
+              value={formatNumberVi(overview.confirmedBookingsCount)}
               subtitle={`TB ~${formatCurrencyVnd(avgQrPerConfirmed)} QR / đơn chốt`}
               icon={CalendarCheck2}
               accentClass="border-emerald-200 bg-emerald-50 text-emerald-700"

@@ -1,10 +1,10 @@
 // ===== 1. CÁC HÀM TIỆN ÍCH TÍNH TOÁN NGÀY THÁNG VÀ LỊCH =====
 
-export function formatDateString(year, month, day) {
+function formatDateString(year, month, day) {
   return `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
 }
 
-export function getTodayDateString() {
+function getTodayDateString() {
   const today = new Date();
   return formatDateString(
     today.getFullYear(),
@@ -30,7 +30,7 @@ export function getDayOfWeek(year, month, day) {
   );
 }
 
-export function getDaysInMonth(year, month) {
+function getDaysInMonth(year, month) {
   if (month === 2) {
     const isLeapYear = (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
     return isLeapYear ? 29 : 28;
@@ -165,15 +165,25 @@ export function formatMinutesToTime(totalMinutes) {
   return `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`;
 }
 
-export function formatDateTimeVi(isoString) {
-  if (!isoString) return "—";
+// ===== 3. ĐỊNH DẠNG NGÀY GIỜ CHUẨN VIỆT NAM (DÙNG CHUNG BẢNG & TỔNG QUAN) =====
+export function formatDateTimeVi(isoString, { withSeconds = false, fallback = "—" } = {}) {
+  if (!isoString) return fallback;
   const date = new Date(isoString);
-  if (Number.isNaN(date.getTime())) return "—";
+  if (Number.isNaN(date.getTime())) return fallback;
   return new Intl.DateTimeFormat("vi-VN", {
     day: "2-digit",
     month: "2-digit",
     year: "numeric",
     hour: "2-digit",
     minute: "2-digit",
+    ...(withSeconds ? { second: "2-digit" } : {}),
+  }).format(date);
+}
+
+export function formatClockTimeVi(date = new Date()) {
+  return new Intl.DateTimeFormat("vi-VN", {
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
   }).format(date);
 }

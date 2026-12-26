@@ -3,19 +3,8 @@ import Badge from "../../../components/ui/badge";
 import Button from "../../../components/ui/button";
 import FieldImage from "../../../components/ui/field-image";
 import { getBookingStatusMeta, getPaymentStatusMeta } from "../../../utils/booking-status";
-import { formatWeekdayAndDate } from "../../../utils/date-utils";
+import { formatDateTimeVi, formatWeekdayAndDate } from "../../../utils/date-utils";
 import { formatCurrencyVnd } from "../../../utils/format-utils";
-
-function formatCreatedAt(isoString) {
-  if (!isoString) return "";
-  const date = new Date(isoString);
-  if (Number.isNaN(date.getTime())) return "";
-  const hours = String(date.getHours()).padStart(2, "0");
-  const minutes = String(date.getMinutes()).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  return `${hours}:${minutes} ${day}/${month}/${date.getFullYear()}`;
-}
 
 // ===== THẺ HIỂN THỊ 1 ĐƠN TRONG LỊCH SỬ ĐẶT SÂN =====
 export default function BookingHistoryCard({ booking }) {
@@ -38,7 +27,9 @@ export default function BookingHistoryCard({ booking }) {
           {booking.createdAt && (
             <>
               <span aria-hidden="true" className="size-1 rounded-full bg-emerald/50" />
-              <span className="tabular-nums">Đặt lúc {formatCreatedAt(booking.createdAt)}</span>
+              <span className="tabular-nums">
+                Đặt lúc {formatDateTimeVi(booking.createdAt, { fallback: "" })}
+              </span>
             </>
           )}
         </div>
@@ -114,9 +105,14 @@ export default function BookingHistoryCard({ booking }) {
               {formatCurrencyVnd(booking.totalAmount)}
             </p>
             {booking.status === "CONFIRMED" && booking.paidAmount > 0 && (
-              <p className="mt-1 font-body text-xs text-ink-muted tabular-nums">
-                Đã trả {formatCurrencyVnd(booking.paidAmount)}
-                {remainingAmount > 0 ? ` • Còn ${formatCurrencyVnd(remainingAmount)}` : ""}
+              <p className="mt-1 flex flex-wrap items-center gap-1.5 font-body text-xs text-ink-muted tabular-nums sm:justify-end">
+                <span>Đã trả {formatCurrencyVnd(booking.paidAmount)}</span>
+                {remainingAmount > 0 && (
+                  <>
+                    <span aria-hidden="true" className="size-1 shrink-0 rounded-full bg-emerald/50" />
+                    <span>Còn {formatCurrencyVnd(remainingAmount)}</span>
+                  </>
+                )}
               </p>
             )}
           </div>

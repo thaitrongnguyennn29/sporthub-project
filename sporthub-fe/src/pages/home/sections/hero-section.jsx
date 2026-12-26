@@ -25,7 +25,7 @@ export default function HeroSection() {
       id="trang-chu"
       className="relative z-20 pt-32 pb-20 md:pt-40 md:pb-28"
     >
-      {/* ===== 1. KHỐI NỀN CHUYỂN SẮC NHẸ (#18382D -> #295A50) ===== */}
+      {/* ===== 1. KHỐI NỀN CHUYỂN SẮC NHẸ (forest -> emerald) ===== */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 z-0 overflow-hidden bg-linear-to-br from-forest to-emerald shadow-[0_12px_32px_rgba(14,36,31,0.16)]"
@@ -40,7 +40,7 @@ export default function HeroSection() {
           Nền tảng đặt sân bóng đá mini tại TP.HCM
         </span>
 
-        {/* 2.2. Tiêu đề chính (Trắng kết hợp Vàng champagne #D8B866) */}
+        {/* 2.2. Tiêu đề chính (Trắng kết hợp Vàng champagne) */}
         <h1 className="mt-6 font-heading text-4xl sm:text-6xl lg:text-7xl font-bold uppercase tracking-wide text-white leading-none">
           Tìm sân nhanh —{" "}
           <span className="text-champagne">Đặt lịch trực quan</span>

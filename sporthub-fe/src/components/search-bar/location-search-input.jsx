@@ -134,12 +134,20 @@ export default function LocationSearchInput({
                         {item.ward}
                       </div>
                       <div
-                        className={`font-body text-xs truncate ${
+                        className={`flex items-center gap-1.5 font-body text-xs truncate ${
                           isSelected ? "text-light-green" : "text-ink-muted"
                         }`}
                       >
-                        {item.legacyArea ? `${item.legacyArea} cũ · ` : ""}
-                        {item.city}
+                        {item.legacyArea && (
+                          <>
+                            <span className="truncate">{item.legacyArea} cũ</span>
+                            <span
+                              aria-hidden="true"
+                              className="size-1 shrink-0 rounded-full bg-current opacity-60"
+                            />
+                          </>
+                        )}
+                        <span className="shrink-0">{item.city}</span>
                       </div>
                     </div>
                     <span

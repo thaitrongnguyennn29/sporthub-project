@@ -2,6 +2,7 @@ import { AlertTriangle, ReceiptText } from "lucide-react";
 import Badge from "../../../../components/ui/badge";
 import DashboardTable from "../../../../components/ui/dashboard-table";
 import { getBookingStatusMeta } from "../../../../utils/booking-status";
+import { formatDateTimeVi } from "../../../../utils/date-utils";
 import { formatCurrencyVnd } from "../../../../utils/format-utils";
 
 // ===== 1. CẤU HÌNH CỘT & NHÃN TRẠNG THÁI ĐỐI SOÁT =====
@@ -30,20 +31,6 @@ function getTransactionStatusMeta(status, isOverpaid) {
     return { label: "Đơn đã đóng / Hết hạn", tone: "warning" };
   }
   return { label: status || "Không rõ", tone: "neutral" };
-}
-
-function formatReceivedAt(isoString) {
-  if (!isoString) return "—";
-  const date = new Date(isoString);
-  if (Number.isNaN(date.getTime())) return "—";
-  return new Intl.DateTimeFormat("vi-VN", {
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-  }).format(date);
 }
 
 // ===== 2. BẢNG ĐỐI SOÁT GIAO DỊCH VIETQR =====
@@ -140,7 +127,7 @@ export default function TransactionTable({ transactions }) {
 
             {/* Cột 5: Thời điểm nhận Webhook */}
             <td className="w-px pl-4 pr-5 py-3.5 text-right text-xs text-ink-muted tabular-nums whitespace-nowrap">
-              {formatReceivedAt(tx.receivedAt)}
+              {formatDateTimeVi(tx.receivedAt, { withSeconds: true })}
             </td>
           </tr>
         );
