@@ -4,9 +4,9 @@ import Button from "../../../components/ui/button";
 import FormInput from "../../../components/ui/form-input";
 import InfoRow from "../../../components/ui/info-row";
 import { updateMyProfile } from "../../../services/user-api";
+import { isValidEmail } from "../../../utils/text-utils";
 
 const VN_PHONE_REGEX = /^0[35789]\d{8}$/;
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function getRoleLabel(role) {
   if (role === "FIELD_OWNER") return "Chủ sân bóng";
@@ -28,7 +28,7 @@ function validateProfile(values) {
   } else if (!VN_PHONE_REGEX.test(trimmedPhone)) {
     errors.phone = "Số điện thoại phải gồm 10 chữ số (bắt đầu bằng 03, 05, 07, 08 hoặc 09).";
   }
-  if (trimmedEmail && !EMAIL_REGEX.test(trimmedEmail)) {
+  if (trimmedEmail && !isValidEmail(trimmedEmail)) {
     errors.email = "Email chưa đúng định dạng.";
   }
   return errors;

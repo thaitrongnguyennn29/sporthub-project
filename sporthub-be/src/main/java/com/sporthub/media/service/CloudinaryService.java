@@ -113,10 +113,10 @@ public class CloudinaryService {
         };
     }
 
-    // ===== 3. GỬI REQUEST MULTIPART CÓ CHỮ KÝ SHA-1 LÊN CLOUDINARY =====
+    // ===== 3. GỬI REQUEST MULTIPART CÓ CHỮ KÝ SHA-256 LÊN CLOUDINARY =====
     private MediaUploadResponse sendToCloudinary(byte[] bytes, String filename, String folder) {
         String timestamp = String.valueOf(Instant.now().getEpochSecond());
-        String signature = sha1Hex("folder=" + folder + "&timestamp=" + timestamp + apiSecret);
+        String signature = sha256Hex("folder=" + folder + "&timestamp=" + timestamp + apiSecret);
 
         ByteArrayResource fileResource = new ByteArrayResource(bytes) {
             @Override
@@ -158,7 +158,7 @@ public class CloudinaryService {
         }
     }
 
-    // ===== 4. HÀM PHỤ TRỢ KIỂM TRA CẤU HÌNH, MAGIC BYTES & KÝ SHA-1 =====
+    // ===== 4. HÀM PHỤ TRỢ KIỂM TRA CẤU HÌNH, MAGIC BYTES & KÝ SHA-256 =====
     private void validateCloudinaryConfig() {
         if (isUnconfigured(cloudName) || isUnconfigured(apiKey) || isUnconfigured(apiSecret)) {
             throw new IllegalStateException("Chưa cấu hình đầy đủ thông tin Cloudinary trên máy chủ.");
@@ -190,9 +190,9 @@ public class CloudinaryService {
         return null;
     }
 
-    private String sha1Hex(String input) {
+    private String sha256Hex(String input) {
         try {
-            MessageDigest md = MessageDigest.getInstance("SHA-1");
+            MessageDigest md = MessageDigest.getInstance("SHA-256");
             byte[] digest = md.digest(input.getBytes(StandardCharsets.UTF_8));
             return HexFormat.of().formatHex(digest);
         } catch (Exception e) {

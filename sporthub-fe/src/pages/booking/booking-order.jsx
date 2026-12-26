@@ -102,7 +102,7 @@ function BookingOrderContent({ bookingCode }) {
       }
     }
 
-    fetchOrder();
+    void fetchOrder();
     return () => {
       isCancelled = true;
     };

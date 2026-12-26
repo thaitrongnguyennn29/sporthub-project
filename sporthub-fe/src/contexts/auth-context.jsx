@@ -4,6 +4,8 @@ import { AUTH_TOKEN_KEY } from "../services/api-client";
 import { loginUser, getCurrentUser } from "../services/auth-api";
 import { AuthContext } from "../hooks/use-auth";
 
+const JWT_PATTERN = /^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/;
+
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [token, setToken] = useState(() => localStorage.getItem(AUTH_TOKEN_KEY));
@@ -102,8 +104,13 @@ export function AuthProvider({ children }) {
 
   const login = async (account, password) => {
     const result = await loginUser({ account, password });
-    localStorage.setItem(AUTH_TOKEN_KEY, result.token);
-    setToken(result.token);
+    const safeToken = typeof result?.token === "string" ? result.token.trim() : "";
+    if (!JWT_PATTERN.test(safeToken)) {
+      throw new Error("Phản hồi đăng nhập không hợp lệ.");
+    }
+
+    localStorage.setItem(AUTH_TOKEN_KEY, safeToken);
+    setToken(safeToken);
     setUser(result.user);
     setAuthNotice("");
 

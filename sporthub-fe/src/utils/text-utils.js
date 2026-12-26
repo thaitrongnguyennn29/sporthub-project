@@ -10,6 +10,14 @@ export function normalizeVietnameseText(value = "") {
     .replace(/\b(quan|phuong)(\d+)\b/g, "$1 $2");
 }
 
+function trimEdgeChar(value, char) {
+  let start = 0;
+  let end = value.length;
+  while (start < end && value[start] === char) start += 1;
+  while (end > start && value[end - 1] === char) end -= 1;
+  return value.slice(start, end);
+}
+
 // ===== 2. KHỚP TỪ KHÓA (CHẶN DÍNH SỐ PHÍA SAU KHI TỪ KHÓA KẾT THÚC BẰNG SỐ) =====
 export function matchesNormalizedKeyword(rawText = "", normalizedKeyword = "") {
   if (!normalizedKeyword) return true;
@@ -48,9 +56,10 @@ export function filterWardOptions(wardOptions = [], rawKeyword = "") {
 export function buildFieldPath(field) {
   if (!field || !field.id) return "/fields";
 
-  const slug = normalizeVietnameseText(field.name || "")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
+  const slug = trimEdgeChar(
+    normalizeVietnameseText(field.name || "").replace(/[^a-z0-9]+/g, "-"),
+    "-"
+  );
 
   if (!slug) {
     return `/fields/${field.id}`;
@@ -81,4 +90,21 @@ export function getInitials(fullName = "", fallback = "U") {
   if (words.length === 0) return fallback;
   if (words.length === 1) return words[0].slice(0, 2).toUpperCase();
   return (words[0][0] + words[words.length - 1][0]).toUpperCase();
+}
+
+// ===== 6. KIỂM TRA ĐỊNH DẠNG EMAIL AN TOÀN (TUYẾN TÍNH, KHÔNG BACKTRACKING) =====
+export function isValidEmail(rawEmail = "") {
+  const email = String(rawEmail).trim();
+  if (!email || email.length > 254 || /\s/.test(email)) {
+    return false;
+  }
+
+  const atIndex = email.indexOf("@");
+  if (atIndex <= 0 || atIndex !== email.lastIndexOf("@")) {
+    return false;
+  }
+
+  const domain = email.slice(atIndex + 1);
+  const dotIndex = domain.lastIndexOf(".");
+  return dotIndex > 0 && dotIndex < domain.length - 1;
 }

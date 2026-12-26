@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ChevronDown, Check, Search } from "lucide-react";
 import { useClickOutside } from "../../hooks/use-click-outside";
 import {
@@ -12,6 +12,7 @@ function normalizeOption(option) {
 
 // ===== COMPONENT DROPDOWN CHỌN TÙY CHỌN DÙNG CHUNG (SEARCH BAR, ADMIN, CHỦ SÂN) =====
 export default function SelectOption({
+  id,
   label,
   ariaLabel,
   icon: Icon,
@@ -31,9 +32,16 @@ export default function SelectOption({
   const [internalOpen, setInternalOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const containerRef = useRef(null);
+  const searchInputRef = useRef(null);
 
   const isControlled = controlledOpen !== undefined;
   const isOpen = isControlled ? controlledOpen : internalOpen;
+
+  useEffect(() => {
+    if (isOpen && searchable) {
+      searchInputRef.current?.focus();
+    }
+  }, [isOpen, searchable]);
 
   const closeDropdown = () => {
     setInternalOpen(false);
@@ -107,6 +115,7 @@ export default function SelectOption({
       )}
 
       <button
+        id={id}
         type="button"
         aria-label={ariaLabel || label}
         aria-haspopup="listbox"
@@ -143,11 +152,11 @@ export default function SelectOption({
                   className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-ink-muted"
                 />
                 <input
+                  ref={searchInputRef}
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder={searchPlaceholder}
-                  autoFocus
                   className="h-10 sm:h-9 w-full rounded-lg border border-light-green bg-page/60 pl-8 pr-3 font-body text-sm sm:text-xs font-medium text-ink placeholder:text-ink-muted/70 focus:border-emerald focus:bg-white focus:outline-none"
                 />
               </div>

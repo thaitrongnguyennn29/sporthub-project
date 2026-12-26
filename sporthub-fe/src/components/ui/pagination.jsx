@@ -1,23 +1,27 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
-// Tạo danh sách số trang gọn gàng (vd: [1, 2, 3, "...", 10])
-function buildPageNumbers(currentPage, totalPages) {
+// Tạo danh sách mục phân trang tường minh (tránh trộn kiểu số và chuỗi)
+function buildPageItems(currentPage, totalPages) {
   if (totalPages <= 5) {
-    return Array.from({ length: totalPages }, (_, idx) => idx + 1);
+    return Array.from({ length: totalPages }, (_, idx) => ({
+      type: "page",
+      value: idx + 1,
+      key: `page-${idx + 1}`,
+    }));
   }
 
-  const pages = [1];
+  const items = [{ type: "page", value: 1, key: "page-1" }];
   const start = Math.max(2, currentPage - 1);
   const end = Math.min(totalPages - 1, currentPage + 1);
 
-  if (start > 2) pages.push("...");
+  if (start > 2) items.push({ type: "ellipsis", key: "ellipsis-start" });
   for (let p = start; p <= end; p += 1) {
-    pages.push(p);
+    items.push({ type: "page", value: p, key: `page-${p}` });
   }
-  if (end < totalPages - 1) pages.push("...");
-  pages.push(totalPages);
+  if (end < totalPages - 1) items.push({ type: "ellipsis", key: "ellipsis-end" });
+  items.push({ type: "page", value: totalPages, key: `page-${totalPages}` });
 
-  return pages;
+  return items;
 }
 
 // ===== COMPONENT PHÂN TRANG DÙNG CHUNG =====
@@ -31,7 +35,7 @@ export default function Pagination({
   if (totalPages <= 1) return null;
 
   const safePage = Math.min(Math.max(1, currentPage), totalPages);
-  const pageNumbers = buildPageNumbers(safePage, totalPages);
+  const pageItems = buildPageItems(safePage, totalPages);
 
   return (
     <div className={className}>
@@ -49,27 +53,27 @@ export default function Pagination({
           <ChevronLeft size={15} />
         </button>
 
-        {pageNumbers.map((item, idx) =>
-          item === "..." ? (
+        {pageItems.map((item) =>
+          item.type === "ellipsis" ? (
             <span
-              key={`ellipsis-${idx}`}
+              key={item.key}
               className="px-1.5 font-body text-xs text-ink-muted select-none"
             >
               ...
             </span>
           ) : (
             <button
-              key={item}
+              key={item.key}
               type="button"
-              aria-current={item === safePage ? "page" : undefined}
-              onClick={() => onPageChange?.(item)}
+              aria-current={item.value === safePage ? "page" : undefined}
+              onClick={() => onPageChange?.(item.value)}
               className={`flex h-9 min-w-9 sm:h-8 sm:min-w-8 items-center justify-center rounded-full border px-2.5 font-body text-xs transition-all cursor-pointer ${
-                item === safePage
+                item.value === safePage
                   ? "border-emerald/45 bg-pale-green font-bold text-forest"
                   : "border-transparent font-semibold text-ink-muted hover:bg-pale-green/60 hover:text-forest"
               }`}
             >
-              {item}
+              {item.value}
             </button>
           )
         )}

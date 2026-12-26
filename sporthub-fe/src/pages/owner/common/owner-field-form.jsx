@@ -195,10 +195,14 @@ export default function OwnerFieldForm({
         </div>
 
         <div className="sm:col-span-5">
-          <label className="mb-1.5 block font-body text-xs font-bold text-forest">
+          <label
+            htmlFor="owner-field-ward"
+            className="mb-1.5 block font-body text-xs font-bold text-forest"
+          >
             Phường/Xã <span className="text-red-500">*</span>
           </label>
           <SelectOption
+            id="owner-field-ward"
             ariaLabel="Chọn Phường hoặc Xã"
             variant="bordered"
             placement={wardDropdownPlacement}

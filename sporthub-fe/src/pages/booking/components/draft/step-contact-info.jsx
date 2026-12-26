@@ -12,10 +12,10 @@ import {
 import { useAuth } from "../../../../hooks/use-auth";
 import Button from "../../../../components/ui/button";
 import FormInput from "../../../../components/ui/form-input";
+import { isValidEmail } from "../../../../utils/text-utils";
 
 // ===== 1. CẤU HÌNH VALIDATE & GỢI Ý GHI CHÚ NHANH =====
 const VN_PHONE_REGEX = /^0[35789]\d{8}$/;
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const QUICK_NOTE_CHIPS = [
   "Mượn áo bib cho 2 đội",
@@ -40,7 +40,7 @@ function validateContactForm(values) {
       "Số điện thoại chưa đúng định dạng Việt Nam (10 số, bắt đầu bằng 03, 05, 07, 08 hoặc 09).";
   }
 
-  if (trimmedEmail && !EMAIL_REGEX.test(trimmedEmail)) {
+  if (trimmedEmail && !isValidEmail(trimmedEmail)) {
     errors.email = "Địa chỉ email chưa đúng định dạng.";
   }
 

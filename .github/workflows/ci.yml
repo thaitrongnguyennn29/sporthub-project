@@ -70,11 +70,11 @@ jobs:
           cache: "maven"
           cache-dependency-path: sporthub-be/pom.xml
 
-      - name: Biên dịch Backend để tạo bytecode (.class)
+      - name: Biên dịch Backend để tạo bytecode (.class) và thư viện (.jar)
         working-directory: sporthub-be
         run: |
           chmod +x mvnw
-          ./mvnw -B clean test-compile
+          ./mvnw -B clean test-compile dependency:copy-dependencies -DoutputDirectory=target/deps
 
       - name: Quét chất lượng mã nguồn (BE + FE) lên SonarCloud
         uses: SonarSource/sonarqube-scan-action@v5
