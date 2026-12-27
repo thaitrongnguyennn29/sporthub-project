@@ -21,7 +21,7 @@ export default function FieldDetailHeader({ field, subFieldGroups = [] }) {
 
   return (
     <section
-      aria-label="Thông tin tổng quan cụm sân"
+      aria-label="Thông tin tổng quan sân"
       className="relative z-20 pt-24 pb-8 sm:pb-10"
     >
       {/* 1.1. Nền chuyển sắc xanh rừng -> emerald đồng bộ Hero */}

@@ -5,7 +5,7 @@ import DashboardLayout from "../../layouts/dashboard-layout";
 const ADMIN_NAV_ITEMS = [
   { to: "/admin", label: "Tổng quan", icon: LayoutDashboard, end: true },
   { to: "/admin/users", label: "Tài khoản", icon: Users },
-  { to: "/admin/fields", label: "Cụm sân", icon: Building2 },
+  { to: "/admin/fields", label: "Sân bóng", icon: Building2 },
   { to: "/admin/transactions", label: "Giao dịch QR", icon: ReceiptText },
   { to: "/admin/support", label: "Hỗ trợ", icon: MessageSquareText },
 ];

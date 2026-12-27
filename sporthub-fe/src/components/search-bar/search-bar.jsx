@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { Search } from "lucide-react";
 import { useClickOutside } from "../../hooks/use-click-outside";
-import { TODAY_DATE } from "../../utils/date-utils";
+import { TODAY_DATE } from "../../utils/datetime-utils";
 import { useFieldWards } from "../../hooks/use-field-wards";
 import LocationSearchInput from "./location-search-input";
 import DateInput from "./date-input";

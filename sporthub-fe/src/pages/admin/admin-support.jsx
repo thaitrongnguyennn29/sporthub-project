@@ -12,7 +12,7 @@ import {
   getAdminSupportTickets,
   replyAdminSupportTicket,
 } from "../../services/support-api";
-import { formatDateTimeVi } from "../../utils/date-utils";
+import { formatDateTimeVi } from "../../utils/datetime-utils";
 import SupportReplyModal from "./components/support/support-reply-modal";
 import SupportTable from "./components/support/support-table";
 

@@ -7,18 +7,20 @@ import DashboardFilterBar from "../../components/ui/dashboard-filter-bar";
 import DashboardPageHeader from "../../components/ui/dashboard-page-header";
 import SelectOption from "../../components/ui/select-option";
 import { getAdminTransactions } from "../../services/admin-api";
+import TransactionDetailModal from "./components/transactions/transaction-detail-modal";
 import TransactionTable from "./components/transactions/transaction-table";
 
 // ===== 1. CẤU HÌNH TAB & LỌC CHI TIẾT TRẠNG THÁI GIAO DỊCH =====
 const QUICK_STATUS_TABS = [
   { value: "", label: "Tất cả" },
   { value: "ABNORMAL", label: "Cần đối soát" },
-  { value: "CONFIRMED", label: "Hợp lệ" }
+  { value: "CONFIRMED", label: "Hợp lệ" },
 ];
 
 const DETAIL_STATUS_OPTIONS = [
   { value: "", label: "Mọi loại lỗi" },
   { value: "ABNORMAL", label: "Tất cả bất thường" },
+  { value: "OVERPAID", label: "Chuyển dư tiền" },
   { value: "INSUFFICIENT_AMOUNT", label: "Chuyển thiếu tiền" },
   { value: "BOOKING_NOT_FOUND", label: "Sai mã đơn" },
   { value: "BOOKING_NOT_PENDING", label: "Đơn đã đóng / Hết hạn" },
@@ -27,6 +29,7 @@ const DETAIL_STATUS_OPTIONS = [
 const VALID_STATUSES = new Set([
   "",
   "ABNORMAL",
+  "OVERPAID",
   "CONFIRMED",
   "INSUFFICIENT_AMOUNT",
   "BOOKING_NOT_FOUND",
@@ -57,6 +60,8 @@ export default function AdminTransactionsPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [error, setError] = useState("");
+  const [selectedTransaction, setSelectedTransaction] = useState(null);
+  const [isDetailOpen, setIsDetailOpen] = useState(false);
 
   // 3.1. Trì hoãn 300ms khi gõ từ khóa tìm kiếm
   useEffect(() => {
@@ -119,7 +124,13 @@ export default function AdminTransactionsPage() {
     }
   };
 
+  const handleOpenDetail = (tx) => {
+    setSelectedTransaction(tx);
+    setIsDetailOpen(true);
+  };
+
   const isDetailStatusSelected =
+    statusFilter === "OVERPAID" ||
     statusFilter === "INSUFFICIENT_AMOUNT" ||
     statusFilter === "BOOKING_NOT_FOUND" ||
     statusFilter === "BOOKING_NOT_PENDING";
@@ -133,7 +144,7 @@ export default function AdminTransactionsPage() {
       {/* ===== 3.4. THANH TIÊU ĐỀ TRANG ===== */}
       <DashboardPageHeader
         title="Đối soát giao dịch QR"
-        description="Theo dõi lịch sử biến động số dư Webhook ngân hàng và kiểm tra các giao dịch chuyển thiếu, chuyển dư hoặc sai mã."
+        description="Theo dõi lịch sử chuyển khoản VietQR tự động và kiểm tra các giao dịch chuyển thiếu, chuyển dư hoặc sai mã."
         actions={
           <>
             {!isLoading && !error && (
@@ -178,7 +189,7 @@ export default function AdminTransactionsPage() {
           }
           searchValue={searchInput}
           onSearchChange={setSearchInput}
-          searchPlaceholder="Tìm mã GD, mã đơn SPH..., nội dung CK..."
+          searchPlaceholder="Tìm mã GD, mã đơn, tên/SĐT khách, tên sân..."
           searchAriaLabel="Tìm kiếm giao dịch QR"
           hasActiveFilter={hasActiveFilter}
           onReset={() => {
@@ -203,9 +214,19 @@ export default function AdminTransactionsPage() {
             </Button>
           </div>
         ) : (
-          <TransactionTable transactions={transactions} />
+          <TransactionTable
+            transactions={transactions}
+            onSelectTransaction={handleOpenDetail}
+          />
         )}
       </div>
+
+      <TransactionDetailModal
+        isOpen={isDetailOpen}
+        transaction={selectedTransaction}
+        onClose={() => setIsDetailOpen(false)}
+        onAfterClose={() => setSelectedTransaction(null)}
+      />
     </div>
   );
 }

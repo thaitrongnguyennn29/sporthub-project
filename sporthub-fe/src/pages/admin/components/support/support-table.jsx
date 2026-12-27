@@ -9,7 +9,7 @@ const SUPPORT_COLUMNS = [
   { label: "Nội dung yêu cầu", className: "w-[33%] px-4 py-3.5" },
   { label: "Thời gian", className: "w-[13%] px-4 py-3.5 whitespace-nowrap" },
   { label: "Trạng thái", className: "w-[11%] px-4 py-3.5 text-center whitespace-nowrap" },
-  { label: "Thao tác", className: "w-px pl-4 pr-5 py-3.5 text-center whitespace-nowrap" },
+  { label: "Thao tác", className: "w-px pl-4 pr-3.5 py-3.5 text-right whitespace-nowrap" },
 ];
 
 // ===== BẢNG DANH SÁCH YÊU CẦU HỖ TRỢ & HỢP TÁC =====
@@ -97,24 +97,26 @@ export default function SupportTable({ tickets, onSelectTicket }) {
             </td>
 
             {/* Cột 6: Nút mở modal phản hồi / xem chi tiết */}
-            <td className="w-px pl-4 pr-5 py-3.5 text-center whitespace-nowrap">
-              <Button
-                variant={isOpen ? "primary" : "secondary"}
-                size="xs"
-                onClick={() => onSelectTicket(ticket)}
-              >
-                {isOpen ? (
-                  <>
-                    <Reply className="size-3.5" aria-hidden="true" />
-                    <span>Xử lý</span>
-                  </>
-                ) : (
-                  <>
-                    <Eye className="size-3.5" aria-hidden="true" />
-                    <span>Chi tiết</span>
-                  </>
-                )}
-              </Button>
+            <td className="w-px pl-4 pr-3.5 py-3.5 text-right whitespace-nowrap">
+              <div className="flex items-center justify-end gap-1.5">
+                <Button
+                  variant={isOpen ? "primary" : "secondary"}
+                  size="xs"
+                  onClick={() => onSelectTicket(ticket)}
+                >
+                  {isOpen ? (
+                    <>
+                      <Reply className="size-3.5" aria-hidden="true" />
+                      <span>Xử lý</span>
+                    </>
+                  ) : (
+                    <>
+                      <Eye className="size-3.5" aria-hidden="true" />
+                      <span>Chi tiết</span>
+                    </>
+                  )}
+                </Button>
+              </div>
             </td>
           </tr>
         );

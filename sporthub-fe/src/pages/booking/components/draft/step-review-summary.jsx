@@ -1,5 +1,5 @@
 import { AlertCircle, ArrowLeft, ArrowRight, Loader2, Pencil } from "lucide-react";
-import { formatSlotTimeRange, formatWeekdayAndDate } from "../../../../utils/date-utils";
+import { formatSlotTimeRange, formatWeekdayAndDate } from "../../../../utils/datetime-utils";
 import { formatCurrencyVnd } from "../../../../utils/format-utils";
 import InfoRow from "../../../../components/ui/info-row";
 import Button from "../../../../components/ui/button";

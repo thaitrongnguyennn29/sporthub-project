@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Check,
   CheckCircle2,
@@ -8,14 +8,19 @@ import {
   MapPin,
   Phone,
   Search,
+  XCircle,
 } from "lucide-react";
-import { formatSlotTimeRange, formatWeekdayAndDate } from "../../../../utils/date-utils";
+import { formatSlotTimeRange, formatWeekdayAndDate } from "../../../../utils/datetime-utils";
 import { formatCurrencyVnd } from "../../../../utils/format-utils";
 import Badge from "../../../../components/ui/badge";
 import Button from "../../../../components/ui/button";
+import ConfirmModal from "../../../../components/ui/confirm-modal";
 import FieldImage from "../../../../components/ui/field-image";
 import InfoRow from "../../../../components/ui/info-row";
-import { getPaymentStatusMeta } from "../../../../utils/booking-status";
+import {
+  getPaymentStatusMeta,
+  getPlayerCancelState,
+} from "../../../../utils/booking-status";
 
 // ===== 2. BƯỚC 5: ĐẶT SÂN THÀNH CÔNG =====
 export default function StepBookingSuccess({
@@ -24,8 +29,15 @@ export default function StepBookingSuccess({
   selectedBooking,
   contactInfo,
   bookingOrder,
+  onCancelConfirmed,
 }) {
   const [isCopiedCode, setIsCopiedCode] = useState(false);
+  const copyTimerRef = useRef(null);
+  const [isCancelOpen, setIsCancelOpen] = useState(false);
+  const [isCancelling, setIsCancelling] = useState(false);
+  const [cancelError, setCancelError] = useState("");
+
+  useEffect(() => () => clearTimeout(copyTimerRef.current), []);
 
   const { subField, slot } = selectedBooking;
   const paidAmount = bookingOrder.paidAmount || 0;
@@ -34,6 +46,11 @@ export default function StepBookingSuccess({
     bookingOrder.paymentStatus,
     bookingOrder.paymentMethod
   );
+  const cancelState = getPlayerCancelState({
+    ...bookingOrder,
+    bookingDate: selectedDate,
+    startTime: slot.startTime,
+  });
 
   const handleCopyCode = async () => {
     try {
@@ -41,8 +58,23 @@ export default function StepBookingSuccess({
     } catch {
       // Bỏ qua nếu trình duyệt chặn quyền clipboard
     }
+    clearTimeout(copyTimerRef.current);
     setIsCopiedCode(true);
-    setTimeout(() => setIsCopiedCode(false), 1500);
+    copyTimerRef.current = setTimeout(() => setIsCopiedCode(false), 1500);
+  };
+
+  const handleConfirmCancel = async () => {
+    if (!onCancelConfirmed || isCancelling) return;
+    setIsCancelling(true);
+    setCancelError("");
+    try {
+      await onCancelConfirmed();
+      setIsCancelOpen(false);
+    } catch (err) {
+      setCancelError(err.message || "Không thể hủy đơn đặt sân này.");
+    } finally {
+      setIsCancelling(false);
+    }
   };
 
   return (
@@ -155,6 +187,42 @@ export default function StepBookingSuccess({
             </span>
           </div>
         </div>
+
+        {/* Chính sách hủy đơn & hỗ trợ liên hệ sân */}
+        {cancelState.mode !== "NONE" && (
+          <div className="flex flex-col gap-3 rounded-xl border border-light-green/80 bg-page/60 p-4 sm:flex-row sm:items-center sm:justify-between">
+            <p className="font-body text-xs leading-relaxed text-ink-muted">
+              {cancelState.reason}
+            </p>
+
+            {cancelState.mode === "CAN_CANCEL" && onCancelConfirmed && (
+              <Button
+                variant="dangerSoft"
+                size="sm"
+                onClick={() => {
+                  setCancelError("");
+                  setIsCancelOpen(true);
+                }}
+                className="shrink-0"
+              >
+                <XCircle size={15} />
+                <span>Hủy đơn</span>
+              </Button>
+            )}
+
+            {cancelState.mode === "CONTACT_OWNER" && field.phone && (
+              <Button
+                variant="secondary"
+                size="sm"
+                href={`tel:${field.phone.replace(/\s+/g, "")}`}
+                className="shrink-0 text-forest"
+              >
+                <Phone size={14} className="text-emerald" />
+                <span className="tabular-nums">Liên hệ sân ({field.phone})</span>
+              </Button>
+            )}
+          </div>
+        )}
       </div>
 
       {/* 2.3. Thanh nút điều hướng cuối trang */}
@@ -186,6 +254,19 @@ export default function StepBookingSuccess({
           </Button>
         </div>
       </div>
+      <ConfirmModal
+        isOpen={isCancelOpen}
+        title="Xác nhận hủy đơn đặt sân"
+        description={`Bạn chắc chắn muốn hủy đơn ${bookingOrder.bookingCode} tại ${field.name} (${subField.name}, ${formatWeekdayAndDate(selectedDate)} lúc ${slot.startTime}–${slot.endTime})? Khung giờ sẽ được mở lại ngay.`}
+        tone="danger"
+        confirmLabel="Xác nhận hủy đơn"
+        cancelLabel="Giữ lại đơn"
+        isSubmitting={isCancelling}
+        error={cancelError}
+        onClose={() => !isCancelling && setIsCancelOpen(false)}
+        onAfterClose={() => setCancelError("")}
+        onConfirm={handleConfirmCancel}
+      />
     </div>
   );
 }

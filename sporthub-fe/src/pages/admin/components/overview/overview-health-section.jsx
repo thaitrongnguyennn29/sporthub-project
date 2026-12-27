@@ -19,8 +19,8 @@ const QUICK_ACTIONS = [
   },
   {
     to: "/admin/fields",
-    title: "Kiểm soát cụm sân công khai",
-    description: "Duyệt cụm sân mới, ẩn / mở lại hiển thị và tự động làm mới cache Redis.",
+    title: "Kiểm soát sân công khai",
+    description: "Duyệt sân mới, ẩn / mở lại hiển thị và cập nhật ngay trên trang tìm kiếm.",
     icon: Building2,
     iconClass: "bg-emerald text-white",
   },
@@ -94,14 +94,14 @@ export default function OverviewHealthSection({
             Sức khỏe hệ thống
           </h2>
           <p className="mt-0.5 font-body text-xs text-ink-muted">
-            Tổng hợp trực tiếp từ dữ liệu PostgreSQL hiện tại.
+            Tổng hợp trực tiếp từ dữ liệu hệ thống hiện tại.
           </p>
 
           <div className="mt-4 space-y-4">
             {/* Thanh 1: Tỷ lệ cụm sân hoạt động */}
             <div>
               <div className="flex items-center justify-between font-body text-xs">
-                <span className="font-semibold text-ink">Cụm sân hiển thị công khai</span>
+                <span className="font-semibold text-ink">Sân hiển thị công khai</span>
                 <span className="font-bold text-forest tabular-nums">
                   {activeFieldPercent}% ({overview.activeFieldsCount}/{overview.totalFieldsCount})
                 </span>
@@ -162,7 +162,7 @@ export default function OverviewHealthSection({
                   Đang có {pendingTasksTotal} mục cần quản trị viên rà soát
                 </p>
                 <p className="mt-0.5 opacity-85">
-                  Gồm {overview.pendingOwnersCount} chủ sân chờ duyệt, {pendingFieldsCount} cụm sân chờ duyệt và{" "}
+                  Gồm {overview.pendingOwnersCount} chủ sân chờ duyệt, {pendingFieldsCount} sân chờ duyệt và{" "}
                   {overview.abnormalTransactionsCount} giao dịch QR bất thường.
                 </p>
               </>

@@ -14,6 +14,7 @@ import com.sporthub.field.repository.SubFieldRepository;
 import com.sporthub.field.service.FieldService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.security.access.AccessDeniedException;
 
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
@@ -51,7 +52,7 @@ public class BookingDetailService {
         Booking booking = bookingRepository.findByBookingCode(bookingCode)
                 .orElseThrow(() -> new NoSuchElementException("Không tìm thấy đơn đặt sân."));
         if (booking.getUserId() != null && !Objects.equals(booking.getUserId(), userId)) {
-            throw new SecurityException("Bạn không có quyền xem đơn đặt sân này.");
+            throw new AccessDeniedException("Bạn không có quyền xem đơn đặt sân này.");
         }
 
         // Nếu đơn PENDING vừa quá 3 phút mà job nền chưa kịp quét -> đổi sang EXPIRED ngay
@@ -163,6 +164,7 @@ public class BookingDetailService {
                     field != null ? field.getId() : null,
                     field != null ? field.getName() : "Sân bóng",
                     field != null ? FieldService.formatFullAddress(field) : "",
+                    field != null ? field.getPhone() : null,
                     field != null ? field.getCoverImage() : null
             ));
         }

@@ -4,7 +4,7 @@ import ScheduleDateBar from "../../../../components/schedule/schedule-date-bar";
 import ScheduleGridShell from "../../../../components/schedule/schedule-grid-shell";
 import Button from "../../../../components/ui/button";
 import { getOwnerSchedule } from "../../../../services/owner-api";
-import { TODAY_DATE, formatScheduleDurationLabel } from "../../../../utils/date-utils";
+import { TODAY_DATE, formatScheduleDurationLabel } from "../../../../utils/datetime-utils";
 import { formatShortPrice } from "../../../../utils/format-utils";
 
 // ===== 1. CHÚ THÍCH 6 TRẠNG THÁI Ô LỊCH CHỦ SÂN =====

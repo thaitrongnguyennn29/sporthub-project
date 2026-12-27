@@ -10,7 +10,7 @@ import {
   formatMinutesToTime,
   getSlotDurationMinutes,
   parseTimeToMinutes,
-} from "../../../../utils/date-utils";
+} from "../../../../utils/datetime-utils";
 
 const DURATION_OPTIONS = [60, 90, 120];
 const MIN_OPEN_MINUTES = 5 * 60; // 05:00

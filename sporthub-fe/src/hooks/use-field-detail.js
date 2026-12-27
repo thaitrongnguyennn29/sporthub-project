@@ -25,7 +25,7 @@ export function useFieldDetail(fieldId, selectedDate, preloadedField = null) {
           setFieldState({
             loadedId: fieldId,
             field: null,
-            error: err.message || "Không thể tải thông tin cụm sân.",
+            error: err.message || "Không thể tải thông tin sân.",
           });
         }
       });

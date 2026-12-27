@@ -19,9 +19,9 @@ export default function OverviewRevenueHero({ overview }) {
     },
     {
       to: "/admin/fields?status=PENDING_APPROVAL",
-      label: "Cụm sân chờ phê duyệt",
+      label: "Sân chờ phê duyệt",
       count: overview.pendingFieldsCount || 0,
-      note: (overview.pendingFieldsCount || 0) > 0 ? "cụm sân cần duyệt" : "đã xử lý hết",
+      note: (overview.pendingFieldsCount || 0) > 0 ? "sân cần duyệt" : "đã xử lý hết",
       icon: Building2,
       iconBg:
         (overview.pendingFieldsCount || 0) > 0
@@ -65,7 +65,7 @@ export default function OverviewRevenueHero({ overview }) {
           </p>
 
           <p className="mt-1.5 max-w-xl font-body text-sm text-white/80">
-            Tổng số tiền đã ghi nhận thành công qua Webhook ngân hàng, tương ứng{" "}
+            Tổng số tiền đã ghi nhận thành công qua chuyển khoản VietQR, tương ứng{" "}
             <span className="font-semibold text-champagne tabular-nums">
               {overview.confirmedBookingsCount}
             </span>{" "}

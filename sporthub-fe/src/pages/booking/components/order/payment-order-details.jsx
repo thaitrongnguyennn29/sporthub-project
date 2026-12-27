@@ -1,4 +1,4 @@
-import { formatWeekdayAndDate } from "../../../../utils/date-utils";
+import { formatWeekdayAndDate } from "../../../../utils/datetime-utils";
 import { formatCurrencyVnd } from "../../../../utils/format-utils";
 
 // ===== KHUNG XỔ XUỐNG XEM NHANH CHI TIẾT ĐƠN Ở BƯỚC 4 =====

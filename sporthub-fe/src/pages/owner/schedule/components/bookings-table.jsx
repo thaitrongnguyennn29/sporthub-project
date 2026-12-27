@@ -2,7 +2,7 @@ import { CheckCircle2, ClipboardList, Eye, Trash2 } from "lucide-react";
 import Badge from "../../../../components/ui/badge";
 import Button from "../../../../components/ui/button";
 import DashboardTable from "../../../../components/ui/dashboard-table";
-import { formatShortDate } from "../../../../utils/date-utils";
+import { formatShortDate } from "../../../../utils/datetime-utils";
 import { formatCurrencyVnd } from "../../../../utils/format-utils";
 
 const BOOKING_TABLE_COLUMNS = [
@@ -10,7 +10,7 @@ const BOOKING_TABLE_COLUMNS = [
   { key: "slot", label: "Sân & Lịch đá", className: "w-[22%] px-4 py-3.5 text-center whitespace-nowrap" },
   { key: "amount", label: "Thanh toán", className: "w-[18%] px-4 py-3.5 text-right whitespace-nowrap" },
   { key: "status", label: "Trạng thái", className: "w-[16%] px-4 py-3.5 text-center whitespace-nowrap" },
-  { key: "actions", label: "Thao tác", className: "w-px pl-4 pr-5 py-3.5 text-center whitespace-nowrap" },
+  { key: "actions", label: "Thao tác", className: "w-px pl-4 pr-3.5 py-3.5 text-right whitespace-nowrap" },
 ];
 
 function getBookingDisplayBadge(booking) {
@@ -126,8 +126,8 @@ export default function BookingsTable({
             </td>
 
             {/* Cột 5: Thao tác trực tiếp trên dòng (khóa bề rộng chống giật bảng) */}
-            <td className="w-px pl-4 pr-5 py-3.5 text-center whitespace-nowrap">
-              <div className="inline-flex w-[232px] items-center justify-center gap-1.5">
+            <td className="w-px pl-4 pr-3.5 py-3.5 text-right whitespace-nowrap">
+              <div className="flex items-center justify-end gap-1.5">
                 {canMarkPaid && (
                   <Button size="xs" onClick={() => onRequestMarkPaid(booking)}>
                     <CheckCircle2 className="size-3.5" aria-hidden="true" />

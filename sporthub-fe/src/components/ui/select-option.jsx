@@ -157,7 +157,7 @@ export default function SelectOption({
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder={searchPlaceholder}
-                  className="h-10 sm:h-9 w-full rounded-lg border border-light-green bg-page/60 pl-8 pr-3 font-body text-sm sm:text-xs font-medium text-ink placeholder:text-ink-muted/70 focus:border-emerald focus:bg-white focus:outline-none"
+                  className="h-10 sm:h-9 w-full rounded-lg border border-light-green bg-page/60 pl-8 pr-3 font-body text-base sm:text-xs font-medium text-ink placeholder:text-ink-muted/70 focus:border-emerald focus:bg-white focus:outline-none"
                 />
               </div>
             </div>

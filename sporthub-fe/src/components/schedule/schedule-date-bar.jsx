@@ -1,12 +1,12 @@
 import { useMemo, useRef, useState } from "react";
-import { Calendar } from "lucide-react";
+import { Calendar, Phone } from "lucide-react";
 import { useClickOutside } from "../../hooks/use-click-outside";
 import {
   TODAY_DATE,
   addDaysToDateString,
   formatWeekdayAndDate,
   getShortWeekdayLabel,
-} from "../../utils/date-utils";
+} from "../../utils/datetime-utils";
 import CalendarPicker from "../ui/calendar-picker";
 
 // ===== THANH CHỌN NGÀY 7 NGÀY NHANH + LỊCH THÁNG DÙNG CHUNG =====
@@ -16,6 +16,8 @@ export default function ScheduleDateBar({
   title = "Lịch đặt sân",
   durationLabel = "",
   allowPast = false,
+  maxDays = null,
+  contactPhone = "",
 }) {
   const [isCalendarOpen, setIsCalendarOpen] = useState(false);
   const calendarRef = useRef(null);
@@ -23,8 +25,11 @@ export default function ScheduleDateBar({
   useClickOutside(calendarRef, () => setIsCalendarOpen(false), isCalendarOpen);
 
   const quickDates = useMemo(
-    () => Array.from({ length: 7 }, (_, idx) => addDaysToDateString(TODAY_DATE, idx)),
-    []
+    () =>
+      Array.from({ length: maxDays || 7 }, (_, idx) =>
+        addDaysToDateString(TODAY_DATE, idx)
+      ),
+    [maxDays]
   );
 
   const isCustomDateSelected = !quickDates.includes(selectedDate);
@@ -97,42 +102,46 @@ export default function ScheduleDateBar({
               );
             })}
 
-            <span aria-hidden="true" className="my-1.5 w-px shrink-0 bg-light-green" />
+            {!maxDays && (
+              <>
+                <span aria-hidden="true" className="my-1.5 w-px shrink-0 bg-light-green" />
 
-            <button
-              type="button"
-              aria-expanded={isCalendarOpen}
-              onClick={(e) => {
-                setIsCalendarOpen((prev) => !prev);
-                e.currentTarget.scrollIntoView({
-                  behavior: "smooth",
-                  block: "nearest",
-                  inline: "end",
-                });
-              }}
-              className={`flex min-w-[66px] shrink-0 flex-col items-center justify-center gap-0.5 rounded-lg px-2 py-1.5 transition-all cursor-pointer ${
-                isCustomDateSelected
-                  ? "bg-emerald text-white shadow-xs"
-                  : isCalendarOpen
-                    ? "bg-light-green/80 text-forest ring-1 ring-emerald/30"
-                    : "text-forest hover:bg-light-green/70"
-              }`}
-            >
-              <Calendar
-                size={14}
-                aria-hidden="true"
-                className={isCustomDateSelected ? "text-champagne" : "text-emerald"}
-              />
-              <span className="font-body text-xs font-bold leading-tight tabular-nums">
-                {isCustomDateSelected
-                  ? `${selectedDate.slice(8, 10)}/${selectedDate.slice(5, 7)}`
-                  : "Lịch"}
-              </span>
-            </button>
+                <button
+                  type="button"
+                  aria-expanded={isCalendarOpen}
+                  onClick={(e) => {
+                    setIsCalendarOpen((prev) => !prev);
+                    e.currentTarget.scrollIntoView({
+                      behavior: "smooth",
+                      block: "nearest",
+                      inline: "end",
+                    });
+                  }}
+                  className={`flex min-w-[66px] shrink-0 flex-col items-center justify-center gap-0.5 rounded-lg px-2 py-1.5 transition-all cursor-pointer ${
+                    isCustomDateSelected
+                      ? "bg-emerald text-white shadow-xs"
+                      : isCalendarOpen
+                        ? "bg-light-green/80 text-forest ring-1 ring-emerald/30"
+                        : "text-forest hover:bg-light-green/70"
+                  }`}
+                >
+                  <Calendar
+                    size={14}
+                    aria-hidden="true"
+                    className={isCustomDateSelected ? "text-champagne" : "text-emerald"}
+                  />
+                  <span className="font-body text-xs font-bold leading-tight tabular-nums">
+                    {isCustomDateSelected && selectedDate
+                      ? `${selectedDate.slice(8, 10)}/${selectedDate.slice(5, 7)}`
+                      : "Lịch"}
+                  </span>
+                </button>
+              </>
+            )}
           </div>
 
-          {/* Popover lịch tháng dùng chung */}
-          {isCalendarOpen && (
+          {/* Popover lịch tháng dùng chung (dành cho lịch không giới hạn ngày như Chủ sân) */}
+          {!maxDays && isCalendarOpen && (
             <div className="absolute right-0 top-[calc(100%+8px)] z-40 w-72 rounded-xl border border-light-green bg-white p-3.5 shadow-2xl font-body">
               <CalendarPicker
                 value={selectedDate}
@@ -143,6 +152,24 @@ export default function ScheduleDateBar({
           )}
         </div>
       </div>
+
+      {/* 3. Ghi chú đặt xa hơn khi giới hạn số ngày đặt trực tuyến */}
+      {maxDays && (
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-light-green/60 pt-2.5 font-body text-xs text-ink-muted">
+          <span>
+            Đặt sân trực tuyến áp dụng trong vòng {maxDays - 1} ngày tới. Nếu cần đặt xa hơn, vui lòng liên hệ trực tiếp chủ sân.
+          </span>
+          {contactPhone && (
+            <a
+              href={`tel:${contactPhone.replace(/\s+/g, "")}`}
+              className="inline-flex items-center gap-1.5 font-semibold text-emerald transition-colors hover:text-forest tabular-nums"
+            >
+              <Phone size={13} aria-hidden="true" />
+              <span>Liên hệ sân ({contactPhone})</span>
+            </a>
+          )}
+        </div>
+      )}
     </div>
   );
 }

@@ -93,19 +93,26 @@ export default function Modal({
         }`}
       >
         {title && (
-          <div className="flex shrink-0 items-start justify-between gap-3 border-b border-light-green px-6 py-4">
+          <div
+            className={`flex shrink-0 ${
+              description ? "items-start" : "items-center"
+            } justify-between gap-3 border-b border-light-green px-5 py-3.5 sm:px-6 sm:py-4`}
+          >
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <h2
                   id={labelledBy}
-                  className="font-heading text-xl font-bold uppercase tracking-wide text-forest"
+                  className="font-heading text-xl font-bold uppercase leading-tight tracking-wide text-forest"
                 >
                   {title}
                 </h2>
-                {headerExtra}
+                {!description && headerExtra}
               </div>
               {description && (
-                <p className="mt-1 font-body text-xs text-ink-muted">{description}</p>
+                <div className="mt-1.5 flex flex-wrap items-center gap-2">
+                  {headerExtra}
+                  <p className="font-body text-xs text-ink-muted tabular-nums">{description}</p>
+                </div>
               )}
             </div>
 
@@ -114,13 +121,15 @@ export default function Modal({
               disabled={closeDisabled}
               onClick={handleRequestClose}
               aria-label="Đóng hộp thoại"
-              className="flex size-9 shrink-0 items-center justify-center rounded-xl text-ink-muted transition-colors hover:bg-page hover:text-forest disabled:opacity-50 cursor-pointer"
+              className={`flex size-9 shrink-0 items-center justify-center rounded-xl text-ink-muted transition-colors hover:bg-page hover:text-forest disabled:opacity-50 cursor-pointer ${
+                description ? "-mt-1" : ""
+              }`}
             >
               <X className="size-5" aria-hidden="true" />
             </button>
           </div>
         )}
-
+        
         {children}
       </div>
     </div>

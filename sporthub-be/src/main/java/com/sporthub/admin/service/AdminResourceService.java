@@ -5,6 +5,7 @@ import com.sporthub.admin.dto.response.AdminTransactionResponse;
 import com.sporthub.booking.entity.Booking;
 import com.sporthub.booking.repository.BookingRepository;
 import com.sporthub.common.util.TextNormalizer;
+import com.sporthub.common.util.ScheduleTimeUtils;
 import com.sporthub.field.entity.Field;
 import com.sporthub.field.entity.SubField;
 import com.sporthub.field.repository.FieldRepository;
@@ -196,6 +197,7 @@ public class AdminResourceService {
             return List.of();
         }
 
+        // 3.1. Đọc gom lô bookings -> sub_fields -> fields (tránh N+1)
         Set<Long> bookingIds = new HashSet<>();
         for (PaymentTransaction tx : transactions) {
             if (tx.getBookingId() != null) {
@@ -203,44 +205,55 @@ public class AdminResourceService {
             }
         }
         Map<Long, Booking> bookingMap = new HashMap<>();
-        for (Booking b : bookingRepository.findAllById(bookingIds)) {
-            bookingMap.put(b.getId(), b);
+        Set<Long> subFieldIds = new HashSet<>();
+        if (!bookingIds.isEmpty()) {
+            for (Booking b : bookingRepository.findAllById(bookingIds)) {
+                bookingMap.put(b.getId(), b);
+                if (b.getSubFieldId() != null) {
+                    subFieldIds.add(b.getSubFieldId());
+                }
+            }
         }
 
+        Map<Long, SubField> subFieldMap = new HashMap<>();
+        Set<Long> fieldIds = new HashSet<>();
+        if (!subFieldIds.isEmpty()) {
+            for (SubField sf : subFieldRepository.findAllById(subFieldIds)) {
+                subFieldMap.put(sf.getId(), sf);
+                if (sf.getFieldId() != null) {
+                    fieldIds.add(sf.getFieldId());
+                }
+            }
+        }
+
+        Map<Long, Field> fieldMap = new HashMap<>();
+        if (!fieldIds.isEmpty()) {
+            for (Field f : fieldRepository.findAllById(fieldIds)) {
+                fieldMap.put(f.getId(), f);
+            }
+        }
+
+        // 3.2. Lọc theo kết quả đối soát (không trùng lặp giữa Hợp lệ & Chuyển dư) và từ khóa
         String statusFilter = status == null ? "" : status.trim().toUpperCase();
         String keyword = TextNormalizer.normalize(q);
         List<AdminTransactionResponse> result = new ArrayList<>();
 
         for (PaymentTransaction tx : transactions) {
             Booking booking = tx.getBookingId() != null ? bookingMap.get(tx.getBookingId()) : null;
+            SubField subField = booking != null ? subFieldMap.get(booking.getSubFieldId()) : null;
+            Field field = subField != null ? fieldMap.get(subField.getFieldId()) : null;
+
             Integer totalAmount = booking != null ? booking.getTotalAmount() : null;
             boolean isOverpaid = totalAmount != null && tx.getAmount() > totalAmount;
-            boolean isAbnormal = !"CONFIRMED".equals(tx.getStatus()) || isOverpaid;
 
-            if ("ABNORMAL".equals(statusFilter) && !isAbnormal) {
+            if (!matchesTransactionStatus(tx.getStatus(), isOverpaid, statusFilter)) {
                 continue;
             }
-            if (!statusFilter.isEmpty() && !"ABNORMAL".equals(statusFilter) && !statusFilter.equals(tx.getStatus())) {
-                continue;
-            }
-            if (!keyword.isEmpty() && !matchesTransactionKeyword(tx, keyword)) {
+            if (!keyword.isEmpty() && !matchesTransactionKeyword(tx, booking, field, keyword)) {
                 continue;
             }
 
-            result.add(new AdminTransactionResponse(
-                    tx.getId(),
-                    tx.getTransactionRef(),
-                    tx.getBookingId(),
-                    tx.getBookingCode(),
-                    tx.getAmount(),
-                    totalAmount,
-                    booking != null ? booking.getPaidAmount() : null,
-                    booking != null ? booking.getStatus() : null,
-                    tx.getContent(),
-                    tx.getStatus(),
-                    isOverpaid,
-                    tx.getReceivedAt()
-            ));
+            result.add(toTransactionResponse(tx, booking, subField, field, isOverpaid));
         }
 
         return result;
@@ -288,13 +301,63 @@ public class AdminResourceService {
         return combined.contains(normalizedKeyword);
     }
 
-    private boolean matchesTransactionKeyword(PaymentTransaction tx, String normalizedKeyword) {
+    private boolean matchesTransactionStatus(String txStatus, boolean isOverpaid, String statusFilter) {
+        if (statusFilter.isEmpty()) {
+            return true;
+        }
+        if ("ABNORMAL".equals(statusFilter)) {
+            return !"CONFIRMED".equals(txStatus) || isOverpaid;
+        }
+        if ("OVERPAID".equals(statusFilter)) {
+            return "CONFIRMED".equals(txStatus) && isOverpaid;
+        }
+        if ("CONFIRMED".equals(statusFilter)) {
+            return "CONFIRMED".equals(txStatus) && !isOverpaid;
+        }
+        return statusFilter.equals(txStatus);
+    }
+
+    private boolean matchesTransactionKeyword(
+            PaymentTransaction tx, Booking booking, Field field, String normalizedKeyword
+    ) {
         String combined = TextNormalizer.normalize(
                 (tx.getTransactionRef() != null ? tx.getTransactionRef() : "") + " " +
                         (tx.getBookingCode() != null ? tx.getBookingCode() : "") + " " +
-                        (tx.getContent() != null ? tx.getContent() : "")
+                        (tx.getContent() != null ? tx.getContent() : "") + " " +
+                        (booking != null && booking.getCustomerName() != null ? booking.getCustomerName() : "") + " " +
+                        (booking != null && booking.getCustomerPhone() != null ? booking.getCustomerPhone() : "") + " " +
+                        (field != null && field.getName() != null ? field.getName() : "")
         );
         return combined.contains(normalizedKeyword);
+    }
+
+    private AdminTransactionResponse toTransactionResponse(
+            PaymentTransaction tx, Booking booking, SubField subField, Field field, boolean isOverpaid
+    ) {
+        return new AdminTransactionResponse(
+                tx.getId(),
+                tx.getTransactionRef(),
+                tx.getBookingId(),
+                tx.getBookingCode(),
+                tx.getAmount(),
+                booking != null ? booking.getTotalAmount() : null,
+                booking != null ? booking.getDepositAmount() : null,
+                booking != null ? booking.getPaidAmount() : null,
+                booking != null ? booking.getStatus() : null,
+                booking != null ? booking.getPaymentStatus() : null,
+                tx.getContent(),
+                tx.getStatus(),
+                isOverpaid,
+                tx.getReceivedAt(),
+                booking != null ? booking.getCustomerName() : null,
+                booking != null ? booking.getCustomerPhone() : null,
+                booking != null ? booking.getCustomerEmail() : null,
+                field != null ? field.getName() : null,
+                subField != null ? subField.getName() : null,
+                booking != null ? booking.getBookingDate() : null,
+                booking != null ? ScheduleTimeUtils.formatTime(booking.getStartTime()) : null,
+                booking != null ? ScheduleTimeUtils.formatTime(booking.getEndTime()) : null
+        );
     }
 
     private AdminFieldResponse toFieldResponse(

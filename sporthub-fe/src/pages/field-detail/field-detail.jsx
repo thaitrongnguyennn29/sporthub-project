@@ -3,11 +3,13 @@ import { useLocation, useNavigate, useParams, useSearchParams } from "react-rout
 import { AlertCircle, ArrowRight, Loader2 } from "lucide-react";
 import { extractFieldId } from "../../utils/text-utils";
 import {
+  MAX_ADVANCE_BOOKING_DAYS,
+  MAX_BOOKING_DATE,
   TODAY_DATE,
   formatSlotTimeRange,
   formatWeekdayAndDate,
   formatScheduleDurationLabel,
-} from "../../utils/date-utils";
+} from "../../utils/datetime-utils";
 import { formatCurrencyVnd } from "../../utils/format-utils";
 import { useFieldDetail } from "../../hooks/use-field-detail";
 import FieldDetailHeader from "./components/field-detail-header";
@@ -29,10 +31,12 @@ function FieldDetailContent({ id }) {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
 
-    // Đọc thẳng ngày & tab loại sân từ URL
+  // Đọc thẳng ngày & tab loại sân từ URL
   const dateParam = searchParams.get("date");
   const selectedDate =
-    dateParam && dateParam >= TODAY_DATE ? dateParam : TODAY_DATE;
+    dateParam && dateParam >= TODAY_DATE && dateParam <= MAX_BOOKING_DATE
+      ? dateParam
+      : TODAY_DATE;
   const activeType = searchParams.get("type") || "";
 
   const [selectedBooking, setSelectedBooking] = useState(null); // Chỉ giữ state tạm cho ô 90 phút đang chọn
@@ -111,7 +115,7 @@ function FieldDetailContent({ id }) {
       <div className="flex min-h-[70vh] flex-col items-center justify-center gap-3 bg-pale-green pt-24 pb-16 px-4 text-ink">
         <Loader2 className="size-8 animate-spin text-emerald" />
         <p className="font-body text-sm font-medium text-ink-muted">
-          Đang tải thông tin cụm sân...
+          Đang tải thông tin sân...
         </p>
       </div>
     );
@@ -125,10 +129,10 @@ function FieldDetailContent({ id }) {
             <AlertCircle size={26} />
           </span>
           <h1 className="mt-4 font-heading text-2xl font-bold uppercase text-forest">
-            Không tìm thấy cụm sân
+            Không tìm thấy sân
           </h1>
           <p className="mt-2 font-body text-sm text-ink-muted">
-            {fieldError || "Cụm sân bạn truy cập không tồn tại hoặc đã ngừng hoạt động."}
+            {fieldError || "Sân bạn truy cập không tồn tại hoặc đã ngừng hoạt động."}
           </p>
           <Button to="/fields" className="mt-6">
             Quay lại danh sách sân
@@ -162,6 +166,8 @@ function FieldDetailContent({ id }) {
           selectedDate={selectedDate}
           onSelectDate={handleSelectDate}
           durationLabel={durationLabel}
+          maxDays={MAX_ADVANCE_BOOKING_DAYS + 1}
+          contactPhone={field.phone}
         />
 
         <FieldScheduleTabs
@@ -172,6 +178,7 @@ function FieldDetailContent({ id }) {
           errorMessage={scheduleError}
           onRetry={reloadSchedule}
           onChangeType={handleChangeType}
+          onSelectDate={handleSelectDate}
           onSelectSlot={handleSelectSlot}
         />
       </section>

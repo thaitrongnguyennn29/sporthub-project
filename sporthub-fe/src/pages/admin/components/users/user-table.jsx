@@ -2,7 +2,7 @@ import { CheckCircle2, Lock, Mail, Phone, Shield, Unlock, Users, XCircle } from 
 import Badge from "../../../../components/ui/badge";
 import Button from "../../../../components/ui/button";
 import DashboardTable from "../../../../components/ui/dashboard-table";
-import { formatDateTimeVi } from "../../../../utils/date-utils";
+import { formatDateTimeVi } from "../../../../utils/datetime-utils";
 import { getInitials } from "../../../../utils/text-utils";
 
 // ===== 1. BẢNG ÁNH XẠ NHÃN & MÀU VAI TRÒ / TRẠNG THÁI =====
@@ -24,7 +24,7 @@ const USER_COLUMNS = [
   { label: "Vai trò", className: "px-4 py-3.5 text-center" },
   { label: "Trạng thái", className: "px-4 py-3.5 text-center" },
   { label: "Ngày đăng ký", className: "px-4 py-3.5" },
-  { label: "Thao tác", className: "w-px pl-4 pr-5 py-3.5 text-center whitespace-nowrap" },
+  { label: "Thao tác", className: "w-px pl-4 pr-3.5 py-3.5 text-right whitespace-nowrap" },
 ];
 
 // ===== 2. BẢNG DANH SÁCH TÀI KHOẢN =====
@@ -110,14 +110,14 @@ export default function UserTable({ users, currentUserId, onSelectAction }) {
             </td>
 
             {/* Cột 6: Hành động */}
-            <td className="w-px pl-4 pr-5 py-3.5 text-center whitespace-nowrap">
+            <td className="w-px pl-4 pr-3.5 py-3.5 text-right whitespace-nowrap">
               {isProtected ? (
-                <span className="inline-flex items-center justify-center gap-1 text-xs font-medium text-ink-muted/80">
+                <span className="inline-flex items-center justify-end gap-1 text-xs font-medium text-ink-muted/80">
                   <Shield className="size-3.5" aria-hidden="true" />
                   <span>Được bảo vệ</span>
                 </span>
               ) : (
-                <div className="inline-flex items-center justify-center gap-2">
+                <div className="flex items-center justify-end gap-1.5">
                   {item.status === "PENDING_APPROVAL" ? (
                     <>
                       <Button

@@ -14,7 +14,7 @@ const BOOKING_STEPS = [
     stepNumber: "02",
     title: "So sánh & chọn sân",
     description:
-      "Xem danh sách các sân phù hợp, đối chiếu vị trí, giá thuê, tiện ích và bấm chọn để xem lịch chi tiết.",
+      "Xem danh sách các sân phù hợp, đối chiếu vị trí, loại sân, giá thuê, tiện ích và bấm chọn để xem lịch trống.",
     Icon: SlidersHorizontal,
   },
   {
@@ -26,9 +26,9 @@ const BOOKING_STEPS = [
   },
   {
     stepNumber: "04",
-    title: "Giữ chỗ & xác nhận",
+    title: "Giữ sân & xác nhận",
     description:
-      "Hệ thống tạm giữ chỗ tránh trùng lịch, bạn kiểm tra lại chi phí và gửi yêu cầu đặt sân thành công.",
+      "Hệ thống tạm giữ sân cho bạn, chọn trả sau hoặc chuyển khoản VietQR và nhận xác nhận ngay.",
     Icon: ShieldCheck,
   },
 ];
@@ -39,7 +39,7 @@ export default function BookingStepsSection() {
 
   return (
     <section
-      id="huong-dan"
+      id="guide"
       aria-labelledby="tieu-de-huong-dan"
       className="border-t border-light-green bg-mint py-16 sm:py-20"
     >

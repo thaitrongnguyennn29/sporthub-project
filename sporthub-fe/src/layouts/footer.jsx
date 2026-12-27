@@ -1,22 +1,23 @@
-import { Link } from "react-router-dom";
+import { ArrowRight } from "lucide-react";
+import { Link, useLocation } from "react-router-dom";
 import Button from "../components/ui/button";
 import footerLogo from "../assets/footer.svg";
 
-// ===== 1. DỮ LIỆU CÁC CỘT LIÊN KẾT =====
+// ===== 1. DỮ LIỆU CÁC CỘT CHÂN TRANG =====
 const CURRENT_YEAR = new Date().getFullYear();
 
 const NAV_LINKS = [
-  { label: "Trang chủ", to: "/home#trang-chu" },
-  { label: "Hướng dẫn", to: "/home#huong-dan" },
-  { label: "Đánh giá", to: "/home#danh-gia" },
-  { label: "Liên hệ", to: "/home#lien-he" },
+  { to: "/home", label: "Trang chủ" },
+  { to: "/home#guide", label: "Hướng dẫn" },
+  { to: "/home#about", label: "Về SportHUB" },
+  { to: "/home#contact", label: "Liên hệ" },
 ];
 
-const FEATURE_LINKS = [
-  { label: "Tìm sân gần bạn", href: "#" },
-  { label: "Đặt sân theo khung giờ", href: "#" },
-  { label: "Quản lý sân", href: "#" },
-  { label: "Thống kê doanh thu", href: "#" },
+const FEATURE_ITEMS = [
+  "Tìm sân & lịch trống",
+  "Đặt sân theo ca",
+  "Thanh toán VietQR",
+  "Quản lý lịch & doanh thu",
 ];
 
 const SOCIAL_LINKS = [
@@ -26,7 +27,7 @@ const SOCIAL_LINKS = [
 ];
 
 // ===== 2. COMPONENT CỘT LIÊN KẾT =====
-function FooterLinkColumn({ title, items, isExternal = false }) {
+function FooterLinkColumn({ title, items, isExternal = false, onNavClick }) {
   return (
     <div className="flex flex-col gap-6">
       <div className="font-heading text-base font-semibold tracking-wide text-light-green">
@@ -38,6 +39,7 @@ function FooterLinkColumn({ title, items, isExternal = false }) {
             <Link
               key={item.label}
               to={item.to}
+              onClick={() => onNavClick?.(item.to)}
               className="w-fit font-body text-[15px] leading-6 text-white hover:text-champagne transition-colors duration-300"
             >
               {item.label}
@@ -61,56 +63,67 @@ function FooterLinkColumn({ title, items, isExternal = false }) {
 
 // ===== 3. COMPONENT CHÂN TRANG =====
 export default function Footer() {
-  const handleNewsletterSubmit = (e) => {
-    e.preventDefault();
+  const location = useLocation();
+
+  const handleNavClick = (targetPath) => {
+    if (targetPath === "/home" && location.pathname === "/home" && !location.hash) {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
   };
 
   return (
     <footer className="w-full overflow-hidden bg-dark-emerald border-t border-white/10">
-      {/* 3.1. Khối trên: Các cột menu & Đăng ký nhận tin */}
+      {/* 3.1. Khối trên: Các cột thông tin & Lối tắt tìm sân */}
       <div className="max-w-7xl mx-auto px-6 pt-12 pb-12 sm:pt-24 sm:pb-16">
         <div className="flex flex-col xl:flex-row justify-between gap-10 sm:gap-16">
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-8 sm:gap-12 md:gap-20">
-            <FooterLinkColumn title="Điều hướng" items={NAV_LINKS} />
-            <FooterLinkColumn title="Tính năng" items={FEATURE_LINKS} />
+            <FooterLinkColumn
+              title="Điều hướng"
+              items={NAV_LINKS}
+              onNavClick={handleNavClick}
+            />
+
+            {/* Cột Tính năng hiển thị tĩnh, không điều hướng */}
+            <div className="flex flex-col gap-6">
+              <div className="font-heading text-base font-semibold tracking-wide text-light-green">
+                Tính năng
+              </div>
+              <div className="flex flex-col gap-3">
+                {FEATURE_ITEMS.map((label) => (
+                  <span
+                    key={label}
+                    className="font-body text-[15px] leading-6 text-white/85 sm:whitespace-nowrap"
+                  >
+                    {label}
+                  </span>
+                ))}
+              </div>
+            </div>
+
             <FooterLinkColumn title="Mạng xã hội" items={SOCIAL_LINKS} isExternal />
           </div>
 
-          <div className="w-full xl:max-w-md flex flex-col gap-6">
+          <div className="w-full xl:max-w-lg flex flex-col gap-5">
             <div className="flex flex-col gap-3">
-              <h3 className="font-heading text-3xl md:text-4xl font-semibold uppercase tracking-wide text-white leading-tight">
-                Không bỏ lỡ{" "}
-                <span className="text-champagne">sân trống</span> nào
+              <h3 className="font-heading text-2xl sm:text-3xl font-semibold uppercase tracking-wide text-white leading-tight sm:whitespace-nowrap">
+                Sẵn sàng cho{" "}
+                <span className="text-champagne">trận đấu</span> tiếp theo
               </h3>
               <p className="font-body text-sm text-light-green leading-relaxed">
-                Nhận thông báo về sân mới, khung giờ trống và ưu đãi đặt sân mỗi
-                tuần.
+                Tra cứu lịch trống thực tế theo từng sân con và giữ chỗ ngay trong
+                vài thao tác tại TP.HCM.
               </p>
             </div>
 
-            <form
-              onSubmit={handleNewsletterSubmit}
-              className="flex items-center gap-2 p-1 rounded-xl bg-white/5 border border-white/10 focus-within:border-champagne/60 transition-colors duration-300"
-            >
-              <input
-                type="email"
-                id="newsletter-email"
-                name="email"
-                aria-label="Email nhận tin từ SPORTHUB"
-                autoComplete="email"
-                required
-                placeholder="Nhập email của bạn"
-                className="flex-1 min-w-0 h-10 sm:h-9 bg-transparent px-3 font-body text-base sm:text-sm text-white placeholder:text-light-green/60 outline-none"
-              />
-              <Button
-                variant="gold"
-                size="xs"
-                type="submit"
-                className="h-10 px-4 sm:h-8"
-              >
-                Đăng ký
+            <div>
+              <Button variant="gold" size="sm" to="/fields" className="gap-2">
+                <span>Tìm sân ngay</span>
+                <ArrowRight
+                  aria-hidden="true"
+                  className="size-4 transition-transform duration-200 group-hover:translate-x-0.5"
+                />
               </Button>
-            </form>
+            </div>
           </div>
         </div>
       </div>
@@ -128,20 +141,9 @@ export default function Footer() {
       {/* 3.3. Dòng bản quyền */}
       <div className="max-w-7xl mx-auto px-6 pt-8 pb-6 flex flex-col sm:flex-row justify-between items-center gap-3 font-body text-xs text-light-green">
         <p>© {CURRENT_YEAR} SPORTHUB.</p>
-        <div className="flex items-center gap-6">
-          <a
-            href="#"
-            className="hover:text-champagne transition-colors duration-300"
-          >
-            Chính sách bảo mật
-          </a>
-          <a
-            href="#"
-            className="hover:text-champagne transition-colors duration-300"
-          >
-            Điều khoản sử dụng
-          </a>
-        </div>
+        <p className="text-light-green/80 text-center sm:text-right">
+          Nền tảng tìm kiếm & đặt sân bóng đá mini tại TP.HCM
+        </p>
       </div>
 
       {/* 3.4. Chữ chìm khổng lồ */}

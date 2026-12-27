@@ -1,9 +1,11 @@
 import { Calendar } from "lucide-react";
 import {
+  MAX_ADVANCE_BOOKING_DAYS,
+  MAX_BOOKING_DATE,
   TODAY_DATE,
   formatWeekdayAndDate,
   getDayOfWeek,
-} from "../../utils/date-utils";
+} from "../../utils/datetime-utils";
 import CalendarPicker from "../ui/calendar-picker";
 
 function getRelativeDateBadge(dateString) {
@@ -62,10 +64,15 @@ export default function DateInput({ value, onChange, isOpen, onToggle }) {
         </span>
       </button>
 
-      {/* Bảng lịch tháng dùng chung xổ xuống rộng bằng khít ô input */}
+      {/* Bảng lịch tháng dùng chung */}
       {isOpen && (
         <div className="absolute left-0 right-0 top-[calc(100%+8px)] z-50 w-full min-w-[260px] rounded-xl border border-light-green bg-white p-3.5 shadow-2xl font-body">
-          <CalendarPicker value={value} onChange={onChange} />
+          <CalendarPicker
+            value={value}
+            onChange={onChange}
+            maxDate={MAX_BOOKING_DATE}
+            maxDateNote={`Đặt online tối đa ${MAX_ADVANCE_BOOKING_DAYS} ngày tới`}
+          />
         </div>
       )}
     </div>

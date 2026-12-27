@@ -106,7 +106,7 @@ export async function apiClient(endpoint, options = {}) {
   }
 
   const response = await fetch(url, config);
-  return parseResponse(response, Boolean(requestHeaders["Authorization"]));
+  return parseResponse(response, !skipAuth);
 }
 
 // ===== CÁC HÀM TIỆN ÍCH METHOD RÚT GỌN =====

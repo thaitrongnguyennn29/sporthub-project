@@ -13,7 +13,7 @@ import DashboardPageHeader from "../../../components/ui/dashboard-page-header";
 import KpiCard from "../../../components/ui/kpi-card";
 import { useOwnerField } from "../../../hooks/use-owner-field";
 import { getOwnerOverview } from "../../../services/owner-api";
-import { formatClockTimeVi } from "../../../utils/date-utils";
+import { TODAY_DATE, formatClockTimeVi } from "../../../utils/datetime-utils";
 import { formatCurrencyVnd, formatNumberVi } from "../../../utils/format-utils";
 import OverviewRevenueHero from "./components/overview-revenue-hero";
 import RevenueChartCard from "./components/revenue-chart-card";
@@ -192,6 +192,7 @@ export default function OwnerOverviewPage() {
                   subtitle={`Còn thu hôm nay: ${formatCurrencyVnd(overview.todayPendingCollectAmount)}`}
                   icon={Wallet}
                   accentClass="border-emerald-200 bg-emerald-50 text-emerald-700"
+                  to={`/owner/schedule?view=bookings&date=${TODAY_DATE}`}
                 />
 
                 <KpiCard
@@ -200,7 +201,7 @@ export default function OwnerOverviewPage() {
                   subtitle={`Tổng mọi ngày: ${overview.unpaidBookingsCountAll} đơn cần thu`}
                   icon={Banknote}
                   accentClass="border-amber-200 bg-amber-50 text-amber-700"
-                  to="/owner/schedule"
+                  to={`/owner/schedule?view=bookings&status=NEED_PAYMENT&date=${TODAY_DATE}`}
                 />
 
                 <KpiCard
@@ -209,6 +210,7 @@ export default function OwnerOverviewPage() {
                   subtitle={`Giá trị: ${formatCurrencyVnd(overview.monthTotalBookingValue)}`}
                   icon={TrendingUp}
                   accentClass="border-sky-200 bg-sky-50 text-sky-700"
+                  to="/owner/schedule?view=bookings&status=CONFIRMED"
                 />
               </div>
             </section>

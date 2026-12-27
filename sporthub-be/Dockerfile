@@ -22,7 +22,7 @@ COPY --from=build /workspace/target/sporthub-backend-*.jar app.jar
 RUN chown sporthub:sporthub app.jar
 USER sporthub
 
-# Kích hoạt cấu hình Production và giới hạn RAM vừa khít gói Render Starter (512MB)
+# Kích hoạt cấu hình Production và giới hạn RAM vừa với gói Render Starter (512MB)
 ENV SPRING_PROFILES_ACTIVE=prod
 ENV JAVA_TOOL_OPTIONS="-Xms128m -Xmx256m -XX:MaxMetaspaceSize=128m"
 

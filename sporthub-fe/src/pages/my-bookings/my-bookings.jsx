@@ -2,8 +2,10 @@ import { useEffect, useState } from "react";
 import { AlertCircle, CalendarX2, Loader2, RotateCcw } from "lucide-react";
 import Breadcrumb from "../../components/ui/breadcrumb";
 import Button from "../../components/ui/button";
+import ConfirmModal from "../../components/ui/confirm-modal";
 import RequireAuthGate from "../../components/auth/require-auth-gate";
-import { getMyBookings } from "../../services/booking-api";
+import { cancelBooking, getMyBookings } from "../../services/booking-api";
+import { formatWeekdayAndDate } from "../../utils/datetime-utils";
 import BookingHistoryCard from "./components/booking-history-card";
 
 const STATUS_TABS = [
@@ -37,6 +39,10 @@ function MyBookingsContent() {
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState("");
   const [reloadKey, setReloadKey] = useState(0);
+  const [cancelTarget, setCancelTarget] = useState(null);
+  const [isCancelModalOpen, setIsCancelModalOpen] = useState(false);
+  const [isCancelling, setIsCancelling] = useState(false);
+  const [cancelError, setCancelError] = useState("");
 
   useEffect(() => {
     let isCancelled = false;
@@ -71,7 +77,50 @@ function MyBookingsContent() {
     setReloadKey((prev) => prev + 1);
   };
 
+  const handleOpenCancelModal = (booking) => {
+    setCancelTarget(booking);
+    setCancelError("");
+    setIsCancelModalOpen(true);
+  };
+
+  const handleCloseCancelModal = () => {
+    if (isCancelling) return;
+    setIsCancelModalOpen(false);
+  };
+
+  const handleAfterCloseCancelModal = () => {
+    setCancelTarget(null);
+    setCancelError("");
+  };
+
+  const handleConfirmCancel = async () => {
+    if (!cancelTarget || isCancelling) return;
+    setIsCancelling(true);
+    setCancelError("");
+    try {
+      const updated = await cancelBooking(cancelTarget.bookingCode);
+      setBookings((prev) =>
+        prev.map((item) =>
+          item.bookingCode === cancelTarget.bookingCode
+            ? { ...item, status: updated.status || "CANCELLED", expiresAt: null }
+            : item
+        )
+      );
+      setIsCancelModalOpen(false);
+    } catch (err) {
+      setCancelError(err.message || "Không thể hủy đơn đặt sân này.");
+    } finally {
+      setIsCancelling(false);
+    }
+  };
+
   const filteredBookings = bookings.filter((item) => matchesTab(item, activeTab));
+  const tabCounts = { ALL: bookings.length, PENDING: 0, CONFIRMED: 0, CLOSED: 0 };
+  for (const item of bookings) {
+    if (item.status === "PENDING") tabCounts.PENDING += 1;
+    else if (item.status === "CONFIRMED") tabCounts.CONFIRMED += 1;
+    else if (item.status === "CANCELLED" || item.status === "EXPIRED") tabCounts.CLOSED += 1;
+  }
 
   return (
     <div className="min-h-screen bg-pale-green pb-16">
@@ -110,7 +159,7 @@ function MyBookingsContent() {
           className="mb-5 flex items-center gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           {STATUS_TABS.map((tab) => {
-            const count = bookings.filter((item) => matchesTab(item, tab.key)).length;
+            const count = tabCounts[tab.key] || 0;
             const isActive = activeTab === tab.key;
             return (
               <button
@@ -175,7 +224,7 @@ function MyBookingsContent() {
             </h2>
             <p className="mt-1 font-body text-sm text-ink-muted">
               {activeTab === "ALL"
-                ? "Hãy chọn cụm sân yêu thích và đặt lịch thi đấu ngay hôm nay."
+                ? "Hãy chọn sân yêu thích và đặt lịch thi đấu ngay hôm nay."
                 : "Thử chuyển sang tab khác để xem các đơn đặt sân của bạn."}
             </p>
             {activeTab === "ALL" && (
@@ -189,11 +238,33 @@ function MyBookingsContent() {
         {!isLoading && !errorMessage && filteredBookings.length > 0 && (
           <div className="space-y-4">
             {filteredBookings.map((booking) => (
-              <BookingHistoryCard key={booking.bookingCode} booking={booking} />
+              <BookingHistoryCard
+                key={booking.bookingCode}
+                booking={booking}
+                onRequestCancel={handleOpenCancelModal}
+              />
             ))}
           </div>
         )}
       </section>
+
+      <ConfirmModal
+        isOpen={isCancelModalOpen}
+        title="Xác nhận hủy đơn đặt sân"
+        description={
+          cancelTarget
+            ? `Bạn chắc chắn muốn hủy đơn ${cancelTarget.bookingCode} tại ${cancelTarget.fieldName} (${cancelTarget.subFieldName}, ${formatWeekdayAndDate(cancelTarget.bookingDate)} lúc ${cancelTarget.startTime}–${cancelTarget.endTime})? Khung giờ sẽ được mở lại ngay.`
+            : ""
+        }
+        tone="danger"
+        confirmLabel="Xác nhận hủy đơn"
+        cancelLabel="Giữ lại đơn"
+        isSubmitting={isCancelling}
+        error={cancelError}
+        onClose={handleCloseCancelModal}
+        onAfterClose={handleAfterCloseCancelModal}
+        onConfirm={handleConfirmCancel}
+      />
     </div>
   );
 }

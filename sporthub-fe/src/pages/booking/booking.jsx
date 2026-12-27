@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import { CalendarX2 } from "lucide-react";
 import { buildFieldPath } from "../../utils/text-utils";
-import { TODAY_DATE } from "../../utils/date-utils";
+import { TODAY_DATE } from "../../utils/datetime-utils";
 import Button from "../../components/ui/button";
 import { useAuth } from "../../hooks/use-auth";
 import BookingStepper from "./components/booking-stepper";
@@ -78,7 +78,7 @@ export default function BookingPage() {
             Chưa có khung giờ đặt sân
           </h1>
           <p className="mt-2 font-body text-sm text-ink-muted">
-            Vui lòng chọn cụm sân và khung giờ thi đấu trước khi tiến hành nhập thông tin đặt sân.
+            Vui lòng chọn sân và khung giờ thi đấu trước khi tiến hành nhập thông tin đặt sân.
           </p>
           <Button to="/fields" className="mt-6">
             Tìm sân bóng ngay

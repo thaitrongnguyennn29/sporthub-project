@@ -25,11 +25,12 @@ export default function ScheduleGridShell({
   onChangeType,
   loadingMessage = "Đang tải lịch sân...",
   emptyTitle = "Chưa có lịch hoạt động cho ngày này",
-  emptyDescription = "Cụm sân hiện chưa mở khung giờ hoạt động hoặc đang bảo trì.",
+  emptyDescription = "Sân hiện chưa mở khung giờ hoạt động hoặc đang bảo trì.",
   emptyAction = null,
   legendItems = [],
   renderTabMeta,
   renderHeaderSummary,
+  renderEmptyBody = null,
   colHeaderLabel = "Chọn sân",
   slotColMinWidthClass = "min-w-[104px]",
   selectedSubFieldId = null,
@@ -76,6 +77,8 @@ export default function ScheduleGridShell({
     );
   }
 
+  const customEmptyBody = renderEmptyBody ? renderEmptyBody(activeGroup) : null;
+
   return (
     <div
       className={`overflow-hidden rounded-2xl border border-light-green bg-white shadow-[0_2px_8px_rgba(24,56,45,0.04)] ${
@@ -87,7 +90,7 @@ export default function ScheduleGridShell({
         <div
           role="tablist"
           aria-label="Chọn loại sân"
-          className="-mb-px flex gap-4 sm:gap-6 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="-mb-px flex gap-4 sm:gap-6 overflow-x-auto overscroll-x-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           {scheduleGroups.map((group) => {
             const isActive = group.type === activeGroup.type;
@@ -125,98 +128,113 @@ export default function ScheduleGridShell({
         )}
       </div>
 
-      {/* 2.2. Hàng chú thích trạng thái */}
-      {legendItems.length > 0 && (
-        <div className="grid shrink-0 grid-cols-2 gap-x-3 gap-y-2 border-b border-light-green/70 px-4 py-2.5 font-body text-xs font-semibold text-ink-muted sm:flex sm:flex-wrap sm:items-center sm:gap-x-5 sm:gap-y-1.5 sm:px-5">
-          {legendItems.map((item) => (
-            <span key={item.label} className="inline-flex min-w-0 items-center gap-1.5">
-              {item.symbol ? (
-                <span className="w-3.5 shrink-0 text-center font-bold text-slate-400">{item.symbol}</span>
-              ) : (
-                <span className={`h-3.5 w-3.5 shrink-0 rounded border ${item.swatchClass}`} />
-              )}
-              <span className="truncate sm:overflow-visible">{item.label}</span>
-            </span>
-          ))}
-        </div>
-      )}
-
-      {/* 2.3. Lưới Sân con × Khung giờ (sticky cột trái + sticky hàng giờ khi fillHeight) */}
-      <div
-        role="tabpanel"
-        className={`transition-opacity duration-150 ${
-          fillHeight
-            ? "min-h-0 flex-1 overflow-auto [&::-webkit-scrollbar]:h-2 [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-soft-green/70 hover:[&::-webkit-scrollbar-thumb]:bg-emerald/70"
-            : "overflow-x-auto"
-        } ${isLoading ? "opacity-60 pointer-events-none" : ""}`}
-      >
-        <table
-          className="w-full border-separate border-spacing-0"
-          onMouseLeave={() => setHoveredSlotId(null)}
+      {customEmptyBody ? (
+        <div
+          role="tabpanel"
+          className={`flex min-h-[340px] items-center justify-center px-4 py-10 sm:px-6 transition-opacity duration-150 ${
+            isLoading ? "opacity-60 pointer-events-none" : ""
+          }`}
         >
-          <thead>
-            <tr>
-              <th
-                className={`sticky left-0 ${
-                  fillHeight ? "top-0 z-30" : "z-10"
-                } w-28 min-w-[112px] border-r border-b border-light-green/70 bg-white px-4 py-3 text-center font-heading text-sm font-bold uppercase tracking-wider text-ink-muted`}
-              >
-                {colHeaderLabel}
-              </th>
+          {customEmptyBody}
+        </div>
+      ) : (
+        <>
+          {/* 2.2. Hàng chú thích trạng thái (tự co gọn 2 hàng trên Mobile, không rớt lẻ Qua giờ) */}
+          {legendItems.length > 0 && (
+            <div className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 border-b border-light-green/70 px-4 py-2.5 font-body text-xs font-semibold text-ink-muted sm:gap-x-5 sm:gap-y-1.5 sm:px-5">
+              {legendItems.map((item) => (
+                <span key={item.label} className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                  {item.symbol ? (
+                    <span className="w-3.5 shrink-0 text-center font-bold text-slate-400">
+                      {item.symbol}
+                    </span>
+                  ) : (
+                    <span className={`h-3.5 w-3.5 shrink-0 rounded border ${item.swatchClass}`} />
+                  )}
+                  <span>{item.label}</span>
+                </span>
+              ))}
+            </div>
+          )}
 
-              {activeGroup.slots.map((slot) => {
-                const isColSelected = selectedSlotId === slot.id;
-                const colTone = isColSelected
-                  ? "bg-pale-green text-emerald"
-                  : hoveredSlotId === slot.id
-                    ? "bg-page text-emerald"
-                    : "bg-white text-forest";
-
-                return (
+          {/* 2.3. Lưới Sân con × Khung giờ (khóa overscroll-x-none chống bung lệch cột sticky trên iOS) */}
+          <div
+            role="tabpanel"
+            className={`overscroll-x-none transition-opacity duration-150 ${
+              fillHeight
+                ? "overflow-x-auto overflow-y-visible touch-pan-x lg:min-h-0 lg:flex-1 lg:overflow-auto lg:touch-auto [&::-webkit-scrollbar]:h-2 [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-soft-green/70 hover:[&::-webkit-scrollbar-thumb]:bg-emerald/70"
+                : "overflow-x-auto touch-pan-x"
+            } ${isLoading ? "opacity-60 pointer-events-none" : ""}`}
+          >
+            <table
+              className="w-full border-separate border-spacing-0"
+              onMouseLeave={() => setHoveredSlotId(null)}
+            >
+              <thead>
+                <tr>
                   <th
-                    key={slot.id}
-                    className={`${
-                      fillHeight ? "sticky top-0 z-20" : ""
-                    } ${slotColMinWidthClass} whitespace-nowrap border-b border-light-green/70 px-1.5 py-3 text-center font-heading text-sm font-bold tracking-wide tabular-nums transition-colors duration-150 ${colTone}`}
+                    className={`sticky left-0 ${
+                      fillHeight ? "z-10 lg:top-0 lg:z-30" : "z-10"
+                    } w-22 min-w-[88px] sm:w-28 sm:min-w-[112px] border-r border-b border-light-green/70 bg-white px-2.5 py-3 sm:px-4 text-center font-heading text-xs sm:text-sm font-bold uppercase tracking-wider text-ink-muted`}
                   >
-                    {slot.startTime} – {slot.endTime}
+                    {colHeaderLabel}
                   </th>
-                );
-              })}
-            </tr>
-          </thead>
 
-          <tbody>
-            {activeGroup.subFields.map((subField) => {
-              const isRowSelected = selectedSubFieldId === subField.id;
-              const rowTone = isRowSelected
-                ? "bg-pale-green text-emerald"
-                : "bg-white text-forest group-hover/row:bg-page group-hover/row:text-emerald";
+                  {activeGroup.slots.map((slot) => {
+                    const isColSelected = selectedSlotId === slot.id;
+                    const colTone = isColSelected
+                      ? "bg-pale-green text-emerald"
+                      : hoveredSlotId === slot.id
+                        ? "bg-page text-emerald"
+                        : "bg-white text-forest";
 
-              return (
-                <tr key={subField.id} className="group/row">
-                  <td
-                    onMouseEnter={() => setHoveredSlotId(null)}
-                    className={`sticky left-0 z-10 whitespace-nowrap border-r border-b border-light-green/70 px-4 py-2 text-center font-heading text-base font-bold uppercase tracking-wide transition-colors duration-150 group-last/row:border-b-0 ${rowTone}`}
-                  >
-                    {renderSubFieldCell ? renderSubFieldCell(subField) : subField.name}
-                  </td>
-
-                  {activeGroup.slots.map((slot, slotIdx) => (
-                    <td
-                      key={slot.id}
-                      onMouseEnter={() => setHoveredSlotId(slot.id)}
-                      className="border-b border-light-green/50 p-1.5 group-last/row:border-b-0"
-                    >
-                      {renderCell(subField, slot, slotIdx, activeGroup)}
-                    </td>
-                  ))}
+                    return (
+                      <th
+                        key={slot.id}
+                        className={`${
+                          fillHeight ? "lg:sticky lg:top-0 lg:z-20" : ""
+                        } ${slotColMinWidthClass} whitespace-nowrap border-b border-light-green/70 px-1.5 py-3 text-center font-heading text-sm font-bold tracking-wide tabular-nums transition-colors duration-150 ${colTone}`}
+                      >
+                        {slot.startTime} – {slot.endTime}
+                      </th>
+                    );
+                  })}
                 </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
+              </thead>
+
+              <tbody>
+                {activeGroup.subFields.map((subField) => {
+                  const isRowSelected = selectedSubFieldId === subField.id;
+                  const rowTone = isRowSelected
+                    ? "bg-pale-green text-emerald"
+                    : "bg-white text-forest group-hover/row:bg-page group-hover/row:text-emerald";
+
+                  return (
+                    <tr key={subField.id} className="group/row">
+                      <td
+                        onMouseEnter={() => setHoveredSlotId(null)}
+                        className={`sticky left-0 z-10 whitespace-nowrap border-r border-b border-light-green/70 px-2.5 py-2 sm:px-4 text-center font-heading text-sm sm:text-base font-bold uppercase tracking-wide transition-colors duration-150 group-last/row:border-b-0 ${rowTone}`}
+                      >
+                        {renderSubFieldCell ? renderSubFieldCell(subField) : subField.name}
+                      </td>
+
+                      {activeGroup.slots.map((slot, slotIdx) => (
+                        <td
+                          key={slot.id}
+                          onMouseEnter={() => setHoveredSlotId(slot.id)}
+                          className="border-b border-light-green/50 p-1.5 group-last/row:border-b-0"
+                        >
+                          {renderCell(subField, slot, slotIdx, activeGroup)}
+                        </td>
+                      ))}
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
     </div>
   );
 }
