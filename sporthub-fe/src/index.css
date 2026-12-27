@@ -32,6 +32,10 @@
 
 /* ===== 2. BASE STYLES ===== */
 @layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
   body {
     font-family: var(--font-body);
     font-weight: 500;
@@ -50,7 +54,16 @@
   }
 }
 
-/* ===== 3. APPLICATION ROOT ===== */
+/* ===== 3. CHỐNG AUTO-ZOOM INPUT TRÊN THIẾT BỊ CẢM ỨNG (IOS SAFARI) ===== */
+@media (hover: none) and (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
+}
+
+/* ===== 4. APPLICATION ROOT ===== */
 #root {
   min-height: 100vh;
 }

@@ -162,8 +162,8 @@ export default function ScheduleGridShell({
             role="tabpanel"
             className={`overscroll-x-none transition-opacity duration-150 ${
               fillHeight
-                ? "overflow-x-auto overflow-y-visible touch-pan-x lg:min-h-0 lg:flex-1 lg:overflow-auto lg:touch-auto [&::-webkit-scrollbar]:h-2 [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-soft-green/70 hover:[&::-webkit-scrollbar-thumb]:bg-emerald/70"
-                : "overflow-x-auto touch-pan-x"
+                ? "overflow-x-auto overflow-y-visible lg:min-h-0 lg:flex-1 lg:overflow-auto [&::-webkit-scrollbar]:h-2 [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-soft-green/70 hover:[&::-webkit-scrollbar-thumb]:bg-emerald/70"
+                : "overflow-x-auto"
             } ${isLoading ? "opacity-60 pointer-events-none" : ""}`}
           >
             <table

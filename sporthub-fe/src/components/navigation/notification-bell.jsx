@@ -85,6 +85,7 @@ export default function NotificationBell({ placement = "bottom-right" }) {
     let isCancelled = false;
     const refreshUnreadCount = () => {
       if (document.visibilityState === "hidden") return;
+      if (containerRef.current?.offsetParent === null) return;
       getUnreadNotificationCount()
         .then((data) => {
           if (!isCancelled && typeof data?.unreadCount === "number") {

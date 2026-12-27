@@ -36,7 +36,7 @@ export default function DashboardTable({
       }`}
     >
       <div
-        className={`overflow-x-auto overflow-y-visible overscroll-x-none touch-pan-x lg:overflow-auto lg:touch-auto [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:mt-11 [&::-webkit-scrollbar-track]:mb-2 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-soft-green/70 hover:[&::-webkit-scrollbar-thumb]:bg-emerald/70 ${
+        className={`overflow-x-auto overflow-y-visible overscroll-x-none lg:overflow-auto [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:mt-11 [&::-webkit-scrollbar-track]:mb-2 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-soft-green/70 hover:[&::-webkit-scrollbar-thumb]:bg-emerald/70 ${
           fillHeight
             ? "lg:min-h-0 lg:flex-1"
             : "lg:max-h-[calc(100vh-220px)]"

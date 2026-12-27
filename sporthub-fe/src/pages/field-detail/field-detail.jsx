@@ -189,35 +189,65 @@ function FieldDetailContent({ id }) {
           aria-label="Tóm tắt khung giờ đã chọn"
           className="sticky bottom-0 z-30 border-t border-light-green bg-page/95 backdrop-blur-md shadow-[0_-8px_24px_rgba(14,36,31,0.12)]"
         >
-          <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-            <div className="min-w-0">
-              <div className="flex flex-col items-start gap-0.5 font-body text-xs font-semibold text-ink-muted sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-2">
-                <span className="inline-flex items-center gap-2 whitespace-nowrap">
-                  <strong className="text-forest">
+          <div className="mx-auto flex max-w-7xl flex-col gap-2.5 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-6 sm:py-2.5">
+            {/* 6.1. Mobile: 2 cột cân đối (Trái: Sân + Ngày/Giờ | Phải: Giá + Chính sách); Desktop: 2 dòng ngang gọn */}
+            <div className="flex items-start justify-between gap-3 sm:block sm:min-w-0">
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 font-body text-xs font-semibold text-ink-muted">
+                  <strong className="text-sm sm:text-xs text-forest">
                     {selectedBooking.subField.name} ({selectedBooking.subField.type})
                   </strong>
-                  <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-emerald/75" />
+                  <span
+                    className={`rounded-md px-1.5 py-0.5 text-[11px] font-semibold sm:hidden ${
+                      selectedBooking.slot.isPeakHour
+                        ? "bg-cream-deep text-gold-dark"
+                        : "bg-pale-green text-emerald"
+                    }`}
+                  >
+                    {selectedBooking.slot.isPeakHour ? "Giờ vàng" : "Giờ thường"}
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    className="hidden sm:inline-block size-1.5 shrink-0 rounded-full bg-emerald/75"
+                  />
+                  <span className="hidden sm:inline">{formatWeekdayAndDate(selectedDate)}</span>
+                  <span
+                    aria-hidden="true"
+                    className="hidden sm:inline-block size-1.5 shrink-0 rounded-full bg-emerald/75"
+                  />
+                  <strong className="hidden sm:inline text-emerald tabular-nums">
+                    {formatSlotTimeRange(selectedBooking.slot.startTime, selectedBooking.slot.endTime)}
+                  </strong>
+                </div>
+
+                {/* Dòng ngày & giờ gọn riêng cho Mobile */}
+                <div className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 font-body text-xs font-semibold text-ink-muted tabular-nums sm:hidden">
                   <span>{formatWeekdayAndDate(selectedDate)}</span>
-                </span>
-                <span
-                  aria-hidden="true"
-                  className="hidden sm:inline-block size-1.5 shrink-0 rounded-full bg-emerald/75"
-                />
-                <strong className="text-emerald">
-                  {formatSlotTimeRange(selectedBooking.slot.startTime, selectedBooking.slot.endTime)}
-                </strong>
+                  <span aria-hidden="true" className="size-1 shrink-0 rounded-full bg-emerald/75" />
+                  <strong className="text-emerald">
+                    {selectedBooking.slot.startTime} - {selectedBooking.slot.endTime}
+                  </strong>
+                </div>
               </div>
 
-              <div className="mt-1 flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5 sm:mt-0.5">
-                <span className="font-heading text-2xl font-bold leading-none text-forest">
+              {/* Giá tiền & chính sách: Cột phải trên Mobile | Dòng dưới trên Desktop */}
+              <div className="shrink-0 text-right sm:mt-0.5 sm:flex sm:flex-wrap sm:items-baseline sm:gap-x-2.5 sm:text-left">
+                <span className="block font-heading text-2xl font-bold leading-none text-forest tabular-nums sm:inline">
                   {formatCurrencyVnd(selectedBooking.price)}
                 </span>
-                <span className="inline-flex items-center gap-1.5 font-body text-xs font-semibold text-muted-emerald sm:gap-2">
+
+                <span className="mt-1 block font-body text-[11px] font-semibold text-muted-emerald tabular-nums sm:hidden">
+                  {selectedBooking.slot.isPeakHour || !selectedBooking.slot.allowPayLater
+                    ? `Cọc từ ${formatCurrencyVnd(depositEstimate)}`
+                    : "Trả sau 0đ / QR"}
+                </span>
+
+                <span className="hidden sm:inline-flex items-center gap-2 font-body text-xs font-semibold text-muted-emerald">
                   <span className="whitespace-nowrap">
                     {selectedBooking.slot.isPeakHour ? "Giờ vàng" : "Giờ thường"}
                   </span>
                   <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-emerald/75" />
-                  <span>
+                  <span className="tabular-nums">
                     {selectedBooking.slot.isPeakHour || !selectedBooking.slot.allowPayLater
                       ? `cọc tối thiểu ${formatCurrencyVnd(depositEstimate)} qua QR`
                       : "hỗ trợ trả sau 0đ hoặc QR"}
@@ -226,6 +256,7 @@ function FieldDetailContent({ id }) {
               </div>
             </div>
 
+            {/* 6.2. Hành động */}
             <div className="flex items-center gap-2.5 shrink-0">
               <Button variant="secondary" size="sm" onClick={() => setSelectedBooking(null)}>
                 Bỏ chọn

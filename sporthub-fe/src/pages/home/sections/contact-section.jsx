@@ -68,7 +68,7 @@ export default function ContactSection() {
     <section
       id="contact"
       aria-labelledby="tieu-de-ket-noi"
-      className="border-t border-light-green/70 bg-mint py-16 sm:py-24"
+      className="scroll-mt-14 lg:scroll-mt-20 border-t border-light-green/70 bg-mint py-16 sm:py-24"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <div className="overflow-hidden rounded-3xl border border-light-green bg-page shadow-[0_12px_32px_rgba(14,36,31,0.08)] lg:grid lg:grid-cols-12">

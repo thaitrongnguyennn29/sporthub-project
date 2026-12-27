@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
+import { useAnimatedPresence } from "../../hooks/use-animated-presence";
 
 // ===== VỎ MODAL DÙNG CHUNG (BACKDROP, ESCAPE, KHÓA CUỘN, TÙY CHỌN HEADER) =====
 export default function Modal({
@@ -15,52 +15,11 @@ export default function Modal({
   onAfterClose,
   children,
 }) {
-  const [isMounted, setIsMounted] = useState(isOpen);
-  const [isAnimating, setIsAnimating] = useState(false);
-  const onAfterCloseRef = useRef(onAfterClose);
-
-  useEffect(() => {
-    onAfterCloseRef.current = onAfterClose;
-  }, [onAfterClose]);
-
-  // Đồng bộ mount/unmount mượt theo chuẩn React 19 (không gọi setState đồng bộ trong useEffect)
-  if (isOpen && !isMounted) {
-    setIsMounted(true);
-  }
-  if (!isOpen && isAnimating) {
-    setIsAnimating(false);
-  }
-
-  useEffect(() => {
-    if (isOpen) {
-      const frameId = requestAnimationFrame(() => {
-        requestAnimationFrame(() => setIsAnimating(true));
-      });
-
-      const previousOverflow = document.body.style.overflow;
-      document.body.style.overflow = "hidden";
-
-      const handleKeyDown = (e) => {
-        if (e.key === "Escape" && !closeDisabled) onClose?.();
-      };
-      window.addEventListener("keydown", handleKeyDown);
-
-      return () => {
-        cancelAnimationFrame(frameId);
-        document.body.style.overflow = previousOverflow;
-        window.removeEventListener("keydown", handleKeyDown);
-      };
-    }
-
-    if (isMounted) {
-      // Chờ hiệu ứng mờ dần 250ms hoàn tất rồi mới tháo DOM và dọn state bên trong
-      const timer = setTimeout(() => {
-        setIsMounted(false);
-        onAfterCloseRef.current?.();
-      }, 250);
-      return () => clearTimeout(timer);
-    }
-  }, [isOpen, isMounted, closeDisabled, onClose]);
+  const { isMounted, isAnimating } = useAnimatedPresence(isOpen, {
+    onClose,
+    closeDisabled,
+    onAfterClose,
+  });
 
   if (!isMounted) return null;
 
@@ -88,8 +47,8 @@ export default function Modal({
       <div
         className={`relative z-10 my-auto w-full overflow-hidden transition-all duration-300 ease-out ${maxWidth} ${panelClassName} ${
           isAnimating
-            ? "opacity-100 scale-100 translate-y-0"
-            : "opacity-0 scale-95 translate-y-3"
+            ? "opacity-100 translate-y-0 sm:scale-100"
+            : "opacity-0 translate-y-2 sm:scale-95 sm:translate-y-3"
         }`}
       >
         {title && (
