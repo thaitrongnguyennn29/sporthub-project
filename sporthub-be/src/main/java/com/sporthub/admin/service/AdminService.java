@@ -53,7 +53,7 @@ public class AdminService {
         long totalFields = fieldRepository.count();
         long confirmedBookings = bookingRepository.countByStatus("CONFIRMED");
         long totalQrRevenue = paymentTransactionRepository.sumConfirmedAmount();
-        long abnormalTransactions = paymentTransactionRepository.countByStatusNot("CONFIRMED");
+        long abnormalTransactions = paymentTransactionRepository.countAbnormalTransactions();
 
         return new AdminOverviewResponse(
                 pendingOwners,

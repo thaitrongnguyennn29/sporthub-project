@@ -1,5 +1,5 @@
 import { Calendar, Clock, Layers, MapPin, RotateCcw, Zap } from "lucide-react";
-import { formatSlotTimeRange, formatWeekdayAndDate } from "../../../../utils/date-utils";
+import { formatSlotTimeRange, formatWeekdayAndDate } from "../../../../utils/datetime-utils";
 import { formatCurrencyVnd } from "../../../../utils/format-utils";
 import FieldImage from "../../../../components/ui/field-image";
 

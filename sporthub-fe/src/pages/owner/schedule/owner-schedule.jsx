@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { CalendarDays, CheckCircle2, ClipboardList, RefreshCw, Trash2 } from "lucide-react";
 import Button from "../../../components/ui/button";
 import ConfirmModal from "../../../components/ui/confirm-modal";
@@ -10,7 +11,7 @@ import {
   createOwnerManualBooking,
   markOwnerBookingPaid,
 } from "../../../services/owner-api";
-import { formatWeekdayAndDate } from "../../../utils/date-utils";
+import { formatWeekdayAndDate } from "../../../utils/datetime-utils";
 import { formatCurrencyVnd } from "../../../utils/format-utils";
 import BookingsTablePanel from "./components/bookings-table-panel";
 import ScheduleGridPanel from "./components/schedule-grid-panel";
@@ -21,7 +22,19 @@ import ManualBookingModal from "./modals/manual-booking-modal";
 export default function OwnerSchedulePage() {
   const { selectedField, selectedFieldId } = useOwnerField();
 
-  const [activeView, setActiveView] = useState("grid");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const activeView = searchParams.get("view") === "bookings" ? "bookings" : "grid";
+
+  const handleChangeView = (nextView) => {
+    if (nextView === "bookings") {
+      const nextParams = new URLSearchParams(searchParams);
+      nextParams.set("view", "bookings");
+      setSearchParams(nextParams, { replace: true });
+    } else {
+      setSearchParams({}, { replace: true });
+    }
+  };
+  
   const [refreshTick, setRefreshTick] = useState(0);
   const [isRefreshing, setIsRefreshing] = useState(false);
 
@@ -108,7 +121,7 @@ export default function OwnerSchedulePage() {
                   type="button"
                   role="tab"
                   aria-selected={activeView === "grid"}
-                  onClick={() => setActiveView("grid")}
+                  onClick={() => handleChangeView("grid")}
                   className={`inline-flex h-9 sm:h-7 items-center gap-1.5 rounded-lg px-3 font-body text-xs font-semibold transition-all cursor-pointer ${
                     activeView === "grid"
                       ? "bg-forest text-white shadow-2xs"
@@ -122,7 +135,7 @@ export default function OwnerSchedulePage() {
                   type="button"
                   role="tab"
                   aria-selected={activeView === "bookings"}
-                  onClick={() => setActiveView("bookings")}
+                  onClick={() => handleChangeView("bookings")}
                   className={`inline-flex h-9 sm:h-7 items-center gap-1.5 rounded-lg px-3 font-body text-xs font-semibold transition-all cursor-pointer ${
                     activeView === "bookings"
                       ? "bg-forest text-white shadow-2xs"

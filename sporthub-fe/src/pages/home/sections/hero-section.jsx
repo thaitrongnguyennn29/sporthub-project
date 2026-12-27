@@ -22,7 +22,7 @@ export default function HeroSection() {
 
   return (
     <section
-      id="trang-chu"
+      id="home"
       className="relative z-20 pt-32 pb-20 md:pt-40 md:pb-28"
     >
       {/* ===== 1. KHỐI NỀN CHUYỂN SẮC NHẸ (forest -> emerald) ===== */}

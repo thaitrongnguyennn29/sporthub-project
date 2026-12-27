@@ -14,12 +14,12 @@ import KpiCard from "../../components/ui/kpi-card";
 import OverviewHealthSection from "./components/overview/overview-health-section";
 import OverviewRevenueHero from "./components/overview/overview-revenue-hero";
 import { getAdminOverview } from "../../services/admin-api";
-import { formatClockTimeVi } from "../../utils/date-utils";
+import { formatClockTimeVi } from "../../utils/datetime-utils";
 import { formatCurrencyVnd, formatNumberVi } from "../../utils/format-utils";
 
 const PAGE_TITLE = "Tổng quan hệ thống";
 const PAGE_DESCRIPTION =
-  "Theo dõi dòng tiền VietQR, tài khoản và hoạt động cụm sân trên toàn nền tảng.";
+  "Theo dõi dòng tiền VietQR, tài khoản và hoạt động sân bóng trên toàn nền tảng.";
 
 // ===== 1. KHUNG SKELETON CHỐNG NHẢY BỐ CỤC KHI ĐANG TẢI =====
 function OverviewSkeleton() {
@@ -211,14 +211,14 @@ export default function AdminOverviewPage() {
             />
 
             <KpiCard
-              title="Cụm sân đang mở"
+              title="Sân đang mở"
               value={`${overview.activeFieldsCount} / ${overview.totalFieldsCount}`}
               subtitle={
                 pendingFieldsCount > 0
-                  ? `Có ${pendingFieldsCount} cụm sân đang chờ duyệt`
+                  ? `Có ${pendingFieldsCount} sân đang chờ duyệt`
                   : hiddenFieldsCount > 0
-                    ? `${hiddenFieldsCount} cụm sân đang tạm ẩn công khai`
-                    : "100% cụm sân đang hiển thị công khai"
+                    ? `${hiddenFieldsCount} sân đang tạm ẩn công khai`
+                    : "100% sân đang hiển thị công khai"
               }
               icon={Building2}
               accentClass="border-sky-200 bg-sky-50 text-sky-700"

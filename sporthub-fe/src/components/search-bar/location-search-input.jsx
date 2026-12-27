@@ -46,7 +46,7 @@ export default function LocationSearchInput({
           onFocus={onOpen}
           onChange={(e) => onChangeText(e.target.value)}
           placeholder="Nhập tên sân, đường, phường..."
-          className="w-full h-11 rounded-xl border border-white bg-white pl-3.5 pr-9 font-body text-sm font-medium text-ink placeholder:font-medium placeholder:text-ink-muted outline-none transition-all hover:border-forest/40 focus:border-forest focus:ring-2 focus:ring-forest/15"
+          className="w-full h-11 rounded-xl border border-white bg-white pl-3.5 pr-9 font-body text-base sm:text-sm font-medium text-ink placeholder:font-medium placeholder:text-ink-muted outline-none transition-all hover:border-forest/40 focus:border-forest focus:ring-2 focus:ring-forest/15"
         />
         {displayKeyword && (
           <button

@@ -2,7 +2,7 @@ import { CalendarDays, CheckCircle2, Clock3, Phone, Trash2, User } from "lucide-
 import Badge from "../../../../components/ui/badge";
 import Button from "../../../../components/ui/button";
 import Modal from "../../../../components/ui/modal";
-import { formatWeekdayAndDate } from "../../../../utils/date-utils";
+import { formatWeekdayAndDate } from "../../../../utils/datetime-utils";
 import { formatCurrencyVnd } from "../../../../utils/format-utils";
 
 const STATUS_META = {

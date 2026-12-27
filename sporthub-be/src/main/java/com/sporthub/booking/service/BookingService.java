@@ -7,15 +7,18 @@ import com.sporthub.booking.entity.Booking;
 import com.sporthub.booking.repository.BookingRepository;
 import com.sporthub.common.util.ScheduleTimeUtils;
 import com.sporthub.field.entity.PricingRule;
+import com.sporthub.field.entity.Field;
 import com.sporthub.field.entity.SubField;
 import com.sporthub.field.repository.FieldRepository;
 import com.sporthub.field.repository.PricingRuleRepository;
 import com.sporthub.field.repository.SubFieldRepository;
+import com.sporthub.notification.service.NotificationService;
 import com.sporthub.booking.event.BookingConfirmedEvent;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.security.access.AccessDeniedException;
 
 import java.security.SecureRandom;
 import java.time.LocalDate;
@@ -31,6 +34,8 @@ public class BookingService {
     private static final String BOOKING_CODE_CHARS = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
     private static final int BOOKING_CODE_RANDOM_LENGTH = 8;
     private static final long HOLD_SECONDS = 180; // Thời gian giữ chỗ 3 phút
+    private static final int MAX_ADVANCE_BOOKING_DAYS = 7; // Chỉ cho đặt trực tuyến hôm nay + 7 ngày tới
+    private static final long MIN_CANCEL_HOURS_BEFORE_START = 3; // Hủy đơn trả sau trước giờ đá tối thiểu 3 giờ
     private static final SecureRandom RANDOM = new SecureRandom();
 
     private final BookingRepository bookingRepository;
@@ -39,6 +44,7 @@ public class BookingService {
     private final PricingRuleRepository pricingRuleRepository;
     private final SlotLockService slotLockService;
     private final ApplicationEventPublisher eventPublisher;
+    private final NotificationService notificationService;
 
     public BookingService(
             BookingRepository bookingRepository,
@@ -46,7 +52,8 @@ public class BookingService {
             SubFieldRepository subFieldRepository,
             PricingRuleRepository pricingRuleRepository,
             SlotLockService slotLockService,
-            ApplicationEventPublisher eventPublisher
+            ApplicationEventPublisher eventPublisher,
+            NotificationService notificationService
     ) {
         this.bookingRepository = bookingRepository;
         this.fieldRepository = fieldRepository;
@@ -54,6 +61,7 @@ public class BookingService {
         this.pricingRuleRepository = pricingRuleRepository;
         this.slotLockService = slotLockService;
         this.eventPublisher = eventPublisher;
+        this.notificationService = notificationService;
     }
 
     // ===== 1. TẠO ĐƠN, TẠM GIỮ CHỖ 3 PHÚT (BƯỚC 3 -> BƯỚC 4) =====
@@ -79,6 +87,14 @@ public class BookingService {
         ZonedDateTime nowVn = ScheduleTimeUtils.nowVn();
         if (ScheduleTimeUtils.isSlotPast(request.getBookingDate(), rule.getStartTime(), nowVn)) {
             throw new IllegalArgumentException("Khung giờ này đã qua, vui lòng chọn ca khác.");
+        }
+
+        LocalDate maxBookingDate = nowVn.toLocalDate().plusDays(MAX_ADVANCE_BOOKING_DAYS);
+        if (request.getBookingDate().isAfter(maxBookingDate)) {
+            throw new IllegalArgumentException(
+                    "Hệ thống chỉ hỗ trợ đặt trực tuyến trước tối đa " + MAX_ADVANCE_BOOKING_DAYS
+                            + " ngày. Vui lòng liên hệ trực tiếp chủ sân nếu cần đặt xa hơn."
+            );
         }
 
         OffsetDateTime now = nowVn.toOffsetDateTime();
@@ -196,7 +212,7 @@ public class BookingService {
         return toResponse(saved, allowPayLater, depositPercent);
     }
 
-    // ===== 3. HỦY GIỮ CHỖ Ở BƯỚC 4 (PENDING -> CANCELLED, NHẢ Ô TRỐNG NGAY) =====
+    // ===== 3. HỦY GIỮ CHỖ (PENDING) HOẶC HỦY ĐƠN TRẢ SAU TRƯỚC GIỜ ĐÁ >= 3 GIỜ =====
     @Transactional
     public BookingResponse cancelBooking(String bookingCode, Long userId) {
         Booking booking = findUserBooking(bookingCode, userId);
@@ -204,13 +220,50 @@ public class BookingService {
         if ("CANCELLED".equals(booking.getStatus()) || "EXPIRED".equals(booking.getStatus())) {
             return toResponse(booking, false, 30);
         }
-        if (!"PENDING".equals(booking.getStatus())) {
-            throw new IllegalStateException("Đơn đã xác nhận, không thể hủy.");
+
+        if ("PENDING".equals(booking.getStatus())) {
+            booking.setStatus("CANCELLED");
+            booking.setExpiresAt(null);
+            return toResponse(bookingRepository.save(booking), false, 30);
+        }
+
+        if (!"CONFIRMED".equals(booking.getStatus())) {
+            throw new IllegalStateException("Đơn đặt sân này không thể hủy.");
+        }
+
+        // Chặn hủy ẩn danh đơn thủ công do Chủ sân tự ghi nhận (userId = null, depositAmount = 0)
+        int deposit = booking.getDepositAmount() == null ? 0 : booking.getDepositAmount();
+        if (booking.getUserId() == null && deposit == 0) {
+            throw new IllegalStateException(
+                    "Đơn đặt trực tiếp tại sân không hỗ trợ hủy trực tuyến. Vui lòng liên hệ chủ sân."
+            );
+        }
+
+        int paid = booking.getPaidAmount() == null ? 0 : booking.getPaidAmount();
+        if (!"PAY_LATER".equals(booking.getPaymentMethod())
+                || !"UNPAID".equals(booking.getPaymentStatus())
+                || paid > 0) {
+            throw new IllegalStateException(
+                    "Đơn đã phát sinh cọc hoặc thanh toán trực tuyến không hỗ trợ hủy trực tuyến. Vui lòng liên hệ chủ sân."
+            );
+        }
+
+        ZonedDateTime nowVn = ScheduleTimeUtils.nowVn();
+        ZonedDateTime slotStartVn = ZonedDateTime.of(
+                booking.getBookingDate(), booking.getStartTime(), ScheduleTimeUtils.VN_ZONE
+        );
+        if (nowVn.plusHours(MIN_CANCEL_HOURS_BEFORE_START).isAfter(slotStartVn)) {
+            throw new IllegalStateException(
+                    "Chỉ hỗ trợ hủy đơn trước giờ đá tối thiểu " + MIN_CANCEL_HOURS_BEFORE_START
+                            + " giờ. Vui lòng liên hệ trực tiếp chủ sân."
+            );
         }
 
         booking.setStatus("CANCELLED");
         booking.setExpiresAt(null);
-        return toResponse(bookingRepository.save(booking), false, 30);
+        Booking saved = bookingRepository.save(booking);
+        notifyOwnerBookingCancelled(saved);
+        return toResponse(saved, false, 30);
     }
 
     // ===== 4. JOB NỀN CHẠY MỖI 3 PHÚT DỌN ĐƠN PENDING QUÁ 3 PHÚT =====
@@ -256,9 +309,30 @@ public class BookingService {
         Booking booking = bookingRepository.findByBookingCode(bookingCode)
                 .orElseThrow(() -> new NoSuchElementException("Không tìm thấy đơn đặt sân."));
         if (booking.getUserId() != null && !Objects.equals(booking.getUserId(), userId)) {
-            throw new SecurityException("Bạn không có quyền thao tác trên đơn đặt sân này.");
+            throw new AccessDeniedException("Bạn không có quyền thao tác trên đơn đặt sân này.");
         }
         return booking;
+    }
+
+    private void notifyOwnerBookingCancelled(Booking booking) {
+        SubField subField = subFieldRepository.findById(booking.getSubFieldId()).orElse(null);
+        if (subField == null) return;
+        Field field = fieldRepository.findById(subField.getFieldId()).orElse(null);
+        if (field == null) return;
+
+        String playDate = ScheduleTimeUtils.formatDate(booking.getBookingDate());
+        String timeRange = ScheduleTimeUtils.formatTime(booking.getStartTime())
+                + "–" + ScheduleTimeUtils.formatTime(booking.getEndTime());
+
+        notificationService.notifyUser(
+                field.getOwnerId(),
+                "BOOKING_CANCELLED",
+                "Khách hủy đơn " + booking.getBookingCode(),
+                booking.getCustomerName() + " đã hủy đơn " + subField.getName()
+                        + " (" + field.getName() + ") ngày " + playDate + " lúc " + timeRange
+                        + ". Khung giờ đã được mở lại.",
+                "/owner/schedule?view=bookings&status=CLOSED"
+        );
     }
 
     private PricingRule findRuleForBooking(Booking booking) {

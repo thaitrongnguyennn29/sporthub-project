@@ -1,15 +1,20 @@
-import { ArrowRight, Calendar, Clock, Layers, MapPin } from "lucide-react";
+import { ArrowRight, Calendar, Clock, Layers, MapPin, Phone, XCircle } from "lucide-react";
 import Badge from "../../../components/ui/badge";
 import Button from "../../../components/ui/button";
 import FieldImage from "../../../components/ui/field-image";
-import { getBookingStatusMeta, getPaymentStatusMeta } from "../../../utils/booking-status";
-import { formatDateTimeVi, formatWeekdayAndDate } from "../../../utils/date-utils";
+import {
+  getBookingStatusMeta,
+  getPaymentStatusMeta,
+  getPlayerCancelState,
+} from "../../../utils/booking-status";
+import { formatDateTimeVi, formatWeekdayAndDate } from "../../../utils/datetime-utils";
 import { formatCurrencyVnd } from "../../../utils/format-utils";
 
 // ===== THẺ HIỂN THỊ 1 ĐƠN TRONG LỊCH SỬ ĐẶT SÂN =====
-export default function BookingHistoryCard({ booking }) {
+export default function BookingHistoryCard({ booking, onRequestCancel }) {
   const statusMeta = getBookingStatusMeta(booking.status);
   const paymentMeta = getPaymentStatusMeta(booking.paymentStatus, booking.paymentMethod);
+  const cancelState = getPlayerCancelState(booking);
   const remainingAmount = Math.max(0, (booking.totalAmount || 0) - (booking.paidAmount || 0));
   const isPending = booking.status === "PENDING";
 
@@ -101,20 +106,22 @@ export default function BookingHistoryCard({ booking }) {
         </div>
 
         {/* 2.2. Cột phải: Đỉnh giá thẳng đỉnh tên sân, đáy nút thẳng đáy dòng ngày giờ */}
-        <div className="flex flex-row items-center justify-between gap-3 border-t border-light-green/70 pt-3 sm:min-w-[188px] sm:shrink-0 sm:flex-col sm:items-end sm:justify-between sm:border-t-0 sm:border-l sm:border-light-green/70 sm:pt-0.5 sm:pb-0.5 sm:pl-6 sm:text-right">
-          <div>
-            <p className="font-body text-xs text-ink-muted">Tổng tiền sân</p>
-            <p className="mt-0.5 font-heading text-2xl font-bold leading-none text-forest tabular-nums">
-              {formatCurrencyVnd(booking.totalAmount)}
-            </p>
+        <div className="flex flex-col gap-3 border-t border-light-green/70 pt-3 sm:min-w-[216px] sm:shrink-0 sm:items-end sm:justify-between sm:border-t-0 sm:border-l sm:border-light-green/70 sm:pt-0.5 sm:pb-0.5 sm:pl-6 sm:text-right">
+          <div className="w-full sm:w-auto">
+            <div className="flex items-baseline justify-between gap-2 sm:block">
+              <p className="font-body text-xs text-ink-muted">Tổng tiền sân</p>
+              <p className="font-heading text-2xl font-bold leading-none text-forest tabular-nums sm:mt-0.5">
+                {formatCurrencyVnd(booking.totalAmount)}
+              </p>
+            </div>
             {booking.status === "CONFIRMED" && booking.paidAmount > 0 && (
-              <p className="mt-1 flex flex-col gap-0.5 font-body text-xs text-ink-muted tabular-nums sm:flex-row sm:flex-wrap sm:items-center sm:justify-end sm:gap-1.5">
+              <p className="mt-1 flex flex-wrap items-center justify-end gap-x-1.5 gap-y-0.5 font-body text-xs text-ink-muted tabular-nums">
                 <span>Đã trả {formatCurrencyVnd(booking.paidAmount)}</span>
                 {remainingAmount > 0 && (
                   <>
                     <span
                       aria-hidden="true"
-                      className="hidden sm:inline-block size-1 shrink-0 rounded-full bg-emerald/50"
+                      className="inline-block size-1 shrink-0 rounded-full bg-emerald/50"
                     />
                     <span>Còn {formatCurrencyVnd(remainingAmount)}</span>
                   </>
@@ -123,15 +130,42 @@ export default function BookingHistoryCard({ booking }) {
             )}
           </div>
 
-          <Button
-            variant={isPending ? "gold" : "secondary"}
-            size="sm"
-            to={`/booking/${encodeURIComponent(booking.bookingCode)}`}
-            className="shrink-0"
-          >
-            <span>{isPending ? "Tiếp tục thanh toán" : "Xem chi tiết"}</span>
-            <ArrowRight className="size-4" />
-          </Button>
+          <div className="flex w-full items-center gap-2 sm:w-auto sm:justify-end">
+            {cancelState.mode === "CAN_CANCEL" && (
+              <Button
+                variant="dangerSoft"
+                size="sm"
+                onClick={() => onRequestCancel?.(booking)}
+                className="flex-1 whitespace-nowrap sm:flex-initial"
+              >
+                <XCircle className="size-4" />
+                <span>Hủy đơn</span>
+              </Button>
+            )}
+
+            {cancelState.mode === "CONTACT_OWNER" && booking.fieldPhone && (
+              <Button
+                variant="secondary"
+                size="sm"
+                href={`tel:${booking.fieldPhone.replace(/[^\d+]/g, "")}`}
+                title={cancelState.reason}
+                className="flex-1 whitespace-nowrap text-forest sm:flex-initial"
+              >
+                <Phone className="size-3.5 text-emerald" />
+                <span>Liên hệ sân</span>
+              </Button>
+            )}
+
+            <Button
+              variant={isPending ? "gold" : "secondary"}
+              size="sm"
+              to={`/booking/${encodeURIComponent(booking.bookingCode)}`}
+              className="flex-1 whitespace-nowrap sm:flex-initial"
+            >
+              <span>{isPending ? "Tiếp tục thanh toán" : "Xem chi tiết"}</span>
+              <ArrowRight className="size-4" />
+            </Button>
+          </div>
         </div>
       </div>
     </article>

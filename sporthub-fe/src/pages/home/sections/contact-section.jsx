@@ -66,7 +66,7 @@ export default function ContactSection() {
 
   return (
     <section
-      id="lien-he"
+      id="contact"
       aria-labelledby="tieu-de-ket-noi"
       className="border-t border-light-green/70 bg-mint py-16 sm:py-24"
     >

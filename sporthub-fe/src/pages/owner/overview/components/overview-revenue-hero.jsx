@@ -83,7 +83,7 @@ export default function OverviewRevenueHero({ overview, fieldName }) {
         {/* Cột phải: 2 thẻ báo việc cần chú ý */}
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:col-span-5 lg:grid-cols-1">
           <Link
-            to="/owner/schedule"
+            to="/owner/schedule?view=bookings&status=NEED_PAYMENT"
             className="group flex items-center justify-between gap-3 rounded-xl border border-white/15 bg-white/10 p-3 backdrop-blur-md transition-all hover:border-champagne/50 hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-champagne"
           >
             <div className="flex min-w-0 items-center gap-3">

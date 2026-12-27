@@ -3,7 +3,7 @@ import Badge from "../../../../components/ui/badge";
 import Button from "../../../../components/ui/button";
 import DashboardTable from "../../../../components/ui/dashboard-table";
 import ToggleSwitch from "../../../../components/ui/toggle-switch";
-import { getSlotDurationMinutes } from "../../../../utils/date-utils";
+import { getSlotDurationMinutes } from "../../../../utils/datetime-utils";
 import { formatCurrencyVnd } from "../../../../utils/format-utils";
 
 const PRICING_TABLE_COLUMNS = [

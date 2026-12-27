@@ -75,7 +75,7 @@ export default function AdminFieldsPage() {
       })
       .catch((err) => {
         if (isCancelled) return;
-        setError(err.message || "Không thể tải danh sách cụm sân.");
+        setError(err.message || "Không thể tải danh sách sân bóng.");
       })
       .finally(() => {
         if (!isCancelled) {
@@ -107,7 +107,7 @@ export default function AdminFieldsPage() {
       ]);
       setFields(Array.isArray(data) ? data : []);
     } catch (err) {
-      setError(err.message || "Không thể tải lại danh sách cụm sân.");
+      setError(err.message || "Không thể tải lại danh sách sân bóng.");
     } finally {
       setIsRefreshing(false);
     }
@@ -129,16 +129,16 @@ export default function AdminFieldsPage() {
       await updateAdminFieldStatus(field.id, nextStatus);
       setActionState(null);
 
-      let message = `Đã ẩn cụm sân ${field.name} khỏi trang công khai.`;
+      let message = `Đã ẩn sân ${field.name} khỏi trang công khai.`;
       if (nextStatus === "ACTIVE" && field.status === "PENDING_APPROVAL") {
-        message = `Đã duyệt mở hiển thị cụm sân ${field.name}.`;
+        message = `Đã duyệt mở hiển thị sân ${field.name}.`;
       } else if (nextStatus === "ACTIVE") {
-        message = `Đã mở hiển thị lại cụm sân ${field.name}.`;
+        message = `Đã mở hiển thị lại sân ${field.name}.`;
       }
       setToastMessage(message);
       setReloadTick((prev) => prev + 1);
     } catch (err) {
-      setActionError(err.message || "Không thể cập nhật trạng thái cụm sân.");
+      setActionError(err.message || "Không thể cập nhật trạng thái sân.");
     } finally {
       setIsSubmitting(false);
     }
@@ -150,13 +150,13 @@ export default function AdminFieldsPage() {
     <div>
       {/* ===== 3.5. THANH TIÊU ĐỀ TRANG ===== */}
       <DashboardPageHeader
-        title="Quản lý cụm sân"
-        description="Duyệt cụm sân mới, kiểm soát hiển thị công khai và tự động làm mới cache Redis."
+        title="Quản lý sân bóng"
+        description="Duyệt sân mới, kiểm soát hiển thị công khai và cập nhật ngay trên trang tìm kiếm."
         actions={
           <>
             {!isLoading && !error && (
               <Badge tone="forest" size="md" className="tabular-nums">
-                {fields.length} cụm sân
+                {fields.length} sân
               </Badge>
             )}
 
@@ -182,11 +182,11 @@ export default function AdminFieldsPage() {
           tabs={STATUS_TABS}
           activeTab={statusFilter}
           onTabChange={updateStatusFilter}
-          tabAriaLabel="Lọc theo trạng thái cụm sân"
+          tabAriaLabel="Lọc theo trạng thái sân"
           searchValue={searchInput}
           onSearchChange={setSearchInput}
           searchPlaceholder="Tìm tên sân, phường, chủ sân..."
-          searchAriaLabel="Tìm kiếm cụm sân"
+          searchAriaLabel="Tìm kiếm sân bóng"
           hasActiveFilter={hasActiveFilter}
           onReset={() => {
             setSearchInput("");
@@ -202,7 +202,7 @@ export default function AdminFieldsPage() {
               <AlertTriangle className="size-6" aria-hidden="true" />
             </div>
             <h2 className="mt-3 font-heading text-xl font-bold uppercase tracking-wide text-forest">
-              Không tải được danh sách cụm sân
+              Không tải được danh sách sân bóng
             </h2>
             <p className="mt-1 font-body text-sm text-ink-muted">{error}</p>
             <Button variant="primary" size="sm" onClick={handleManualRefresh} className="mt-4">

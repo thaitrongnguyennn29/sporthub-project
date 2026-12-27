@@ -109,6 +109,32 @@ export function addDaysToDateString(baseDate, offsetDays) {
   return formatDateString(date.getFullYear(), date.getMonth() + 1, date.getDate());
 }
 
+export const MAX_ADVANCE_BOOKING_DAYS = 7;
+export const MAX_BOOKING_DATE = addDaysToDateString(
+  TODAY_DATE,
+  MAX_ADVANCE_BOOKING_DAYS
+);
+export const MIN_CANCEL_HOURS_BEFORE_START = 3;
+
+function getSlotStartMs(bookingDate, startTime) {
+  if (!bookingDate || !startTime) return null;
+  const [year, month, day] = String(bookingDate).split("-").map(Number);
+  const [hour, minute] = String(startTime).split(":").map(Number);
+  if ([year, month, day, hour, minute].some(Number.isNaN)) return null;
+  return new Date(year, month - 1, day, hour, minute).getTime();
+}
+
+// Kiểm tra khung giờ còn chưa bắt đầu & mốc trước giờ đá tối thiểu minHours giờ
+export function isUpcomingSlot(bookingDate, startTime) {
+  const slotStartMs = getSlotStartMs(bookingDate, startTime);
+  return slotStartMs !== null && slotStartMs > Date.now();
+}
+
+export function isAtLeastHoursBeforeSlot(bookingDate, startTime, minHours) {
+  const slotStartMs = getSlotStartMs(bookingDate, startTime);
+  return slotStartMs !== null && slotStartMs - Date.now() >= minHours * 60 * 60 * 1000;
+}
+
 // Nhãn thứ ngắn gọn cho thanh chọn ngày nhanh ("Hôm nay", "Thứ 6", "Chủ nhật")
 export function getShortWeekdayLabel(dateString) {
   if (dateString === TODAY_DATE) return "Hôm nay";

@@ -9,7 +9,7 @@ import {
 import { useClickOutside } from "../../../hooks/use-click-outside";
 import Pagination from "../../../components/ui/pagination";
 import { buildFieldPath } from "../../../utils/text-utils";
-import { formatShortDate } from "../../../utils/date-utils";
+import { formatShortDate } from "../../../utils/datetime-utils";
 import FieldCard, { FieldCardSkeleton } from "../../../components/field-card";
 
 const FIELD_TYPE_LABELS = Object.fromEntries(
@@ -193,7 +193,7 @@ export default function SearchFieldList({
       {/* Trạng thái không có sân phù hợp */}
       {!isLoading && !error && sortedFields.length === 0 && (
         <div className="mt-6 rounded-2xl border border-light-green bg-white p-8 text-center font-body text-sm text-ink-muted">
-          Không tìm thấy cụm sân nào phù hợp với điều kiện hiện tại. Bạn thử xóa bớt bộ lọc hoặc tìm từ khóa khác nhé.
+          Không tìm thấy sân nào phù hợp với điều kiện hiện tại. Bạn thử xóa bớt bộ lọc hoặc tìm từ khóa khác nhé.
         </div>
       )}
 
@@ -206,9 +206,17 @@ export default function SearchFieldList({
                 key={field.id}
                 field={field}
                 onBooking={(selectedField) => {
-                  const query = activeFilters.playDate
-                    ? `?date=${encodeURIComponent(activeFilters.playDate)}`
-                    : "";
+                  const params = new URLSearchParams();
+                  if (activeFilters.playDate) {
+                    params.set("date", activeFilters.playDate);
+                  }
+                  const matchedType = activeFilters.fieldTypes?.find((type) =>
+                    selectedField.fieldTypes?.includes(type)
+                  );
+                  if (matchedType) {
+                    params.set("type", matchedType);
+                  }
+                  const query = params.toString() ? `?${params.toString()}` : "";
                   navigate(`${buildFieldPath(selectedField)}${query}`, {
                     state: { field: selectedField },
                   });

@@ -1,12 +1,17 @@
-import { Lock, Zap } from "lucide-react";
-import { formatShortPrice } from "../../../utils/format-utils";
-import { getUniqueSlotDurations } from "../../../utils/date-utils";
+import { ArrowRight, Clock, Lock, Zap } from "lucide-react";
+import Button from "../../../components/ui/button";
 import ScheduleGridShell from "../../../components/schedule/schedule-grid-shell";
+import {
+  TODAY_DATE,
+  addDaysToDateString,
+  getUniqueSlotDurations,
+} from "../../../utils/datetime-utils";
+import { formatShortPrice } from "../../../utils/format-utils";
 
 // ===== 1. CHÚ THÍCH TRẠNG THÁI & MÀU Ô LỊCH NGƯỜI CHƠI =====
 const SLOT_LEGEND_ITEMS = [
   { label: "Trống (trả sau 0đ)", swatchClass: "border-soft-green bg-white" },
-  { label: "Giờ vàng (cần cọc QR)", swatchClass: "border-champagne bg-cream" },
+  { label: "Cần cọc QR", swatchClass: "border-champagne bg-cream" },
   { label: "Đang chọn", swatchClass: "border-forest bg-emerald" },
   { label: "Đã đặt", swatchClass: "border-slate-200 bg-slate-100" },
   { label: "Qua giờ", symbol: "—" },
@@ -14,12 +19,12 @@ const SLOT_LEGEND_ITEMS = [
 
 const SLOT_TONE = {
   selected: "border-forest bg-emerald text-white shadow-sm ring-2 ring-emerald/20",
-  peak: "border-champagne bg-cream text-forest hover:border-gold hover:bg-cream-deep",
+  deposit: "border-champagne bg-cream text-forest hover:border-gold hover:bg-cream-deep",
   regular: "border-soft-green/75 bg-white text-forest hover:border-emerald hover:bg-pale-green/60",
 };
 
 // ===== 2. Ô ĐẶT SÂN PHÍA NGƯỜI CHƠI =====
-function SlotCell({ status, price, isPeakHour, isSelected, onSelect }) {
+function SlotCell({ status, price, isPeakHour, allowPayLater, isSelected, onSelect }) {
   if (status === "PAST") {
     return (
       <div
@@ -41,7 +46,8 @@ function SlotCell({ status, price, isPeakHour, isSelected, onSelect }) {
     );
   }
 
-  const tone = isSelected ? "selected" : isPeakHour ? "peak" : "regular";
+  const requiresDeposit = Boolean(isPeakHour) || allowPayLater === false;
+  const tone = isSelected ? "selected" : requiresDeposit ? "deposit" : "regular";
 
   return (
     <button
@@ -54,17 +60,19 @@ function SlotCell({ status, price, isPeakHour, isSelected, onSelect }) {
         {formatShortPrice(price)}
       </span>
 
-      {isPeakHour && (
+      {requiresDeposit && (
         <span
           className={`mt-1 inline-flex items-center gap-0.5 font-body text-xs font-semibold leading-none ${
             isSelected ? "text-champagne" : "text-gold-dark"
           }`}
         >
-          <Zap
-            size={9}
-            aria-hidden="true"
-            className={isSelected ? "fill-champagne text-champagne" : "fill-gold text-gold"}
-          />
+          {isPeakHour && (
+            <Zap
+              size={9}
+              aria-hidden="true"
+              className={isSelected ? "fill-champagne text-champagne" : "fill-gold text-gold"}
+            />
+          )}
           Cần cọc
         </span>
       )}
@@ -81,8 +89,12 @@ export default function FieldScheduleTabs({
   errorMessage = "",
   onRetry,
   onChangeType,
+  onSelectDate,
   onSelectSlot,
 }) {
+  const tomorrowDate = addDaysToDateString(TODAY_DATE, 1);
+  const tomorrowShortLabel = `${tomorrowDate.slice(8, 10)}/${tomorrowDate.slice(5, 7)}`;
+
   return (
     <ScheduleGridShell
       scheduleGroups={scheduleGroups}
@@ -92,7 +104,7 @@ export default function FieldScheduleTabs({
       onRetry={onRetry}
       onChangeType={onChangeType}
       loadingMessage="Đang tải lịch sân trống..."
-      emptyDescription="Cụm sân hiện chưa mở khung giờ đặt trực tuyến hoặc đang bảo trì."
+      emptyDescription="Sân hiện chưa mở khung giờ đặt trực tuyến hoặc đang bảo trì."
       legendItems={SLOT_LEGEND_ITEMS}
       selectedSubFieldId={selectedBooking?.subField.id}
       selectedSlotId={selectedBooking?.slot.id}
@@ -123,11 +135,45 @@ export default function FieldScheduleTabs({
           </p>
         );
       }}
+      renderEmptyBody={(activeGroup) => {
+        const isAllPast =
+          activeGroup.subFields.length > 0 &&
+          activeGroup.slots.length > 0 &&
+          activeGroup.subFields.every((sf) => sf.statuses.every((st) => st === "PAST"));
+
+        if (!isAllPast) return null;
+
+        return (
+          <div className="mx-auto flex max-w-md flex-col items-center text-center">
+            <span className="flex size-12 items-center justify-center rounded-2xl border border-light-green bg-pale-green text-emerald">
+              <Clock className="size-5" aria-hidden="true" />
+            </span>
+            <h3 className="mt-3.5 font-heading text-xl font-bold uppercase tracking-wide text-forest">
+              Hôm nay đã hết khung giờ nhận đặt
+            </h3>
+            <p className="mt-1 font-body text-sm text-ink-muted leading-relaxed">
+              Toàn bộ khung giờ của {activeGroup.type} trong ngày hôm nay đã qua. Bạn có thể
+              chuyển sang xem lịch ngày mai để chọn ca trống.
+            </p>
+            {onSelectDate && (
+              <Button
+                size="sm"
+                onClick={() => onSelectDate(tomorrowDate)}
+                className="mt-5 gap-2"
+              >
+                <span>Xem lịch ngày mai ({tomorrowShortLabel})</span>
+                <ArrowRight className="size-4 text-champagne" aria-hidden="true" />
+              </Button>
+            )}
+          </div>
+        );
+      }}
       renderCell={(subField, slot, slotIdx) => (
         <SlotCell
           status={subField.statuses[slotIdx]}
           price={slot.price}
           isPeakHour={slot.isPeakHour}
+          allowPayLater={slot.allowPayLater}
           isSelected={
             selectedBooking?.subField.id === subField.id &&
             selectedBooking?.slot.id === slot.id

@@ -2,7 +2,7 @@ import HeroSection from "./sections/hero-section";
 import FieldTypesSection from "./sections/field-types-section";
 import FeaturedFieldsSection from "./sections/field-section";
 import BookingStepsSection from "./sections/booking-steps-section";
-import ReviewSection from "./sections/review-section";
+import AboutSection from "./sections/about-section";
 import ContactSection from "./sections/contact-section";
 
 export default function HomePage() {
@@ -20,8 +20,8 @@ export default function HomePage() {
       {/* ===== 4. HƯỚNG DẪN ĐẶT SÂN 4 BƯỚC ===== */}
       <BookingStepsSection />
 
-      {/* ===== 5. ĐÁNH GIÁ & CAM KẾT MINH BẠCH ===== */}
-      <ReviewSection />
+      {/* ===== 5. GIỚI THIỆU SPORTHUB ===== */}
+      <AboutSection />
 
       {/* ===== 6. KẾT NỐI & ĐĂNG KÝ ĐỐI TÁC ===== */}
       <ContactSection />

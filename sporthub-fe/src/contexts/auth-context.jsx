@@ -6,6 +6,15 @@ import { AuthContext } from "../hooks/use-auth";
 
 const JWT_PATTERN = /^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/;
 
+function isProtectedRoute(pathname) {
+  return (
+    pathname === "/my-bookings" ||
+    pathname === "/profile" ||
+    pathname.startsWith("/admin") ||
+    pathname.startsWith("/owner")
+  );
+}
+
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [token, setToken] = useState(() => localStorage.getItem(AUTH_TOKEN_KEY));
@@ -28,29 +37,77 @@ export function AuthProvider({ children }) {
     setUser(null);
   }, []);
 
-  // Tự xử lý khi JWT hết hạn giữa phiên làm việc (API có Bearer token trả về 401)
-  useEffect(() => {
-    const handleUnauthorized = () => {
+  const handleSessionExpired = useCallback(
+    (message) => {
       if (!userRef.current) return;
       userRef.current = null;
       const currentPath = `${window.location.pathname}${window.location.search}${window.location.hash}`;
       clearSession();
       pendingRedirectRef.current = currentPath;
-      setAuthNotice("Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại.");
+      setAuthNotice(message);
       setIsAuthModalOpen(true);
-      const isProtectedPath =
-        window.location.pathname === "/my-bookings" ||
-        window.location.pathname === "/profile" ||
-        window.location.pathname.startsWith("/admin") ||
-        window.location.pathname.startsWith("/owner");
-      if (isProtectedPath) {
+      if (isProtectedRoute(window.location.pathname)) {
         navigate("/home", { replace: true });
       }
+    },
+    [clearSession, navigate]
+  );
+
+  // Tự xử lý khi JWT hết hạn giữa phiên làm việc (API trả về 401)
+  useEffect(() => {
+    const handleUnauthorized = () => {
+      handleSessionExpired("Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại.");
     };
 
     window.addEventListener("sporthub:unauthorized", handleUnauthorized);
     return () => window.removeEventListener("sporthub:unauthorized", handleUnauthorized);
-  }, [clearSession, navigate]);
+  }, [handleSessionExpired]);
+
+  // Đồng bộ trạng thái đăng xuất / đổi tài khoản tức thì giữa các tab trình duyệt
+  useEffect(() => {
+    let isCancelled = false;
+
+    const handleStorageSync = (event) => {
+      if (event.key !== null && event.key !== AUTH_TOKEN_KEY) return;
+
+      const nextToken = event.newValue ? event.newValue.trim() : "";
+
+      // Trường hợp tab khác vừa đăng xuất -> kết thúc phiên ở tab này ngay
+      if (!nextToken) {
+        handleSessionExpired("Phiên đăng nhập đã kết thúc, vui lòng đăng nhập lại.");
+        return;
+      }
+
+      // Trường hợp tab khác đăng nhập tài khoản mới -> tải lại hồ sơ đồng bộ
+      if (!JWT_PATTERN.test(nextToken)) {
+        clearSession();
+        return;
+      }
+
+      setToken(nextToken);
+      getCurrentUser(nextToken)
+        .then((userData) => {
+          if (isCancelled) return;
+          if (userData) {
+            setUser(userData);
+            setAuthNotice("");
+            pendingRedirectRef.current = null;
+            setIsAuthModalOpen(false);
+          } else {
+            clearSession();
+          }
+        })
+        .catch(() => {
+          if (!isCancelled) clearSession();
+        });
+    };
+
+    window.addEventListener("storage", handleStorageSync);
+    return () => {
+      isCancelled = true;
+      window.removeEventListener("storage", handleStorageSync);
+    };
+  }, [clearSession, handleSessionExpired]);
 
   // Dọn timer nếu AuthProvider bị unmount giữa chừng
   useEffect(() => {

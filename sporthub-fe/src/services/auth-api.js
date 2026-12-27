@@ -2,12 +2,12 @@ import apiClient from "./api-client";
 
 // ===== 1. ĐĂNG KÝ TÀI KHOẢN MỚI (POST /api/auth/register) =====
 export async function registerUser(payload) {
-  return apiClient.post("/auth/register", payload);
+  return apiClient.post("/auth/register", payload, { skipAuth: true });
 }
 
 // ===== 2. ĐĂNG NHẬP (POST /api/auth/login) -> TRẢ VỀ { message, token, user } =====
 export async function loginUser(payload) {
-  return apiClient.post("/auth/login", payload);
+  return apiClient.post("/auth/login", payload, { skipAuth: true });
 }
 
 // ===== 3. LẤY HỒ SƠ NGƯỜI DÙNG HIỆN TẠI (GET /api/users/me) =====

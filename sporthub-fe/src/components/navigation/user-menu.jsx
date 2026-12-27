@@ -141,7 +141,7 @@ export default function UserMenu({
               )}
 
               <Link
-                to="/home#lien-he"
+                to="/home#contact"
                 onClick={closeMenu}
                 className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-mint/60 hover:text-forest transition-colors"
               >

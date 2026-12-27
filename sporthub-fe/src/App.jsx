@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import MainLayout from "./layouts/main-layout";
 import HomePage from "./pages/home/home";
@@ -25,8 +25,12 @@ import { AuthProvider } from "./contexts/auth-context";
 
 function ScrollToLocation() {
   const { pathname, hash } = useLocation();
+  const prevPathnameRef = useRef(pathname);
 
   useEffect(() => {
+    const isSamePage = prevPathnameRef.current === pathname;
+    prevPathnameRef.current = pathname;
+
     if (hash) {
       const target = document.getElementById(hash.slice(1));
       if (target) {
@@ -34,7 +38,11 @@ function ScrollToLocation() {
         return;
       }
     }
-    window.scrollTo(0, 0);
+
+    window.scrollTo({
+      top: 0,
+      behavior: isSamePage ? "smooth" : "auto",
+    });
   }, [pathname, hash]);
 
   return null;

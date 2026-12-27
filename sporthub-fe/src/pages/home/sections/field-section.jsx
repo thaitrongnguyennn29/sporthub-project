@@ -55,7 +55,7 @@ export default function FeaturedFieldsSection() {
 
           <p className="max-w-xl font-body text-sm sm:text-base text-ink-muted leading-relaxed">
             Mặt cỏ đạt chuẩn, thông tin liên hệ minh bạch và cập nhật đầy đủ
-            các loại sân hiện có tại từng cụm sân.
+            các loại sân hiện có tại từng sân bóng.
           </p>
         </div>
 

@@ -4,7 +4,7 @@ import Button from "../../../../components/ui/button";
 import FormInput from "../../../../components/ui/form-input";
 import Modal from "../../../../components/ui/modal";
 import ToggleSwitch from "../../../../components/ui/toggle-switch";
-import { formatWeekdayAndDate } from "../../../../utils/date-utils";
+import { formatWeekdayAndDate } from "../../../../utils/datetime-utils";
 import { formatCurrencyVnd } from "../../../../utils/format-utils";
 
 const PHONE_REGEX = /^0[35789][0-9]{8}$/;
@@ -161,7 +161,7 @@ export default function ManualBookingModal({
               value={form.note}
               onChange={(e) => handleFieldChange("note", e.target.value)}
               placeholder="VD: Khách quen đặt qua Zalo, mượn thêm áo bib..."
-              className="w-full resize-none rounded-xl border border-light-green bg-white px-3.5 py-2.5 font-body text-sm text-ink placeholder:text-ink-muted/55 transition-colors hover:border-soft-green focus:border-emerald focus:outline-none focus:ring-2 focus:ring-emerald/20"
+              className="w-full resize-none rounded-xl border border-light-green bg-white px-3.5 py-2.5 font-body text-base sm:text-sm text-ink placeholder:text-ink-muted/55 transition-colors hover:border-soft-green focus:border-emerald focus:outline-none focus:ring-2 focus:ring-emerald/20"
             />
             {errors.note && (
               <p className="mt-1 font-body text-xs font-semibold text-red-600">{errors.note}</p>

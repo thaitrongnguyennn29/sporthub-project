@@ -5,9 +5,9 @@ import ConfirmModal from "../../../../components/ui/confirm-modal";
 function getModalCopy(field, nextStatus) {
   if (nextStatus === "HIDDEN") {
     return {
-      title: "Ẩn cụm sân khỏi trang công khai",
+      title: "Ẩn sân khỏi trang công khai",
       description:
-        "Cụm sân sẽ biến mất khỏi trang chủ, kết quả tìm kiếm, bộ lọc phường và không thể đặt mới. Cache Redis sẽ được làm mới ngay.",
+        "Sân sẽ biến mất khỏi trang chủ, kết quả tìm kiếm, bộ lọc phường và không thể đặt mới. Thay đổi sẽ cập nhật ngay trên trang tìm kiếm.",
       confirmLabel: "Xác nhận ẩn sân",
       confirmVariant: "danger",
       tone: "danger",
@@ -16,9 +16,9 @@ function getModalCopy(field, nextStatus) {
   }
   if (field?.status === "PENDING_APPROVAL") {
     return {
-      title: "Duyệt hiển thị cụm sân mới",
+      title: "Duyệt hiển thị sân mới",
       description:
-        "Cụm sân sẽ được phê duyệt và hiển thị công khai trên SPORTHUB để người chơi tìm kiếm và đặt sân. Cache Redis sẽ được làm mới ngay.",
+        "Sân sẽ được phê duyệt và hiển thị công khai trên SPORTHUB để người chơi tìm kiếm và đặt sân. Thay đổi sẽ cập nhật ngay trên trang tìm kiếm.",
       confirmLabel: "Xác nhận duyệt",
       confirmVariant: "primary",
       tone: "primary",
@@ -26,9 +26,9 @@ function getModalCopy(field, nextStatus) {
     };
   }
   return {
-    title: "Mở hiển thị lại cụm sân",
+    title: "Mở hiển thị lại sân",
     description:
-      "Cụm sân sẽ hiển thị công khai trở lại để người chơi tìm kiếm và đặt sân. Cache Redis sẽ được làm mới ngay.",
+      "Sân sẽ hiển thị công khai trở lại để người chơi tìm kiếm và đặt sân. Thay đổi sẽ cập nhật ngay trên trang tìm kiếm.",
     confirmLabel: "Xác nhận mở lại",
     confirmVariant: "primary",
     tone: "warning",

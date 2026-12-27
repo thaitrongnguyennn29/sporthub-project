@@ -15,12 +15,12 @@ import { formatNumberVi } from "../../../../utils/format-utils";
 import { buildFieldPath } from "../../../../utils/text-utils";
 
 const FIELD_COLUMNS = [
-  { label: "Cụm sân", className: "w-[32%] pl-5 pr-4 py-3.5" },
+  { label: "Sân bóng", className: "w-[32%] pl-5 pr-4 py-3.5" },
   { label: "Chủ sân", className: "w-[22%] px-4 py-3.5" },
   { label: "Sân con", className: "w-[12%] px-4 py-3.5 text-center whitespace-nowrap" },
   { label: "Đơn chốt", className: "w-[11%] px-4 py-3.5 text-center whitespace-nowrap" },
   { label: "Trạng thái", className: "w-[14%] px-4 py-3.5 text-center whitespace-nowrap" },
-  { label: "Thao tác", className: "w-px pl-4 pr-5 py-3.5 text-center whitespace-nowrap" },
+  { label: "Thao tác", className: "w-px pl-4 pr-3.5 py-3.5 text-right whitespace-nowrap" },
 ];
 
 const FIELD_STATUS_META = {
@@ -48,8 +48,8 @@ export default function FieldTable({ fields, onSelectStatus }) {
       columns={FIELD_COLUMNS}
       isEmpty={fields.length === 0}
       emptyIcon={Building2}
-      emptyTitle="Không có cụm sân nào khớp bộ lọc"
-      emptyDescription="Thử đổi trạng thái hiển thị hoặc xóa từ khóa tìm kiếm để xem thêm cụm sân."
+      emptyTitle="Không có sân nào khớp bộ lọc"
+      emptyDescription="Thử đổi trạng thái hiển thị hoặc xóa từ khóa tìm kiếm để xem thêm sân bóng."
       minWidthClass="min-w-[900px]"
     >
       {fields.map((field) => {
@@ -73,7 +73,7 @@ export default function FieldTable({ fields, onSelectStatus }) {
                       href={publicPath}
                       target="_blank"
                       rel="noreferrer"
-                      title="Mở trang công khai của cụm sân ở tab mới"
+                      title="Mở trang công khai của sân ở tab mới"
                       className="group inline-flex items-center gap-1.5 font-semibold text-forest transition-colors hover:text-emerald"
                     >
                       <span>{field.name}</span>
@@ -147,35 +147,37 @@ export default function FieldTable({ fields, onSelectStatus }) {
             </td>
 
             {/* Cột 6: Thao tác duyệt / ẩn / mở lại (đồng bộ 3 màu nút với /admin/users) */}
-            <td className="w-px pl-4 pr-5 py-3.5 text-center whitespace-nowrap">
-              {isPending ? (
-                <Button
-                  variant="successOutline"
-                  size="xs"
-                  onClick={() => onSelectStatus(field, "ACTIVE")}
-                >
-                  <CheckCircle2 className="size-3.5" aria-hidden="true" />
-                  <span>Duyệt</span>
-                </Button>
-              ) : isActive ? (
-                <Button
-                  variant="dangerSoft"
-                  size="xs"
-                  onClick={() => onSelectStatus(field, "HIDDEN")}
-                >
-                  <EyeOff className="size-3.5" aria-hidden="true" />
-                  <span>Ẩn sân</span>
-                </Button>
-              ) : (
-                <Button
-                  variant="warningOutline"
-                  size="xs"
-                  onClick={() => onSelectStatus(field, "ACTIVE")}
-                >
-                  <Eye className="size-3.5" aria-hidden="true" />
-                  <span>Mở lại</span>
-                </Button>
-              )}
+            <td className="w-px pl-4 pr-3.5 py-3.5 text-right whitespace-nowrap">
+              <div className="flex items-center justify-end gap-1.5">
+                {isPending ? (
+                  <Button
+                    variant="successOutline"
+                    size="xs"
+                    onClick={() => onSelectStatus(field, "ACTIVE")}
+                  >
+                    <CheckCircle2 className="size-3.5" aria-hidden="true" />
+                    <span>Duyệt</span>
+                  </Button>
+                ) : isActive ? (
+                  <Button
+                    variant="dangerSoft"
+                    size="xs"
+                    onClick={() => onSelectStatus(field, "HIDDEN")}
+                  >
+                    <EyeOff className="size-3.5" aria-hidden="true" />
+                    <span>Ẩn sân</span>
+                  </Button>
+                ) : (
+                  <Button
+                    variant="warningOutline"
+                    size="xs"
+                    onClick={() => onSelectStatus(field, "ACTIVE")}
+                  >
+                    <Eye className="size-3.5" aria-hidden="true" />
+                    <span>Mở lại</span>
+                  </Button>
+                )}
+              </div>
             </td>
           </tr>
         );

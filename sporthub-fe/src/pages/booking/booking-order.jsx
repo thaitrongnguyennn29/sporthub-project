@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { AlertCircle, Clock, Loader2, RotateCcw } from "lucide-react";
 import { buildFieldPath } from "../../utils/text-utils";
-import { TODAY_DATE } from "../../utils/date-utils";
+import { TODAY_DATE } from "../../utils/datetime-utils";
 import Button from "../../components/ui/button";
 import BookingStepper from "./components/booking-stepper";
 import StepPaymentCheckout from "./components/order/step-payment-checkout";
@@ -162,6 +162,17 @@ function BookingOrderContent({ bookingCode }) {
     handleBackToField();
   };
 
+  // Bước 5 hủy đơn trả sau (>= 3 giờ) -> cập nhật trạng thái ngay sang CANCELLED
+  const handleCancelConfirmed = async () => {
+    const updated = await cancelBooking(detail.bookingCode);
+    setDetail((prev) => ({
+      ...prev,
+      status: updated.status || "CANCELLED",
+      expiresAt: null,
+    }));
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
   // Bước 4 chốt đơn thành công -> cập nhật state sang CONFIRMED & dọn bản nháp cũ
   const handleCompletePayment = (confirmedOrder) => {
     setDetail((prev) => ({ ...prev, ...confirmedOrder }));
@@ -199,6 +210,7 @@ function BookingOrderContent({ bookingCode }) {
           selectedBooking={selectedBooking}
           contactInfo={contactInfo}
           bookingOrder={bookingOrder}
+          onCancelConfirmed={handleCancelConfirmed}
         />
       );
     }

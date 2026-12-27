@@ -26,7 +26,7 @@ export default function SearchHeader({ initialValues = {}, resetVersion = 0, onS
           </div>
 
           <p className="hidden sm:block font-body text-xs sm:text-sm text-light-green">
-            Chọn cụm sân phù hợp để xem chi tiết và liên hệ đặt sân
+            Chọn sân phù hợp để xem chi tiết và liên hệ đặt sân
           </p>
         </div>
 

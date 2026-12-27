@@ -1,4 +1,4 @@
-import { TODAY_DATE } from "./date-utils";
+import { MAX_BOOKING_DATE, TODAY_DATE } from "./datetime-utils";
 
 // ===== TIỆN ÍCH CHUYỂN ĐỔI ĐIỀU KIỆN TÌM SÂN <-> URL QUERY PARAMS =====
 function appendParamValues(params, key, rawValue) {
@@ -37,11 +37,16 @@ export function readFieldSearchParams(searchParams) {
   const wards = searchParams.getAll("ward").filter(Boolean);
   const fieldTypes = searchParams.getAll("type").filter(Boolean);
   const parsedPage = Number.parseInt(searchParams.get("page") || "1", 10);
+  const rawDate = searchParams.get("date") || "";
+  const playDate =
+    rawDate && rawDate >= TODAY_DATE && rawDate <= MAX_BOOKING_DATE
+      ? rawDate
+      : "";
 
   return {
     fieldName: searchParams.get("q") || "",
     wards,
-    playDate: searchParams.get("date") || "",
+    playDate,
     startTime: searchParams.get("time") || "",
     fieldTypes,
     page: Number.isFinite(parsedPage) && parsedPage > 1 ? parsedPage : 1,

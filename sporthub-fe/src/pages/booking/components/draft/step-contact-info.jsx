@@ -199,7 +199,7 @@ export default function StepContactInfo({
               placeholder="Ví dụ: Mượn áo bib, thuê bóng, đến sớm 10 phút..."
               value={contactInfo.note}
               onChange={(e) => handleFieldChange("note", e.target.value)}
-              className="w-full resize-none rounded-xl border border-light-green bg-white py-2.5 pl-10 pr-3.5 font-body text-sm font-medium text-ink transition-colors placeholder:text-ink-muted/55 hover:border-soft-green focus:border-emerald focus:outline-none focus:ring-2 focus:ring-emerald/20"
+              className="w-full resize-none rounded-xl border border-light-green bg-white py-2.5 pl-10 pr-3.5 font-body text-base sm:text-sm font-medium text-ink transition-colors placeholder:text-ink-muted/55 hover:border-soft-green focus:border-emerald focus:outline-none focus:ring-2 focus:ring-emerald/20"
             />
           </div>
 

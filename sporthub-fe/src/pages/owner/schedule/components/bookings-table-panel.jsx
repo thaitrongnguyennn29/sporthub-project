@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { AlertCircle, Calendar, Loader2, X } from "lucide-react";
 import Button from "../../../../components/ui/button";
 import CalendarPicker from "../../../../components/ui/calendar-picker";
 import DashboardFilterBar from "../../../../components/ui/dashboard-filter-bar";
 import { useClickOutside } from "../../../../hooks/use-click-outside";
 import { getOwnerBookings } from "../../../../services/owner-api";
-import { formatShortDate } from "../../../../utils/date-utils";
+import { formatShortDate } from "../../../../utils/datetime-utils";
 import BookingsTable from "./bookings-table";
 
 const BOOKING_STATUS_TABS = [
@@ -14,6 +15,8 @@ const BOOKING_STATUS_TABS = [
   { value: "CONFIRMED", label: "Đã xác nhận" },
   { value: "CLOSED", label: "Đã đóng" },
 ];
+const VALID_STATUS_FILTERS = new Set(BOOKING_STATUS_TABS.map((item) => item.value));
+const ISO_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
 // ===== 1. NÚT LỌC 1 NGÀY VỚI POPOVER CALENDAR PICKER =====
 function DateFilterButton({ value, onChange }) {
@@ -83,8 +86,26 @@ export default function BookingsTablePanel({
   onRequestMarkPaid,
   onRequestCancel,
 }) {
-  const [statusFilter, setStatusFilter] = useState("");
-  const [dateFilter, setDateFilter] = useState("");
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const rawStatus = (searchParams.get("status") || "").toUpperCase();
+  const statusFilter = VALID_STATUS_FILTERS.has(rawStatus) ? rawStatus : "";
+  const rawDate = searchParams.get("date") || "";
+  const dateFilter = ISO_DATE_PATTERN.test(rawDate) ? rawDate : "";
+
+  const updateFilterParams = (updates) => {
+    const nextParams = new URLSearchParams(searchParams);
+    nextParams.set("view", "bookings");
+    Object.entries(updates).forEach(([key, val]) => {
+      if (val) {
+        nextParams.set(key, val);
+      } else {
+        nextParams.delete(key);
+      }
+    });
+    setSearchParams(nextParams, { replace: true });
+  };
+
   const [searchInput, setSearchInput] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
 
@@ -144,8 +165,7 @@ export default function BookingsTablePanel({
   const hasActiveFilter = Boolean(statusFilter || dateFilter || searchInput.trim());
 
   const handleResetFilters = () => {
-    setStatusFilter("");
-    setDateFilter("");
+    updateFilterParams({ status: "", date: "" });
     setSearchInput("");
     setDebouncedSearch("");
   };
@@ -156,7 +176,7 @@ export default function BookingsTablePanel({
         <DashboardFilterBar
           tabs={BOOKING_STATUS_TABS}
           activeTab={statusFilter}
-          onTabChange={setStatusFilter}
+          onTabChange={(nextStatus) => updateFilterParams({ status: nextStatus })}
           tabAriaLabel="Lọc đơn theo trạng thái"
           searchValue={searchInput}
           onSearchChange={setSearchInput}
@@ -164,7 +184,12 @@ export default function BookingsTablePanel({
           searchAriaLabel="Tìm kiếm đơn đặt sân"
           hasActiveFilter={hasActiveFilter}
           onReset={handleResetFilters}
-          extraFilters={<DateFilterButton value={dateFilter} onChange={setDateFilter} />}
+          extraFilters={
+            <DateFilterButton
+              value={dateFilter}
+              onChange={(nextDate) => updateFilterParams({ date: nextDate })}
+            />
+          }
         />
       </div>
 

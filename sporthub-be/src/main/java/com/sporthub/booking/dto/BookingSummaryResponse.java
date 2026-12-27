@@ -22,5 +22,6 @@ public record BookingSummaryResponse(
         Long fieldId,
         String fieldName,
         String fieldAddress,
+        String fieldPhone,
         String fieldCoverImage
 ) {}
