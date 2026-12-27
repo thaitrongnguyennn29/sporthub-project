@@ -59,12 +59,13 @@ src/
 ├── assets/                 # Hình ảnh và tài nguyên tĩnh cục bộ
 ├── components/
 │   ├── auth/               # Modal đăng nhập/đăng ký, cổng phân quyền (RequireAuthGate)
-│   ├── navigation/         # Menu tài khoản người dùng (UserMenu)
+│   ├── navigation/         # Menu tài khoản (UserMenu) và chuông thông báo (NotificationBell)
 │   ├── schedule/           # Khung lịch dùng chung (ScheduleDateBar, ScheduleGridShell)
 │   ├── search-bar/         # Thanh tìm kiếm sân (SearchBar, LocationSearchInput, DateInput)
 │   ├── ui/                 # Bộ component dùng chung (Button, Badge, Modal, ConfirmModal,
-│   │                       # ToggleSwitch, TimePicker, CalendarPicker, SelectOption,
-│   │                       # FieldImage, DashboardTable, KpiCard, Toast, Pagination...)
+│   │                       # ToggleSwitch, TimePicker, CalendarPicker, SelectOption, FormInput,
+│   │                       # InfoRow, FieldImage, DashboardTable, DashboardFilterBar,
+│   │                       # DashboardPageHeader, KpiCard, Toast, Pagination...)
 │   └── field-card.jsx      # Thẻ hiển thị sân bóng & FieldCardSkeleton
 ├── constants/              # Hằng số giao diện/nghiệp vụ dùng chung
 ├── contexts/               # Context toàn cục (auth-context.jsx, owner-field-context.jsx)
@@ -72,17 +73,17 @@ src/
 │                           # use-field-search, use-field-wards, use-field-detail, use-click-outside)
 ├── layouts/                # Khung bố cục (main-layout, dashboard-layout, navbar, footer)
 ├── pages/
-│   ├── home/               # Trang chủ (/home) và các section
+│   ├── home/               # Trang chủ (/home) và 6 section (gồm AboutSection, ContactSection)
 │   ├── search-results/     # Trang tìm kiếm & lọc sân (/fields)
 │   ├── field-detail/       # Trang chi tiết sân & lưới lịch trống (/fields/:fieldSlug)
 │   ├── booking/            # Luồng đặt sân 5 bước (/booking/*) & chi tiết đơn (/booking/:bookingCode)
 │   ├── my-bookings/        # Lịch sử đặt sân của Người chơi (/my-bookings)
 │   ├── profile/            # Hồ sơ cá nhân & đổi mật khẩu (/profile)
-│   ├── admin/              # Khu vực Quản trị viên (/admin/*)
+│   ├── admin/              # Khu vực Quản trị viên (/admin/* — 5 trang)
 │   └── owner/              # Khu vực Chủ sân: common/, onboarding/, overview/, schedule/, field/
-├── services/               # Lớp gọi API (api-client, auth-api, user-api, field-api,
-│                           # booking-api, admin-api, owner-api, media-api)
-├── utils/                  # Hàm thuần tiện ích (date-utils, booking-status, search-params...)
+├── services/               # Lớp gọi API (api-client, auth-api, user-api, field-api, booking-api,
+│                           # admin-api, owner-api, media-api, notification-api, support-api)
+├── utils/                  # Hàm thuần tiện ích (datetime-utils, booking-status, format-utils, search-params, text-utils)
 ├── App.jsx                 # Khai báo định tuyến tổng
 ├── index.css               # Design tokens (màu sắc, font chữ, biến giao diện)
 └── main.jsx                # Điểm khởi chạy ứng dụng React
@@ -96,7 +97,7 @@ src/
 |---|---|---|---|
 | Công khai | `/home`, `/fields`, `/fields/:fieldSlug` | Tất cả | Trang chủ, tìm kiếm 2 tầng, chi tiết & lịch trống |
 | Người chơi | `/booking/*`, `/booking/:bookingCode`, `/my-bookings`, `/profile` | Đã đăng nhập | Đặt sân 5 bước, thanh toán VietQR, lịch sử & hồ sơ |
-| Quản trị viên | `/admin`, `/admin/users`, `/admin/fields`, `/admin/transactions` | `ADMIN` | Tổng quan, duyệt tài khoản, duyệt/ẩn cụm sân, đối soát QR |
+| Quản trị viên | `/admin`, `/admin/users`, `/admin/fields`, `/admin/transactions`, `/admin/support` | `ADMIN` | Tổng quan, duyệt tài khoản, duyệt/ẩn sân, đối soát QR chi tiết, xử lý hỗ trợ & duyệt cấp sân |
 | Chủ sân | `/owner/onboarding`, `/owner`, `/owner/schedule`, `/owner/field` | `FIELD_OWNER` | Khởi tạo sân đầu tiên (`0` sân) & Dashboard quản lý (`≥ 1` sân: Tổng quan, Lịch & Đơn đặt, Quản lý sân) |
 
 ---

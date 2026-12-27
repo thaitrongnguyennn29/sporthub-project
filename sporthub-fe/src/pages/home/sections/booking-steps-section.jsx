@@ -41,7 +41,7 @@ export default function BookingStepsSection() {
     <section
       id="guide"
       aria-labelledby="tieu-de-huong-dan"
-      className="border-t border-light-green bg-mint py-16 sm:py-20"
+      className="scroll-mt-14 lg:scroll-mt-20 border-t border-light-green bg-mint py-16 sm:py-20"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         {/* 2.1. Khối tiêu đề căn giữa */}

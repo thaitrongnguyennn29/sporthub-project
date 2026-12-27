@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { Link, NavLink, Outlet } from "react-router-dom";
 import { useAuth } from "../hooks/use-auth";
+import { useAnimatedPresence } from "../hooks/use-animated-presence";
 import { useClickOutside } from "../hooks/use-click-outside";
 import { getInitials } from "../utils/text-utils";
 import NotificationBell from "../components/navigation/notification-bell";
@@ -51,6 +52,13 @@ export default function DashboardLayout({
     closeAccountMenu,
     isAccountOpen && !isLoggingOut,
   );
+
+  // Vòng đời trượt mở/đóng mượt 250ms cho Drawer Mobile (dùng chung hook với Modal)
+  const { isMounted: isDrawerMounted, isAnimating: isDrawerAnimating } =
+    useAnimatedPresence(isMobileOpen, {
+      onClose: closeAllMenus,
+      closeDisabled: isLoggingOut,
+    });
 
   const displayName = user?.fullName || "Quản trị viên";
   const usernameLabel = user?.username ? `@${user.username}` : "";
@@ -268,8 +276,10 @@ export default function DashboardLayout({
             </div>
           </div>
 
-          {/* Nút chuông thông báo đặt sát bên phải dấu ba chấm */}
-          <NotificationBell placement="sidebar-right" />
+          {/* Nút chuông thông báo ở chân Sidebar (chỉ hiện Desktop; Mobile đặt lên góc phải Topbar để trải tràn ngang) */}
+          <div className="hidden lg:block">
+            <NotificationBell placement="sidebar-right" />
+          </div>
         </div>
       </div>
     </div>
@@ -282,16 +292,22 @@ export default function DashboardLayout({
         {sidebarContent}
       </aside>
 
-      {/* Drawer trên Mobile */}
-      {isMobileOpen && (
+      {/* Drawer trên Mobile (trượt mượt từ trái + mờ nền 250ms) */}
+      {isDrawerMounted && (
         <div className="fixed inset-0 z-50 flex lg:hidden">
           <button
             type="button"
             aria-label="Đóng thanh điều hướng"
-            className="fixed inset-0 bg-dark-emerald/60 backdrop-blur-xs"
+            className={`fixed inset-0 bg-dark-emerald/60 backdrop-blur-xs transition-opacity duration-250 ease-out ${
+              isDrawerAnimating ? "opacity-100" : "opacity-0"
+            }`}
             onClick={closeAllMenus}
           />
-          <aside className="relative z-10 w-64 max-w-[80vw] shadow-2xl">
+          <aside
+            className={`relative z-10 w-64 max-w-[80vw] shadow-2xl transition-transform duration-250 ease-out ${
+              isDrawerAnimating ? "translate-x-0" : "-translate-x-full"
+            }`}
+          >
             {sidebarContent}
           </aside>
         </div>
@@ -314,7 +330,7 @@ export default function DashboardLayout({
             SPORTHUB
           </span>
 
-          <div className="size-9" />
+          <NotificationBell />
         </header>
 
         <main className="flex-1 min-w-0">

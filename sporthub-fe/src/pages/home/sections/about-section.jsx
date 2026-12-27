@@ -34,7 +34,7 @@ export default function AboutSection() {
     <section
       id="about"
       aria-labelledby="about-heading"
-      className="border-t border-light-green/80 bg-pale-green py-16 sm:py-20 text-ink"
+      className="scroll-mt-14 lg:scroll-mt-20 border-t border-light-green/80 bg-pale-green py-16 sm:py-20 text-ink"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         {/* 2.1. Header: căn thẳng đáy khối tiêu đề trái & mô tả phải */}
@@ -59,27 +59,28 @@ export default function AboutSection() {
           </p>
         </div>
 
-        {/* 2.2. Lưới 3 thẻ đồng trục đường kẻ & khoảng đệm trên/dưới */}
-        <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-3">
+        {/* 2.2. Lưới 3 thẻ: Header (Icon trái + Tiêu đề & Badge phải) — Đường kẻ ngăn — Mô tả */}
+        <div className="mt-8 sm:mt-10 grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-3">
           {PLATFORM_HIGHLIGHTS.map((item) => {
             const Icon = item.Icon;
             return (
               <article
                 key={item.id}
-                className="flex h-full flex-col rounded-2xl border border-light-green bg-page p-6 sm:p-7 shadow-[0_2px_10px_rgba(24,56,45,0.04)]"
+                className="flex h-full flex-col rounded-2xl border border-light-green bg-page p-5 sm:p-6 shadow-[0_2px_10px_rgba(24,56,45,0.04)]"
               >
-                <div className="flex items-center justify-between gap-3">
-                  <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-pale-green text-emerald">
+                <div className="flex items-center gap-3.5">
+                  <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-pale-green text-emerald">
                     <Icon className="size-5" aria-hidden="true" />
                   </div>
-                  <span className="rounded-md border border-light-green bg-pale-green px-2.5 py-1 font-body text-xs font-semibold text-forest">
-                    {item.badge}
-                  </span>
+                  <div className="min-w-0">
+                    <h3 className="font-heading text-xl font-bold uppercase leading-tight tracking-wide text-forest">
+                      {item.title}
+                    </h3>
+                    <span className="mt-1 inline-flex rounded-md border border-light-green bg-pale-green px-2 py-0.5 font-body text-xs font-semibold text-forest">
+                      {item.badge}
+                    </span>
+                  </div>
                 </div>
-
-                <h3 className="mt-5 font-heading text-xl sm:text-2xl font-bold uppercase leading-snug tracking-wide text-forest text-balance">
-                  {item.title}
-                </h3>
 
                 <p className="mt-4 flex-1 border-t border-light-green/70 pt-4 font-body text-sm text-ink-muted leading-relaxed">
                   {item.description}
