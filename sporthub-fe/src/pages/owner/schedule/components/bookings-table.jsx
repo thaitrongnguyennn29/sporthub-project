@@ -1,4 +1,4 @@
-import { CheckCircle2, ClipboardList, Eye, Trash2 } from "lucide-react";
+import { CheckCircle2, ClipboardList, Eye } from "lucide-react";
 import Badge from "../../../../components/ui/badge";
 import Button from "../../../../components/ui/button";
 import DashboardTable from "../../../../components/ui/dashboard-table";
@@ -28,7 +28,6 @@ export default function BookingsTable({
   hasActiveFilter = false,
   onViewDetail,
   onRequestMarkPaid,
-  onRequestCancel,
 }) {
   return (
     <DashboardTable
@@ -49,10 +48,6 @@ export default function BookingsTable({
         const remaining = Number(booking.remainingAmount || 0);
         const canMarkPaid =
           booking.status === "CONFIRMED" && booking.paymentStatus !== "PAID";
-        const canCancel =
-          booking.status === "CONFIRMED" &&
-          booking.paymentStatus === "UNPAID" &&
-          Number(booking.paidAmount || 0) === 0;
 
         return (
           <tr
@@ -133,18 +128,6 @@ export default function BookingsTable({
                     <CheckCircle2 className="size-3.5" aria-hidden="true" />
                     <span>Thu tiền</span>
                   </Button>
-                )}
-
-                {canCancel && (
-                  <button
-                    type="button"
-                    aria-label={`Hủy đơn ${booking.bookingCode}`}
-                    title="Hủy đơn chưa thanh toán"
-                    onClick={() => onRequestCancel(booking)}
-                    className="inline-flex size-8 items-center justify-center rounded-lg border border-light-green bg-white text-ink-muted transition-colors hover:border-red-200 hover:bg-red-50 hover:text-red-600 cursor-pointer"
-                  >
-                    <Trash2 className="size-3.5" aria-hidden="true" />
-                  </button>
                 )}
 
                 <Button variant="secondary" size="xs" onClick={() => onViewDetail(booking)}>

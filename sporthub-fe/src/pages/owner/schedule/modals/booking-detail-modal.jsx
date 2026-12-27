@@ -54,11 +54,11 @@ export default function BookingDetailModal({
         <div className="space-y-4 px-6 py-5">
           {/* 1. Mã đơn + nguồn đặt */}
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-light-green bg-page/75 px-4 py-3">
-            <div>
-              <p className="font-body text-[11px] font-medium text-ink-muted">Mã đơn</p>
-              <p className="font-heading text-lg font-bold tracking-wide text-forest tabular-nums">
+            <div className="flex items-baseline gap-1.5">
+              <span className="font-body text-xs font-medium text-ink-muted">Mã đơn:</span>
+              <span className="font-heading text-lg font-bold leading-none tracking-wide text-forest tabular-nums">
                 {booking.bookingCode}
-              </p>
+              </span>
             </div>
             <div className="flex flex-wrap items-center gap-1.5">
               <Badge tone={booking.isManualBooking ? "neutral" : "forest"} size="xs">
@@ -149,30 +149,42 @@ export default function BookingDetailModal({
             </div>
           )}
 
-          {/* 4. Thanh nút hành động */}
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-light-green/70 pt-4">
-            <div>
-              {canCancel && (
+          {/* 4. Thanh nút hành động (luôn căn gọn trên 1 hàng cả Mobile & Desktop) */}
+          <div className="flex items-center justify-between gap-2 border-t border-light-green/70 pt-4">
+            {canCancel ? (
+              <Button
+                type="button"
+                variant="danger"
+                size="sm"
+                onClick={() => onRequestCancel(booking)}
+                className="shrink-0"
+              >
+                <Trash2 className="size-3.5" aria-hidden="true" />
+                <span>Hủy đơn</span>
+              </Button>
+            ) : (
+              <div />
+            )}
+
+            <div className="flex min-w-0 flex-1 items-center justify-end gap-2 sm:flex-initial">
+              <span className={canCancel && canMarkPaid ? "hidden sm:inline-flex" : "shrink-0"}>
+                <Button type="button" variant="secondary" size="sm" onClick={onClose}>
+                  Đóng
+                </Button>
+              </span>
+              {canMarkPaid && (
                 <Button
                   type="button"
-                  variant="danger"
                   size="sm"
-                  onClick={() => onRequestCancel(booking)}
+                  onClick={() => onRequestMarkPaid(booking)}
+                  className={
+                    canCancel ? "flex-1 sm:flex-initial whitespace-nowrap" : "whitespace-nowrap"
+                  }
                 >
-                  <Trash2 className="size-3.5" aria-hidden="true" />
-                  <span>Hủy đơn</span>
-                </Button>
-              )}
-            </div>
-
-            <div className="flex items-center gap-2">
-              <Button type="button" variant="secondary" size="sm" onClick={onClose}>
-                Đóng
-              </Button>
-              {canMarkPaid && (
-                <Button type="button" size="sm" onClick={() => onRequestMarkPaid(booking)}>
-                  <CheckCircle2 className="size-4" aria-hidden="true" />
-                  <span>Xác nhận đã thu đủ</span>
+                  <CheckCircle2 className="size-4 shrink-0" aria-hidden="true" />
+                  <span>
+                    Xác nhận <span className="hidden sm:inline">đã </span>thu đủ
+                  </span>
                 </Button>
               )}
             </div>

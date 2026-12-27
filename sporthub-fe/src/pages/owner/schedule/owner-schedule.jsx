@@ -181,7 +181,6 @@ export default function OwnerSchedulePage() {
             onRefresh={handleRefresh}
             onViewDetail={setDetailBooking}
             onRequestMarkPaid={(booking) => openConfirmAction("mark-paid", booking)}
-            onRequestCancel={(booking) => openConfirmAction("cancel", booking)}
           />
         )}
       </div>

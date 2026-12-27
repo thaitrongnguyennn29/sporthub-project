@@ -84,7 +84,6 @@ export default function BookingsTablePanel({
   onRefresh,
   onViewDetail,
   onRequestMarkPaid,
-  onRequestCancel,
 }) {
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -222,7 +221,6 @@ export default function BookingsTablePanel({
               hasActiveFilter={hasActiveFilter}
               onViewDetail={onViewDetail}
               onRequestMarkPaid={onRequestMarkPaid}
-              onRequestCancel={onRequestCancel}
             />
           </div>
         )}
