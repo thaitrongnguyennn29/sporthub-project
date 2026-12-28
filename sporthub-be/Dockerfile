@@ -1,15 +1,14 @@
-# ===== GIAI ĐOẠN 1: BIÊN DỊCH MÃ NGUỒN SPRING BOOT BẰNG JDK 25 =====
-FROM eclipse-temurin:25-jdk AS build
+# ===== GIAI ĐOẠN 1: BIÊN DỊCH MÃ NGUỒN SPRING BOOT BẰNG MAVEN + JDK 25 =====
+FROM maven:3-eclipse-temurin-25 AS build
 WORKDIR /workspace
 
-# Tận dụng cache layer Docker cho thư viện Maven
-COPY mvnw pom.xml ./
-COPY .mvn .mvn
-RUN chmod +x mvnw && ./mvnw -B dependency:go-offline
+# Tận dụng cache layer Docker cho thư viện Maven (dùng sẵn mvn trong image, tránh lỗi 429 khi tải mvnw)
+COPY pom.xml ./
+RUN mvn -B dependency:go-offline
 
 # Biên dịch mã nguồn thành file JAR thực thi
 COPY src src
-RUN ./mvnw -B clean package -DskipTests
+RUN mvn -B clean package -DskipTests
 
 # ===== GIAI ĐOẠN 2: CHẠY ỨNG DỤNG NHẸ & AN TOÀN BẰNG JRE 25 =====
 FROM eclipse-temurin:25-jre
