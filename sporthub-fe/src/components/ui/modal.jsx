@@ -9,6 +9,7 @@ export default function Modal({
   title = "",
   description = "",
   headerExtra = null,
+  titleBadge = null,
   closeDisabled = false,
   maxWidth = "max-w-md",
   panelClassName = "rounded-2xl border border-light-green bg-white shadow-2xl",
@@ -65,6 +66,7 @@ export default function Modal({
                 >
                   {title}
                 </h2>
+                {titleBadge}
                 {!description && headerExtra}
               </div>
               {description && (

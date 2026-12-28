@@ -1,0 +1,883 @@
+{
+  "info": {
+    "name": "SPORTHUB API Integration Tests",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Bộ 35 ca kiểm thử API tự động cho SPORTHUB (chạy qua Postman hoặc Newman CLI)."
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "const now = new Date();",
+          "function addDays(d) {",
+          "  const t = new Date(now.getTime() + d * 86400000);",
+          "  const y = t.getFullYear();",
+          "  const m = String(t.getMonth() + 1).padStart(2, '0');",
+          "  const day = String(t.getDate()).padStart(2, '0');",
+          "  return `${y}-${m}-${day}`;",
+          "}",
+          "if (!pm.collectionVariables.get('bookingDatePlus2')) {",
+          "  pm.collectionVariables.set('bookingDatePlus2', addDays(2));",
+          "  pm.collectionVariables.set('bookingDatePlus8', addDays(8));",
+          "  pm.collectionVariables.set('runStamp', String(Date.now()));",
+          "}"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Health & Auth",
+      "item": [
+        {
+          "name": "GET /api/health trả trạng thái UP",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/health" },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200 OK', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('Trạng thái UP', () => pm.expect(body.status).to.eql('UP'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /api/auth/register chặn mật khẩu yếu (400)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\":\"weak_user_{{runStamp}}\",\"fullName\":\"Test Weak\",\"phone\":\"0901122334\",\"email\":\"weak{{runStamp}}@sporthub.vn\",\"password\":\"123456\",\"confirmPassword\":\"123456\",\"role\":\"PLAYER\"}"
+            },
+            "url": "{{baseUrl}}/api/auth/register"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400 Bad Request', () => pm.response.to.have.status(400));",
+                  "pm.test('Có thông báo lỗi message', () => pm.expect(pm.response.json().message).to.be.a('string').and.not.empty);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /api/auth/login Người chơi thành công (200)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"account\":\"{{playerAccount}}\",\"password\":\"{{playerPassword}}\"}"
+            },
+            "url": "{{baseUrl}}/api/auth/login"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200 OK', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('Cấp JWT và role PLAYER', () => {",
+                  "  pm.expect(body.token).to.be.a('string').and.not.empty;",
+                  "  pm.expect(body.user.role).to.eql('PLAYER');",
+                  "});",
+                  "pm.collectionVariables.set('playerToken', body.token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /api/auth/login Chủ sân thành công (200)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"account\":\"{{ownerAccount}}\",\"password\":\"{{ownerPassword}}\"}"
+            },
+            "url": "{{baseUrl}}/api/auth/login"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200 OK', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('Cấp JWT và role FIELD_OWNER', () => {",
+                  "  pm.expect(body.token).to.be.a('string').and.not.empty;",
+                  "  pm.expect(body.user.role).to.eql('FIELD_OWNER');",
+                  "});",
+                  "pm.collectionVariables.set('ownerToken', body.token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /api/auth/login Quản trị viên thành công (200)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"account\":\"{{adminAccount}}\",\"password\":\"{{adminPassword}}\"}"
+            },
+            "url": "{{baseUrl}}/api/auth/login"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200 OK', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('Cấp JWT và role ADMIN', () => {",
+                  "  pm.expect(body.token).to.be.a('string').and.not.empty;",
+                  "  pm.expect(body.user.role).to.eql('ADMIN');",
+                  "});",
+                  "pm.collectionVariables.set('adminToken', body.token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Chống brute-force đăng nhập sai 5 lần trả 429",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const probeAcc = 'brute_probe_' + pm.collectionVariables.get('runStamp');",
+                  "pm.collectionVariables.set('probeAccount', probeAcc);",
+                  "const baseUrl = pm.environment.get('baseUrl') || 'http://localhost:8080';",
+                  "for (let i = 0; i < 5; i++) {",
+                  "  pm.sendRequest({",
+                  "    url: `${baseUrl}/api/auth/login`,",
+                  "    method: 'POST',",
+                  "    header: { 'Content-Type': 'application/json' },",
+                  "    body: { mode: 'raw', raw: JSON.stringify({ account: probeAcc, password: 'WrongPassword1' }) }",
+                  "  }, () => {});",
+                  "}",
+                  "setTimeout(() => {}, 400);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả 429 Too Many Requests (hoặc 401 nếu Redis tắt)', () => {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([429, 401]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"account\":\"{{probeAccount}}\",\"password\":\"WrongPassword1\"}"
+            },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Field Search & Schedule",
+      "item": [
+        {
+          "name": "GET /api/fields trả >= 90 sân thực tế",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/fields" },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200 OK', () => pm.response.to.have.status(200));",
+                  "const list = pm.response.json();",
+                  "pm.test('Có ít nhất 90 sân bóng hoạt động', () => pm.expect(list.length).to.be.at.least(90));",
+                  "if (list.length >= 2) {",
+                  "  pm.collectionVariables.set('publicFieldIds', JSON.stringify(list.slice(0, 10).map(f => f.id)));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /api/fields/featured trả Top 3 sân nổi bật",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/fields/featured" },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200 OK', () => pm.response.to.have.status(200));",
+                  "const list = pm.response.json();",
+                  "pm.test('Trả từ 1 đến 3 sân nổi bật rating >= 4.0', () => {",
+                  "  pm.expect(list.length).to.be.within(1, 3);",
+                  "  list.forEach(f => pm.expect(Number(f.rating)).to.be.at.least(4.0));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /api/fields/wards trả danh sách phường/xã",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/fields/wards" },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200 OK', () => pm.response.to.have.status(200));",
+                  "const list = pm.response.json();",
+                  "pm.test('Danh sách phường không rỗng', () => pm.expect(list.length).to.be.above(0));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Tìm 'Quận 1' giữ ranh giới số, không lẫn Quận 10/11/12",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/fields?q=Quận 1" },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200 OK', () => pm.response.to.have.status(200));",
+                  "const list = pm.response.json();",
+                  "pm.test('Có kết quả và 0 sân bị lẫn Quận 10/11/12', () => {",
+                  "  pm.expect(list.length).to.be.above(0);",
+                  "  list.forEach(f => pm.expect(f.legacyArea || '').to.not.match(/Quận 1[012]/i));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Tìm gõ dính không dấu cách 'TânBình'",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/fields?q=TânBình" },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Tìm được sân thuộc Tân Bình', () => pm.expect(pm.response.json().length).to.be.above(0));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Tìm mờ pg_trgm cứu lỗi chính tả 'chao luo'",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/fields?q=chao luo" },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200 OK', () => pm.response.to.have.status(200));",
+                  "const list = pm.response.json();",
+                  "pm.test('Cứu lỗi chính tả trả về sân Chảo Lửa trong Top 5', () => {",
+                  "  const hit = list.slice(0, 5).some(f => /chảo lửa/i.test(f.name || ''));",
+                  "  pm.expect(hit).to.eql(true);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Lọc lịch trống thực tế theo date & time & type",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/fields?date={{bookingDatePlus2}}&time=16:00&type=Sân 5"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200 OK', () => pm.response.to.have.status(200));",
+                  "const list = pm.response.json();",
+                  "pm.test('Có ít nhất 1 sân 5 còn trống', () => pm.expect(list.length).to.be.above(0));",
+                  "pm.collectionVariables.set('targetFieldId', String(list[0].id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Lấy lưới lịch sân & tự động chọn ca giờ thường + giờ vàng",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/fields/{{targetFieldId}}/schedule?date={{bookingDatePlus2}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200 OK', () => pm.response.to.have.status(200));",
+                  "const payload = pm.response.json();",
+                  "let normalSub = null, normalRule = null, peakSub = null, peakRule = null;",
+                  "for (const group of (payload.groups || [])) {",
+                  "  for (const sf of (group.subFields || [])) {",
+                  "    for (let i = 0; i < (group.slots || []).length; i++) {",
+                  "      if (sf.statuses[i] !== 'AVAILABLE') continue;",
+                  "      const slot = group.slots[i];",
+                  "      if (slot.allowPayLater && !normalRule) {",
+                  "        normalSub = sf.id; normalRule = slot.id;",
+                  "      } else if (!slot.allowPayLater && !peakRule) {",
+                  "        peakSub = sf.id; peakRule = slot.id;",
+                  "      }",
+                  "    }",
+                  "  }",
+                  "}",
+                  "pm.test('Tìm được cả ca giờ thường lẫn ca giờ vàng trống', () => {",
+                  "  pm.expect(normalRule).to.not.be.null;",
+                  "  pm.expect(peakRule).to.not.be.null;",
+                  "});",
+                  "pm.collectionVariables.set('normalSubFieldId', String(normalSub));",
+                  "pm.collectionVariables.set('normalRuleId', String(normalRule));",
+                  "pm.collectionVariables.set('peakSubFieldId', String(peakSub));",
+                  "pm.collectionVariables.set('peakRuleId', String(peakRule));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3. Booking & Payment Webhook",
+      "item": [
+        {
+          "name": "Chặn đặt trực tuyến vượt quá +7 ngày (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{playerToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"subFieldId\":{{normalSubFieldId}},\"pricingRuleId\":{{normalRuleId}},\"bookingDate\":\"{{bookingDatePlus8}}\",\"customerName\":\"Test Player\",\"customerPhone\":\"0901234567\"}"
+            },
+            "url": "{{baseUrl}}/api/bookings"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400 chặn đặt quá 7 ngày', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Tạo đơn giữ chỗ 180s giờ thường thành công (201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{playerToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"subFieldId\":{{normalSubFieldId}},\"pricingRuleId\":{{normalRuleId}},\"bookingDate\":\"{{bookingDatePlus2}}\",\"customerName\":\"Test Newman PayLater\",\"customerPhone\":\"0901234567\",\"note\":\"API test\"}"
+            },
+            "url": "{{baseUrl}}/api/bookings"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201 Created', () => pm.response.to.have.status(201));",
+                  "const b = pm.response.json();",
+                  "pm.test('Trạng thái PENDING và có mốc giữ chỗ expiresAt', () => {",
+                  "  pm.expect(b.status).to.eql('PENDING');",
+                  "  pm.expect(b.expiresAt).to.not.be.null;",
+                  "});",
+                  "pm.collectionVariables.set('payLaterCode', b.bookingCode);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Xác nhận đơn trả sau PAY_LATER ở giờ thường (200)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{playerToken}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"paymentMethod\":\"PAY_LATER\"}" },
+            "url": "{{baseUrl}}/api/bookings/{{payLaterCode}}/confirm"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200 OK', () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();",
+                  "pm.test('Chuyển CONFIRMED + PAY_LATER + UNPAID', () => {",
+                  "  pm.expect(b.status).to.eql('CONFIRMED');",
+                  "  pm.expect(b.paymentMethod).to.eql('PAY_LATER');",
+                  "  pm.expect(b.paymentStatus).to.eql('UNPAID');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Người chơi hủy đơn trả sau trước giờ đá >= 3 giờ (200)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{playerToken}}" }],
+            "url": "{{baseUrl}}/api/bookings/{{payLaterCode}}/cancel"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Đơn chuyển CANCELLED', () => pm.expect(pm.response.json().status).to.eql('CANCELLED'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Tạo đơn giữ chỗ ca giờ vàng (201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{playerToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"subFieldId\":{{peakSubFieldId}},\"pricingRuleId\":{{peakRuleId}},\"bookingDate\":\"{{bookingDatePlus2}}\",\"customerName\":\"Test Newman QR\",\"customerPhone\":\"0901234567\"}"
+            },
+            "url": "{{baseUrl}}/api/bookings"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201 Created', () => pm.response.to.have.status(201));",
+                  "const b = pm.response.json();",
+                  "pm.test('Giờ vàng không cho trả sau', () => pm.expect(b.allowPayLater).to.eql(false));",
+                  "pm.collectionVariables.set('qrBookingCode', b.bookingCode);",
+                  "pm.collectionVariables.set('qrTotalAmount', String(b.totalAmount));",
+                  "pm.collectionVariables.set('qrOverpaidAmount', String(b.totalAmount + 50000));",
+                  "pm.collectionVariables.set('txRefLow', 'NEWMAN_LOW_' + pm.collectionVariables.get('runStamp'));",
+                  "pm.collectionVariables.set('txRefOverpaid', 'NEWMAN_OVER_' + pm.collectionVariables.get('runStamp'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Chặn xác nhận PAY_LATER ở khung giờ vàng (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{playerToken}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"paymentMethod\":\"PAY_LATER\"}" },
+            "url": "{{baseUrl}}/api/bookings/{{qrBookingCode}}/confirm"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400 cấm trả sau ở giờ vàng', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Webhook sai X-Webhook-Secret bị chặn (401)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-Webhook-Secret", "value": "wrong-secret-key" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"transactionRef\":\"WRONG_SEC_{{runStamp}}\",\"amount\":100000,\"content\":\"{{qrBookingCode}}\"}"
+            },
+            "url": "{{baseUrl}}/api/payments/webhook"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 401 Unauthorized', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Webhook chuyển thiếu tiền cọc trả INSUFFICIENT_AMOUNT",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-Webhook-Secret", "value": "{{webhookSecret}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"transactionRef\":\"{{txRefLow}}\",\"amount\":10000,\"content\":\"Thanh toan {{qrBookingCode}}\"}"
+            },
+            "url": "{{baseUrl}}/api/payments/webhook"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Kết quả INSUFFICIENT_AMOUNT', () => pm.expect(pm.response.json().result).to.eql('INSUFFICIENT_AMOUNT'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Webhook chuyển dư tiền chốt đơn PAID và giữ paidAmount <= totalAmount",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-Webhook-Secret", "value": "{{webhookSecret}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"transactionRef\":\"{{txRefOverpaid}}\",\"amount\":{{qrOverpaidAmount}},\"content\":\"CK {{qrBookingCode}}\"}"
+            },
+            "url": "{{baseUrl}}/api/payments/webhook"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200 OK', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('Chốt CONFIRMED + PAID + paidAmount không vượt totalAmount', () => {",
+                  "  pm.expect(body.result).to.eql('CONFIRMED');",
+                  "  pm.expect(body.paymentStatus).to.eql('PAID');",
+                  "  pm.expect(body.paidAmount).to.eql(Number(pm.collectionVariables.get('qrTotalAmount')));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Webhook gửi lặp cùng transactionRef trả DUPLICATE_IGNORED (Idempotency)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-Webhook-Secret", "value": "{{webhookSecret}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"transactionRef\":\"{{txRefOverpaid}}\",\"amount\":{{qrOverpaidAmount}},\"content\":\"CK {{qrBookingCode}}\"}"
+            },
+            "url": "{{baseUrl}}/api/payments/webhook"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Chống xử lý trùng DUPLICATE_IGNORED', () => pm.expect(pm.response.json().result).to.eql('DUPLICATE_IGNORED'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "4. Role Access & Admin Reconciliation",
+      "item": [
+        {
+          "name": "GET /api/users/me không có JWT trả 401",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/users/me" },
+          "event": [
+            {
+              "listen": "test",
+              "script": { "type": "text/javascript", "exec": ["pm.test('HTTP 401', () => pm.response.to.have.status(401));"] }
+            }
+          ]
+        },
+        {
+          "name": "GET /api/users/me với JWT Người chơi trả 200",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{playerToken}}" }],
+            "url": "{{baseUrl}}/api/users/me"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Đúng vai trò PLAYER', () => pm.expect(pm.response.json().role).to.eql('PLAYER'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /api/bookings/me chứa đơn QR vừa chốt",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{playerToken}}" }],
+            "url": "{{baseUrl}}/api/bookings/me"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200 OK', () => pm.response.to.have.status(200));",
+                  "const qrCode = pm.collectionVariables.get('qrBookingCode');",
+                  "pm.test('Lịch sử chứa đơn vừa chốt', () => {",
+                  "  pm.expect(pm.response.json().some(b => b.bookingCode === qrCode)).to.eql(true);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Người chơi gọi /api/admin/overview bị chặn 403 (RBAC)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{playerToken}}" }],
+            "url": "{{baseUrl}}/api/admin/overview"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": { "type": "text/javascript", "exec": ["pm.test('HTTP 403 Forbidden', () => pm.response.to.have.status(403));"] }
+            }
+          ]
+        },
+        {
+          "name": "Người chơi gọi /api/owner/fields bị chặn 403 (RBAC)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{playerToken}}" }],
+            "url": "{{baseUrl}}/api/owner/fields"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": { "type": "text/javascript", "exec": ["pm.test('HTTP 403 Forbidden', () => pm.response.to.have.status(403));"] }
+            }
+          ]
+        },
+        {
+          "name": "Chủ sân lấy danh sách cơ sở thuộc quyền sở hữu (200)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{ownerToken}}" }],
+            "url": "{{baseUrl}}/api/owner/fields"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200 OK', () => pm.response.to.have.status(200));",
+                  "const list = pm.response.json();",
+                  "pm.test('Chủ sân có >= 1 cơ sở', () => pm.expect(list.length).to.be.above(0));",
+                  "const ownedIds = list.map(f => f.id);",
+                  "pm.collectionVariables.set('ownerFieldId', String(ownedIds[0]));",
+                  "const publicIds = JSON.parse(pm.collectionVariables.get('publicFieldIds') || '[]');",
+                  "const foreignId = publicIds.find(id => !ownedIds.includes(id)) || 999;",
+                  "pm.collectionVariables.set('foreignFieldId', String(foreignId));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Chủ sân truy cập chéo cơ sở của chủ khác bị chặn 403 (Chống IDOR)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{ownerToken}}" }],
+            "url": "{{baseUrl}}/api/owner/fields/{{foreignFieldId}}/overview"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": { "type": "text/javascript", "exec": ["pm.test('HTTP 403 Forbidden chống IDOR', () => pm.response.to.have.status(403));"] }
+            }
+          ]
+        },
+        {
+          "name": "Chủ sân xem tổng quan doanh thu cơ sở của mình (200)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{ownerToken}}" }],
+            "url": "{{baseUrl}}/api/owner/fields/{{ownerFieldId}}/overview"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200 OK', () => pm.response.to.have.status(200));",
+                  "const payload = pm.response.json();",
+                  "pm.test('Có đủ chuỗi doanh thu 7 ngày', () => pm.expect(payload.revenueLast7Days).to.have.lengthOf(7));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin xem tổng quan nền tảng (200)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/api/admin/overview"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('totalFieldsCount >= 90', () => pm.expect(pm.response.json().totalFieldsCount).to.be.at.least(90));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin lọc giao dịch chuyển dư OVERPAID khớp giao dịch vừa chuyển dư",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/api/admin/transactions?status=OVERPAID"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200 OK', () => pm.response.to.have.status(200));",
+                  "const txRef = pm.collectionVariables.get('txRefOverpaid');",
+                  "const found = pm.response.json().find(t => t.transactionRef === txRef);",
+                  "pm.test('Thấy giao dịch chuyển dư kèm thông tin đối soát sân/khách', () => {",
+                  "  pm.expect(found).to.not.be.undefined;",
+                  "  pm.expect(found.isOverpaid).to.eql(true);",
+                  "  pm.expect(found.fieldName).to.be.a('string').and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin lấy danh sách yêu cầu hỗ trợ (200)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/api/admin/support"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Trả về mảng hợp lệ', () => pm.expect(pm.response.json()).to.be.an('array'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

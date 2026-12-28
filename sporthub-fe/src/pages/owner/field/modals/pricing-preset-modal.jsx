@@ -159,8 +159,8 @@ export default function PricingPresetModal({
       onAfterClose={() => setFormSession((prev) => prev + 1)}
       labelledBy="owner-pricing-preset-modal-title"
       title="Tạo nhanh 11 ca 90 phút"
-      headerExtra={
-        <Badge tone="forest" size="sm">
+      titleBadge={
+        <Badge tone="forest" size="xs">
           {defaultFieldType}
         </Badge>
       }

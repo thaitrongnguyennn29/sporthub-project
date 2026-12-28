@@ -25,9 +25,9 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-  # ===== 2. KIỂM TRA LINT & BUILD FRONTEND (REACT + VITE) =====
+  # ===== 2. KIỂM TRA LINT, UNIT TEST & BUILD FRONTEND (REACT + VITE) =====
   frontend:
-    name: Frontend Lint & Build
+    name: Frontend Lint, Test & Build
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -49,18 +49,37 @@ jobs:
       - name: Kiểm tra lint (oxlint)
         run: npm run lint
 
+      - name: Chạy unit test & xuất coverage Frontend (Vitest)
+        run: |
+          npm run test:coverage
+          sed -i 's|^SF:src/|SF:sporthub-fe/src/|' coverage/lcov.info
+
+      - name: Lưu báo cáo coverage Frontend cho SonarCloud
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-lcov
+          path: sporthub-fe/coverage/lcov.info
+          if-no-files-found: error
+
       - name: Biên dịch Frontend (vite build)
         run: npm run build
 
-  # ===== 3. BIÊN DỊCH BACKEND (JAVA 25) & QUÉT SONARCLOUD =====
+  # ===== 3. KIỂM THỬ BACKEND (JAVA 25 + JACOCO) & QUÉT SONARCLOUD =====
   backend-and-sonar:
-    name: Backend Compile & SonarCloud
+    name: Backend Test, Coverage & SonarCloud
     runs-on: ubuntu-latest
+    needs: frontend
     steps:
       - name: Tải toàn bộ lịch sử mã nguồn
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+
+      - name: Tải báo cáo coverage Frontend từ job frontend
+        uses: actions/download-artifact@v4
+        with:
+          name: frontend-lcov
+          path: sporthub-fe/coverage
 
       - name: Cài đặt JDK 25 & cache Maven
         uses: actions/setup-java@v4
@@ -70,16 +89,17 @@ jobs:
           cache: "maven"
           cache-dependency-path: sporthub-be/pom.xml
 
-      - name: Biên dịch Backend để tạo bytecode (.class) và thư viện (.jar)
+      - name: Chạy unit test, xuất JaCoCo XML và gom thư viện (.jar)
         working-directory: sporthub-be
         run: |
           chmod +x mvnw
-          ./mvnw -B clean test-compile dependency:copy-dependencies -DoutputDirectory=target/deps
+          ./mvnw -B clean test jacoco:report dependency:copy-dependencies -DoutputDirectory=target/deps
 
-      - name: Quét chất lượng mã nguồn (BE + FE) lên SonarCloud
+      - name: Quét chất lượng & độ phủ mã nguồn (BE + FE) lên SonarCloud
         uses: SonarSource/sonarqube-scan-action@v5
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+
   # ===== 4. KIỂM CHỨNG ĐÓNG GÓI DOCKER BACKEND =====
   docker-build:
     name: Backend Docker Build
