@@ -2,7 +2,10 @@
 FROM maven:3-eclipse-temurin-25 AS build
 WORKDIR /workspace
 
-# Tận dụng cache layer Docker cho thư viện Maven (dùng sẵn mvn trong image, tránh lỗi 429 khi tải mvnw)
+# Dùng mirror Google Cloud Asia của Maven Central để tránh lỗi HTTP 429 trên IP dùng chung của Render
+RUN mkdir -p /root/.m2 && printf '<settings xmlns="http://maven.apache.org/SETTINGS/1.0.0"><mirrors><mirror><id>google-maven-central</id><name>GCS Maven Central Mirror Asia</name><url>https://maven-central-asia.storage-download.googleapis.com/maven2/</url><mirrorOf>central</mirrorOf></mirror></mirrors></settings>\n' > /root/.m2/settings.xml
+
+# Tận dụng cache layer Docker cho thư viện Maven
 COPY pom.xml ./
 RUN mvn -B dependency:go-offline
 
