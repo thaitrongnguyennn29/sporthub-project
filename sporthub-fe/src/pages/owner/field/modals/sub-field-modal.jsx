@@ -96,8 +96,8 @@ export default function SubFieldModal({
       onAfterClose={() => setFormSession((prev) => prev + 1)}
       labelledBy="owner-sub-field-modal-title"
       title="Thêm sân con mới"
-      headerExtra={
-        <Badge tone="forest" size="sm">
+      titleBadge={
+        <Badge tone="forest" size="xs">
           {defaultFieldType}
         </Badge>
       }

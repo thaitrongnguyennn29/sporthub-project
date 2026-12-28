@@ -153,11 +153,10 @@ export default function SearchBar({ quickSelection = null, initialValues = {}, o
           />
         </div>
 
-        {/* 1.3. Giờ bắt đầu */}
-        {/* 2.3. Giờ bắt đầu */}
+        {/* 1.3. Giờ chơi */}
         <div className="lg:col-span-2">
           <TimePicker
-            label="Giờ bắt đầu"
+            label="Giờ chơi"
             variant="surface"
             allowEmpty
             emptyLabel="Mọi khung giờ"

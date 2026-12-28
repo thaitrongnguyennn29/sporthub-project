@@ -25,9 +25,13 @@ function getDeliveryHint(hasAccount, hasEmail) {
   return "Phản hồi sẽ được gửi tới hộp thư email người gửi đã để lại.";
 }
 
-function ActionButton({ loading = false, loadingLabel, icon: Icon, label, ...buttonProps }) {
+function ActionButton({ loading = false, loadingLabel, icon: Icon, label, className = "", ...buttonProps }) {
   return (
-    <Button size="sm" {...buttonProps}>
+    <Button
+      size="sm"
+      className={`flex-1 whitespace-nowrap sm:flex-none ${className}`}
+      {...buttonProps}
+    >
       {loading ? (
         <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
       ) : (
@@ -201,6 +205,7 @@ export default function SupportReplyModal({
     );
   };
 
+  const footerActions = renderFooterActions();
   return (
     <Modal
       isOpen={isOpen}
@@ -303,18 +308,11 @@ export default function SupportReplyModal({
           )}
 
           {/* Khối 4: Thanh nút hành động */}
-          <div className="flex flex-wrap items-center justify-end gap-2.5 border-t border-light-green pt-3.5">
-            <Button
-              type="button"
-              variant="secondary"
-              size="sm"
-              disabled={isSubmitting}
-              onClick={onClose}
-            >
-              Đóng
-            </Button>
-            {renderFooterActions()}
-          </div>
+          {footerActions && (
+            <div className="flex items-center justify-end gap-2.5 border-t border-light-green pt-3.5">
+              {footerActions}
+            </div>
+          )}
         </form>
       )}
     </Modal>

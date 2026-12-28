@@ -156,7 +156,9 @@ public final class FieldSpecification {
                 slotPredicates.add(sf.get("fieldType").in(canonicalTypes));
             }
             if (startTime != null) {
-                slotPredicates.add(cb.greaterThanOrEqualTo(pr.get("startTime"), startTime));
+                // Khớp ca trống đang diễn ra tại giờ chơi khách chọn (start_time <= time < end_time)
+                slotPredicates.add(cb.lessThanOrEqualTo(pr.get("startTime"), startTime));
+                slotPredicates.add(cb.greaterThan(pr.get("endTime"), startTime));
             }
             if (targetDate.equals(today)) {
                 slotPredicates.add(cb.greaterThan(pr.get("startTime"), currentTime));

@@ -305,8 +305,8 @@ export default function PricingRuleModal({
       onAfterClose={() => setFormSession((prev) => prev + 1)}
       labelledBy="owner-pricing-rule-modal-title"
       title={isEditing ? "Chỉnh sửa khung giờ & giá" : "Thêm khung giờ mới"}
-      headerExtra={
-        <Badge tone="forest" size="sm">
+      titleBadge={
+        <Badge tone="forest" size="xs">
           {activeFieldType}
         </Badge>
       }

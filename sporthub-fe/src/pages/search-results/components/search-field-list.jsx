@@ -63,7 +63,7 @@ export default function SearchFieldList({
       ? [{ type: "date", value: activeFilters.playDate, label: `Ngày: ${formatShortDate(activeFilters.playDate)}` }]
       : []),
     ...(activeFilters.startTime
-      ? [{ type: "time", value: activeFilters.startTime, label: `Từ ${activeFilters.startTime}` }]
+      ? [{ type: "time", value: activeFilters.startTime, label: `Giờ chơi: ${activeFilters.startTime}` }]
       : []),
     ...(activeFilters.wards || []).map((ward) => ({
       type: "ward",
