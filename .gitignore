@@ -1,12 +1,14 @@
 # 1. Bỏ qua toàn bộ file và thư mục nằm trực tiếp ở thư mục gốc PROJECT/
 /*
 
-# 2. Chỉ cho phép theo dõi .gitignore gốc, cấu hình CI/SonarCloud, thư mục sporthub-fe, sporthub-be và tests
+# 2. Chỉ cho phép theo dõi .gitignore gốc, README gốc, cấu hình CI/SonarCloud, thư mục sporthub-fe, sporthub-be và tests
 !/.gitignore
+!/README.md
 !/.github/
 !/sonar-project.properties
 !/sporthub-fe/
 !/sporthub-be/
+!/sporthub-db.sql
 !/tests/
 
 # 3. Bổ sung chặn file cấu hình chứa thông tin cục bộ/nhạy cảm & kết quả chạy test tạm
